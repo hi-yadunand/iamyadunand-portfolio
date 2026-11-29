@@ -2,6 +2,7 @@
 
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { projectCursorAttributes } from "@/app/site/projects";
 import Icon from "../Icon";
 import "./hover-reel.css";
 
@@ -141,6 +142,7 @@ export function HoverReel({ projects, className = "" }) {
               href={project.href}
               target="_blank"
               rel="noopener noreferrer"
+              {...projectCursorAttributes(project)}
               data-reel-index={index}
               data-active={open && active === index ? "" : undefined}
               onPointerEnter={event => {

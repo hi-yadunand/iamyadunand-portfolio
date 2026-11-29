@@ -1,0 +1,26 @@
+.viewport {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: var(--cursor-offset-x, -50%) var(--cursor-offset-y, -50%);
+}
+
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .viewport {
+    display: block;
+  }
+
+  .hideNative:hover,
+  .hideNative:hover * {
+    cursor: none;
+  }
+}

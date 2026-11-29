@@ -2,8 +2,10 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { HoverReel } from "../../components/ui/hover-reel";
+import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
+import { projectCursorAttributes, projects } from "../site/projects";
 
 export const metadata = pageMetadata.projects;
 
@@ -15,79 +17,16 @@ const tarsxReelPreview = (
   </span>
 );
 
-const allProjects = [
-  {
-    title: "Zappo",
-    location: "India", label: "Web app", year: "2026",
-    href: "https://codeandthrive.studio/case-studies/zappo-sports-booking-app",
-    image: "/images/case-studies/zappo.webp",
-  },
-  {
-    title: "Tenorra Labs",
-    location: "India", label: "Website", year: "2024",
-    href: "https://codeandthrive.studio/case-studies/tenorra-labs-consumer-products-website",
-    image: "/images/case-studies/tenorra-labs.webp",
-  },
-  {
-    title: "Code and Thrive",
-    location: "India", label: "Website", year: "2025",
-    href: "https://codeandthrive.studio/",
-    image: "/images/projects/codeandthrive.webp",
-  },
-  {
-    title: "BTPC4E Xelerator",
-    location: "USA", label: "Website", year: "2026",
-    href: "https://codeandthrive.studio/case-studies/btpc4e-xelerator-enterprise-website-ai-redesign",
-    image: "/images/case-studies/btpc4e.webp",
-  },
-  {
-    title: "Zion Piling",
-    location: "India", label: "Website", year: "2026",
-    href: "https://codeandthrive.studio/case-studies/zion-piling-website-crm-digital-marketing",
-    image: "/images/case-studies/zion-piling.webp",
-  },
-  {
-    title: "Karuvin",
-    location: "Singapore", label: "Website", year: "2025",
-    href: "https://codeandthrive.studio/case-studies/karuvin-builds-a-stronger-digital-presence",
-    image: "/images/case-studies/karuvin.webp",
-  },
-  {
-    title: "Lobiatek",
-    location: "Dubai", label: "Website", year: "2025",
-    href: "https://codeandthrive.studio/case-studies/lobiatek-technology-solutions-website",
-    image: "/images/case-studies/lobiatek.webp",
-  },
-  {
-    title: "A1 Finish Painting",
-    location: "Australia", label: "Website", year: "2024",
-    href: "https://codeandthrive.studio/case-studies/a1-finish-painting-website",
-    image: "/images/case-studies/a1-finish-painting.webp",
-  },
-  {
-    title: "Spakgen",
-    location: "Singapore", label: "Website", year: "2023",
-    href: "https://codeandthrive.studio/case-studies/spakgen-cleaning-services-website-development",
-    image: "/images/case-studies/spakgen.webp",
-  },
-  {
-    title: "TARSX Robot",
-    location: "India", label: "Robotics", year: "2024",
-    href: "https://tarsx.space/",
-    preview: tarsxReelPreview,
-  },
-  {
-    title: "Startup Grow",
-    location: "India", label: "Full stack", year: "2026",
-    href: "https://startup-grow-sand.vercel.app/",
-    image: "/images/projects/startupgrow.webp",
-  },
-];
+const allProjects = Object.values({
+  ...projects,
+  tarsx: { ...projects.tarsx, preview: tarsxReelPreview },
+});
 
 export default function ProjectsPage() {
   return (
     <SiteFrame page="projects">
       <main>
+        <ProjectCursor />
         <div>
           <section className="projects-tunnel" data-nav-intro="" data-projects-tunnel="" aria-labelledby="projects-tunnel-title">
             <div className="projects-tunnel__stage">
@@ -149,7 +88,7 @@ export default function ProjectsPage() {
               <div className="mt-10 space-y-16 md:mt-16 md:space-y-32">
                 <article className="grid items-end gap-6 md:grid-cols-12">
                   <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:col-span-7">
-                    <div className="absolute inset-0 project-preview">
+                    <div className="absolute inset-0 project-preview" {...projectCursorAttributes(projects.zappo)}>
                       <img src="/images/projects/zappoapp.webp" alt="ZAPPO sports booking platform with venue discovery and player matching" width="1600" height="862" loading="lazy" decoding="async" />
                     </div>
                   </div>
@@ -171,7 +110,7 @@ export default function ProjectsPage() {
                 </article>
                 <article className="grid items-end gap-6 md:grid-cols-12">
                   <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:col-span-7 md:order-2 md:col-start-6">
-                    <div className="absolute inset-0 project-preview project-preview--studio">
+                    <div className="absolute inset-0 project-preview project-preview--studio" {...projectCursorAttributes(projects.codeAndThrive)}>
                       <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive digital product and growth studio website" width="1600" height="862" loading="lazy" decoding="async" />
                     </div>
                   </div>
@@ -193,7 +132,7 @@ export default function ProjectsPage() {
                 </article>
                 <article className="grid items-end gap-6 md:grid-cols-12">
                   <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:col-span-7">
-                    <div className="absolute inset-0 project-robot" role="img" aria-label="TARSX robot concept with four brushed metal columns and an orange status light">
+                    <div className="absolute inset-0 project-robot" {...projectCursorAttributes(projects.tarsx)} role="img" aria-label="TARSX robot concept with four brushed metal columns and an orange status light">
                       <span className="label" aria-hidden="true">TARSX / Experiment 03</span>
                       <div className="project-robot__body" aria-hidden="true">
                         <i />
@@ -247,24 +186,24 @@ export default function ProjectsPage() {
                 </p>
               </Reveal>
               <div className="mt-10 grid gap-6 md:mt-16 md:grid-cols-12 md:gap-y-16">
-                <div data-clip="" className="relative overflow-hidden md:col-span-5 aspect-[4/5]">
+                <div data-clip="" {...projectCursorAttributes(projects.tenorra)} className="relative overflow-hidden md:col-span-5 aspect-[4/5]">
                   <div data-parallax="6" className="absolute inset-0">
-                    <img src="/images/case-studies/tenorra-labs.webp" alt="Tenorra Labs Private Limited corporate website showcasing consumer technology innovation, Zappo and sports-focused digital products." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "65% center"}} />
+                    <img src={projects.tenorra.image} alt="Tenorra Labs Private Limited corporate website showcasing consumer technology innovation, Zappo and sports-focused digital products." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "65% center"}} />
                   </div>
                 </div>
-                <div data-clip="" className="relative overflow-hidden md:col-span-4 md:col-start-8 md:mt-40 aspect-[3/4]">
+                <div data-clip="" {...projectCursorAttributes(projects.lobiatek)} className="relative overflow-hidden md:col-span-4 md:col-start-8 md:mt-40 aspect-[3/4]">
                   <div data-parallax="6" className="absolute inset-0">
-                    <img src="/images/case-studies/lobiatek.webp" alt="Lobiatek Dubai technology solutions website showcasing CCTV, access control, networking, fire safety and GPS services." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "65% center"}} />
+                    <img src={projects.lobiatek.image} alt="Lobiatek Dubai technology solutions website showcasing CCTV, access control, networking, fire safety and GPS services." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "65% center"}} />
                   </div>
                 </div>
-                <div data-clip="" className="relative overflow-hidden md:col-span-7 md:col-start-2 aspect-[16/10]">
+                <div data-clip="" {...projectCursorAttributes(projects.btpc4e)} className="relative overflow-hidden md:col-span-7 md:col-start-2 aspect-[16/10]">
                   <div data-parallax="6" className="absolute inset-0">
-                    <img src="/images/case-studies/btpc4e.webp" alt="A Refined Enterprise Digital Experience for BTPC4E" width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "center"}} />
+                    <img src={projects.btpc4e.image} alt="A Refined Enterprise Digital Experience for BTPC4E" width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "center"}} />
                   </div>
                 </div>
-                <div data-clip="" className="relative overflow-hidden md:col-span-3 md:col-start-10 aspect-square">
+                <div data-clip="" {...projectCursorAttributes(projects.karuvin)} className="relative overflow-hidden md:col-span-3 md:col-start-10 aspect-square">
                   <div data-parallax="6" className="absolute inset-0">
-                    <img src="/images/case-studies/karuvin.webp" alt="Karuvin Singapore mechanical and electrical services website featuring M&amp;E maintenance, installation and business support services." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "60% center"}} />
+                    <img src={projects.karuvin.image} alt="Karuvin Singapore mechanical and electrical services website featuring M&amp;E maintenance, installation and business support services." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "60% center"}} />
                   </div>
                 </div>
               </div>

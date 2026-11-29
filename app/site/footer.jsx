@@ -1,10 +1,8 @@
-import { GithubIcon, Linkedin01Icon } from "@hugeicons/core-free-icons";
-import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 
 const socials = [
-  { label: "GitHub", href: "https://github.com/hi-yadunand", icon: GithubIcon },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/yadunand-pavithran/", icon: Linkedin01Icon },
+  { label: "GitHub", href: "https://github.com/hi-yadunand" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/yadunand-pavithran/" },
 ];
 
 export function PortfolioFooter({ reveal }) {
@@ -35,9 +33,9 @@ export function PortfolioFooter({ reveal }) {
           <div>
             <p className="portfolio-footer__label">Follow</p>
             <ul>
-              {socials.map(({ label, href, icon }) => (
+              {socials.map(({ label, href }) => (
                 <li key={href}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="portfolio-footer__social-link">{label}<Icon icon={icon} className="portfolio-footer__social-icon" /></a>
+                  <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                 </li>
               ))}
             </ul>

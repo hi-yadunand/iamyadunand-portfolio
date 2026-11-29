@@ -12,9 +12,6 @@ export function SiteFrame({ page, children }) {
       <SiteHeader page={page} />
       {children}
       <PortfolioFooter reveal={page !== "contact"} />
-      {page !== "home" && (
-        <div data-cursor="" aria-hidden="true" className="label pointer-events-none fixed top-0 left-0 z-50 -mt-9 -ml-9 hidden size-18 items-center justify-center rounded-full bg-signal text-white [@media(pointer:fine)]:flex" />
-      )}
       <SiteRuntime scripts={scriptsFor(page)} />
     </>
   );

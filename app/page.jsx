@@ -1,8 +1,10 @@
 import { ArrowDown02Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
+import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "./site/site-frame";
 import { pageMetadata } from "./site/metadata";
+import { projectCursorAttributes, projects } from "./site/projects";
 
 export const metadata = pageMetadata.home;
 
@@ -10,6 +12,7 @@ export default function HomePage() {
   return (
     <SiteFrame page="home">
       <main>
+        <ProjectCursor />
         <div>
           <section className="helix-hero" data-helix-hero="" data-nav-intro="" data-dark="0:Infinity" aria-labelledby="home-title">
             <div className="helix-hero__stage">
@@ -78,7 +81,7 @@ export default function HomePage() {
               </h2>
               <div className="mt-12 grid gap-x-6 gap-y-12 md:mt-20 md:grid-cols-12 md:gap-y-20">
                 <div className="md:col-span-7">
-                  <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" data-cursor-label="Visit" className="group block" data-project-entrance="left">
+                  <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.zappo)} className="group block" data-project-entrance="left">
                     <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[4/3]">
                       <div className="absolute inset-0 project-preview">
                         <img src="/images/projects/zappoapp.webp" alt="ZAPPO sports booking platform with venue discovery and player matching" width="1600" height="862" loading="lazy" decoding="async" />
@@ -91,7 +94,7 @@ export default function HomePage() {
                   </a>
                 </div>
                 <div className="md:col-span-4 md:col-start-9 md:mt-56">
-                  <a href="https://codeandthrive.studio/" target="_blank" rel="noopener noreferrer" data-cursor-label="Visit" className="group block" data-project-entrance="right">
+                  <a href={projects.codeAndThrive.href} target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.codeAndThrive)} className="group block" data-project-entrance="right">
                     <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
                       <div className="absolute inset-0 project-preview project-preview--studio">
                         <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive digital product and growth studio website" width="1600" height="862" loading="lazy" decoding="async" />
@@ -104,7 +107,7 @@ export default function HomePage() {
                   </a>
                 </div>
                 <div className="md:col-span-4 md:col-start-2 md:-mt-16">
-                  <a href="https://tarsx.space/" target="_blank" rel="noopener noreferrer" data-cursor-label="Visit" className="group block" data-project-entrance="up">
+                  <a href={projects.tarsx.href} target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.tarsx)} className="group block" data-project-entrance="up">
                     <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
                       <div className="absolute inset-0 project-robot" role="img" aria-label="TARSX robot concept with four brushed metal columns and an orange status light">
                         <span className="label" aria-hidden="true">TARSX / Experiment 03</span>
@@ -124,7 +127,7 @@ export default function HomePage() {
                   </a>
                 </div>
                 <div className="md:col-span-6 md:col-start-7 md:mt-32">
-                  <a href="https://startup-grow-sand.vercel.app/" target="_blank" rel="noopener noreferrer" data-cursor-label="Visit" className="group block" data-project-entrance="up">
+                  <a href={projects.startupGrow.href} target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.startupGrow)} className="group block" data-project-entrance="up">
                     <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[16/11]">
                       <div className="absolute inset-0 project-preview project-preview--startup">
                         <img src="/images/projects/startupgrow.webp" alt="Startup Grow website preview with the headline Startup Growth Made Simple" width="1600" height="862" loading="lazy" decoding="async" />
@@ -345,7 +348,7 @@ export default function HomePage() {
                     <h2 id="register-title" className="works-wheel__heading display text-display-lg">Selected work, in order</h2>
                     <ol className="works-wheel__cards" data-wheel-cards="">
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/zappo-sports-booking-app" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-01">
+                        <a className="works-wheel__card" href={projects.zappo.href} {...projectCursorAttributes(projects.zappo)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-01">
                           <img src="/images/case-studies/zappo.webp" alt="Zappo sports booking mobile app displayed on smartphone mockups featuring venue discovery, match joining and sports venue booking." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">01</span>
                           <span className="works-wheel__card-info">
@@ -355,7 +358,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/tenorra-labs-consumer-products-website" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-02">
+                        <a className="works-wheel__card" href={projects.tenorra.href} {...projectCursorAttributes(projects.tenorra)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-02">
                           <img src="/images/case-studies/tenorra-labs.webp" alt="Tenorra Labs Private Limited corporate website showcasing consumer technology innovation, Zappo and sports-focused digital products." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">02</span>
                           <span className="works-wheel__card-info">
@@ -365,7 +368,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-03">
+                        <a className="works-wheel__card" href={projects.codeAndThrive.href} {...projectCursorAttributes(projects.codeAndThrive)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-03">
                           <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive digital product and growth studio website" width="1600" height="862" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">03</span>
                           <span className="works-wheel__card-info">
@@ -375,7 +378,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/btpc4e-xelerator-enterprise-website-ai-redesign" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-04">
+                        <a className="works-wheel__card" href={projects.btpc4e.href} {...projectCursorAttributes(projects.btpc4e)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-04">
                           <img src="/images/case-studies/btpc4e.webp" alt="A Refined Enterprise Digital Experience for BTPC4E" width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">04</span>
                           <span className="works-wheel__card-info">
@@ -385,7 +388,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/zion-piling-website-crm-digital-marketing" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-05">
+                        <a className="works-wheel__card" href={projects.zion.href} {...projectCursorAttributes(projects.zion)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-05">
                           <img src="/images/case-studies/zion-piling.webp" alt="Zion Piling website and CRM showcasing piling services, foundation construction, customer enquiries and project management." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">05</span>
                           <span className="works-wheel__card-info">
@@ -395,7 +398,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/karuvin-builds-a-stronger-digital-presence" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-06">
+                        <a className="works-wheel__card" href={projects.karuvin.href} {...projectCursorAttributes(projects.karuvin)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-06">
                           <img src="/images/case-studies/karuvin.webp" alt="Karuvin Singapore mechanical and electrical services website featuring M&amp;E maintenance, installation and business support services." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">06</span>
                           <span className="works-wheel__card-info">
@@ -405,7 +408,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/lobiatek-technology-solutions-website" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-07">
+                        <a className="works-wheel__card" href={projects.lobiatek.href} {...projectCursorAttributes(projects.lobiatek)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-07">
                           <img src="/images/case-studies/lobiatek.webp" alt="Lobiatek Dubai technology solutions website showcasing CCTV, access control, networking, fire safety and GPS services." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">07</span>
                           <span className="works-wheel__card-info">
@@ -415,7 +418,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/a1-finish-painting-website" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-08">
+                        <a className="works-wheel__card" href={projects.a1FinishPainting.href} {...projectCursorAttributes(projects.a1FinishPainting)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-08">
                           <img src="/images/case-studies/a1-finish-painting.webp" alt="A1 Finish Painting Australia website showcasing residential and commercial painting services." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">08</span>
                           <span className="works-wheel__card-info">
@@ -425,7 +428,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href="https://codeandthrive.studio/case-studies/spakgen-cleaning-services-website-development" target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-09">
+                        <a className="works-wheel__card" href={projects.spakgen.href} {...projectCursorAttributes(projects.spakgen)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-09">
                           <img src="/images/case-studies/spakgen.webp" alt="Spakgen professional cleaning services website featuring blue and yellow branding and cleaning service imagery." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">09</span>
                           <span className="works-wheel__card-info">

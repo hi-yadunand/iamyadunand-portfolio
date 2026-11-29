@@ -1,10 +1,15 @@
-import { ArrowDown01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
-import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
+import { ActivityDropdown } from "../../components/ui/activity-dropdown";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
 
 export const metadata = pageMetadata.contact;
+
+const budgetOptions = [
+  { value: null, label: "Select budget" },
+  ...["Under ₹25,000", "₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000+", "Let’s discuss"]
+    .map(value => ({ value, label: value })),
+];
 
 export default function ContactPage() {
   return (
@@ -68,18 +73,12 @@ export default function ContactPage() {
               </div>
             </Reveal>
             <Reveal delay={4 * 0.08} className="contact-form__field">
-              <label htmlFor="contact-budget">What’s your budget?</label>
-              <div className="contact-form__select">
-                <select id="contact-budget" name="budget" defaultValue={""}>
-                  <option value="">Select budget</option>
-                  <option value="Under ₹25,000">Under ₹25,000</option>
-                  <option value="₹25,000 – ₹50,000">₹25,000 – ₹50,000</option>
-                  <option value="₹50,000 – ₹1,00,000">₹50,000 – ₹1,00,000</option>
-                  <option value="₹1,00,000+">₹1,00,000+</option>
-                  <option value="Let’s discuss">Let’s discuss</option>
-                </select>
-                <Icon icon={ArrowDown01Icon} size={18} className="contact-form__select-icon" />
-              </div>
+              <ActivityDropdown
+                id="contact-budget"
+                name="budget"
+                label="What’s your budget?"
+                options={budgetOptions}
+              />
             </Reveal>
             <Reveal delay={5 * 0.08} className="contact-form__field">
               <label htmlFor="contact-deadline">Do you have a deadline in mind? <span className="contact-form__optional">(optional)</span></label>
@@ -94,7 +93,6 @@ export default function ContactPage() {
                 <span className="roll">
                   <span data-text="Send message">Send message</span>
                 </span>
-                <Icon icon={Mail01Icon} size={18} className="contact-form__send-icon" />
               </button>
               <p id="contact-form-note" className="contact-form__note">Opens your email app with your project details ready to send.</p>
               <p className="contact-form__status" data-form-status="" role="status" aria-live="polite" />
