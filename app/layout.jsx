@@ -1,3 +1,4 @@
+import "./globals.css";
 import { baseStylesheet } from "./site/assets";
 import { boot } from "./site/boot";
 import SmoothScroll from "../components/SmoothScroll";

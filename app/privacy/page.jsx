@@ -1,6 +1,7 @@
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
 
@@ -12,7 +13,7 @@ export default function PrivacyPage() {
       <main>
         <section data-nav-intro="" className="shell pt-32 md:pt-40" style={{"paddingBottom": "6rem"}}>
           <p className="label">Yadunand Pavithran · Portfolio</p>
-          <Reveal as="h1" className="display mt-6 text-display-lg">Privacy</Reveal>
+          <BlurReveal as="h1" waitForPreloader className="display mt-6 text-display-lg">Privacy</BlurReveal>
           <Reveal delay={0.1} className="mt-10 max-w-2xl" style={{"overflowWrap": "anywhere"}}>
             <h2 className="display text-display-sm">Getting in touch</h2>
             <p className="mt-4 text-lg leading-[1.4] text-graphite">The contact link opens your email app. Information you choose to include in an email is shared with Yadunand Pavithran so I can respond to your enquiry.</p>

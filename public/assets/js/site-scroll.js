@@ -199,6 +199,30 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const projectsTunnel = document.querySelector("[data-projects-tunnel]");
   if (projectsTunnel) initProjectsTunnel(projectsTunnel, gsap, signal);
 
+  const portfolioGrid = document.querySelector("[data-portfolio-scroll-grid]");
+  if (portfolioGrid) {
+    const columns = portfolioGrid.querySelectorAll("[data-scroll-grid-column]");
+    const columnSpeeds = [-0.6, 0.48, -1, 0.34, 0.65];
+    const distance = (column) => Math.min(portfolioGrid.clientWidth, window.innerHeight) * 0.18
+      * columnSpeeds[Number(column.dataset.scrollGridColumn)];
+    const media = gsap.matchMedia();
+
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(columns, { "--scroll-grid-drift": (_, column) => `${-distance(column)}px` }, {
+        "--scroll-grid-drift": (_, column) => `${distance(column)}px`,
+        ease: "none",
+        scrollTrigger: {
+          trigger: portfolioGrid,
+          start: "top 65%",
+          end: "bottom 35%",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+    });
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
   const recentWork = document.querySelector("[data-recent-work]");
   if (recentWork) {
     const media = gsap.matchMedia();

@@ -1,6 +1,7 @@
 import { Add01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
 
@@ -13,9 +14,7 @@ export default function ServicesPage() {
         <div>
           <section data-nav-intro="" className="pt-28 md:pt-36">
             <div className="shell">
-              <h1 className="display text-display-2xl">
-                <span className="block" data-lines="load">What I do</span>
-              </h1>
+              <BlurReveal as="h1" waitForPreloader className="display text-display-2xl">What I do</BlurReveal>
               <div data-load="" className="mt-8 grid gap-4 border-t border-line pt-3 md:mt-12 md:grid-cols-12">
                 <p className="label md:col-span-6">Services</p>
                 <p className="max-w-xl text-lg leading-[1.25] tracking-[-0.02em] md:col-span-6 md:text-xl">I help bring ideas to life through product and UI/UX design, web development, frontend engineering, branding, and SEO.</p>
@@ -173,9 +172,9 @@ export default function ServicesPage() {
                   <span>Stages</span>
                 </p>
               </Reveal>
-              <h2 className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
-                <span className="block" data-lines="">How a project runs</span>
-              </h2>
+              <BlurReveal as="h2" inView waitForPreloader className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
+                How a project runs
+              </BlurReveal>
               <div className="mt-12 grid gap-6 md:mt-20 lg:grid-cols-12">
                 <div className="hidden lg:col-span-6 lg:block">
                   <div className="sticky top-20 flex h-[calc(100svh-7rem)] gap-6">
@@ -240,9 +239,9 @@ export default function ServicesPage() {
               </Reveal>
               <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-5">
-                  <h2 className="display text-display-lg lg:sticky lg:top-24">
-                    <span className="block" data-lines="">Before<br />you ask</span>
-                  </h2>
+                  <BlurReveal as="h2" inView waitForPreloader className="display text-display-lg lg:sticky lg:top-24">
+                    {"Before\nyou ask"}
+                  </BlurReveal>
                 </div>
                 <div className="border-b border-line lg:col-span-6 lg:col-start-7">
                   <Reveal data-accordion="" className="border-t border-line">

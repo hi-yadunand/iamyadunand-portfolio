@@ -30,7 +30,7 @@ const routeStyles = {
     "https://fonts.googleapis.com/css2?family=Anton&display=swap",
     "helix-hero", "code-thrive-highlight", "portfolio-footer", "testimonial-marquee", "workflow",
   ],
-  projects: ["project-cards", "portfolio-footer", "projects-intro"],
+  projects: ["project-cards", "portfolio-footer", "projects-intro", "projects-gallery"],
   services: ["service-cards", "portfolio-footer"],
   contact: ["portfolio-footer", "contact-background", "contact-layout"],
   privacy: ["portfolio-footer"],

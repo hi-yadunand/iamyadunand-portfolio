@@ -145,11 +145,6 @@
   transform-origin: 0 0;
 }
 
-.helix-hero__letter {
-  display: inline-block;
-  white-space: pre;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .helix-hero__stage::before {
     animation: helix-gradient-breathe 16s ease-in-out infinite;
@@ -176,11 +171,6 @@
     visibility: hidden;
   }
 
-  .helix-hero[data-helix-intro] .helix-hero__letter {
-    animation: helix-letter-in .7s cubic-bezier(.2, .75, .2, 1) both;
-    animation-delay: var(--helix-letter-delay);
-  }
-
   .helix-hero[data-helix-intro] .helix-hero__portrait {
     animation: helix-portrait-in .8s cubic-bezier(.2, .75, .2, 1) .32s both;
   }
@@ -189,11 +179,6 @@
 @keyframes helix-gradient-breathe {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.055); }
-}
-
-@keyframes helix-letter-in {
-  from { opacity: 0; transform: translateY(60%); filter: blur(10px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
 @keyframes helix-portrait-in {

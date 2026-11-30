@@ -17,22 +17,28 @@ images, and browser animation modules in `public/`.
 
 ## UI components
 
-Reusable React controls live in `components/ui/`. This is also the shadcn/ui
-convention, so generated controls and shared imports can use the same folder.
-The contact budget dropdown and animated cursor use TypeScript and colocated
-CSS Modules. Page-level styles live in `public/assets/css/`.
+Reusable TypeScript UI components live in `components/ui/` and are imported
+through `@/components/ui`. The Tailwind entry point is `app/globals.css`,
+loaded by the root layout and compiled by `@tailwindcss/postcss`. The
+existing site reset and page styles come from `public/_astro/` and
+`public/assets/css/`. Components can also use colocated CSS Modules.
 
-To add shadcn/ui components that use Tailwind utility classes:
+`BlurReveal` uses the installed `motion` package. Use it with `as="h1"` or
+`as="h2"` for headings, and add `inView` to reveal a heading when it scrolls
+into view.
 
-1. Run `npm install -D tailwindcss @tailwindcss/postcss`. Register
-   `@tailwindcss/postcss` in `postcss.config.mjs`, and import
-   `app/globals.css` from `app/layout.jsx`. In that stylesheet, import
-   `tailwindcss/theme.css` in the `theme` layer and
-   `tailwindcss/utilities.css` in the `utilities` layer to keep the site's
-   existing CSS reset.
-2. Run `npx shadcn@latest init` and choose Base UI. Point the generated
-   `components.json` at `app/globals.css` and set its UI alias to
-   `@/components/ui` so new controls land in the existing directory.
+To enable the [shadcn CLI](https://ui.shadcn.com/docs/installation/next#run-the-cli)
+for future components:
+
+1. Temporarily replace both Tailwind imports in `app/globals.css` with
+   `@import "tailwindcss";` so the CLI can detect the stylesheet.
+2. Run `npx shadcn@latest init --base base`. Check that `components.json` sets
+   `tailwind.css` to `app/globals.css`, leaves `tailwind.config` empty for
+   Tailwind v4, and sets `aliases.ui` to `@/components/ui`.
+3. Restore the separate Tailwind theme and utilities imports and the
+   `@source` directive in `app/globals.css`. Keep the generated shadcn
+   imports and theme variables, and review its global styles against the
+   portfolio’s existing reset.
 
 ## Build and test
 

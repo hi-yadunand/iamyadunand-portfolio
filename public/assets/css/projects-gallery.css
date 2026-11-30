@@ -1,0 +1,25 @@
+.projects-gallery__card {
+  display: block;
+  scroll-margin-block: 7rem 1rem;
+}
+
+.projects-gallery__card:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 0.125rem;
+}
+
+.projects-gallery__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .projects-gallery__card .projects-gallery__image {
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+
+  .projects-gallery__card:is(:hover, :focus-visible) .projects-gallery__image {
+    transform: translateY(-0.25rem);
+  }
+}

@@ -1,7 +1,9 @@
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { HoverReel } from "../../components/ui/hover-reel";
+import { PortfolioScrollGrid } from "@/components/ui/portfolio-scroll-grid";
 import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
@@ -22,6 +24,80 @@ const allProjects = Object.values({
   tarsx: { ...projects.tarsx, preview: tarsxReelPreview },
 });
 
+const galleryProjects = [
+  {
+    project: projects.tenorra,
+    src: "/images/project-gallery/tenorra-labs.webp",
+    alt: "Tenorra Labs homepage with a green illustration of athletes and a link to Zappo",
+  },
+  {
+    project: projects.lobiatek,
+    src: "/images/project-gallery/lobiatek.webp",
+    alt: "Lobiatek homepage for smart systems and IT infrastructure against a city skyline",
+  },
+  {
+    project: projects.btpc4e,
+    src: "/images/project-gallery/btpc4e.webp",
+    alt: "BTPC4E homepage with the SAP migration dashboard alongside its blue hero copy",
+  },
+  {
+    project: projects.karuvin,
+    src: "/images/project-gallery/karuvin.webp",
+    alt: "Karuvin homepage for mechanical and electrical services in Singapore",
+  },
+  {
+    project: projects.zion,
+    src: "/images/project-gallery/zion-piling.webp",
+    alt: "Zion Piling homepage with piling equipment behind the headline We Build Strong Foundations",
+  },
+  {
+    project: projects.a1FinishPainting,
+    src: "/images/project-gallery/a1-finish-painting.webp",
+    alt: "A1 Finish Painting residential services page with a menu for residential and commercial painting",
+  },
+  {
+    project: projects.spakgen,
+    src: "/images/project-gallery/spakgen.webp",
+    alt: "Spakgen homepage advertising professional cleaning services in Singapore",
+  },
+  {
+    project: projects.startupGrow,
+    src: projects.startupGrow.image,
+    alt: "Startup Grow homepage with the headline Startup Growth Made Simple next to a workshop photo",
+    width: 1600,
+    height: 862,
+  },
+];
+
+function renderGalleryImage({ project, src, alt, width = 1360, height = 820 }, primary) {
+  const image = (
+    <img
+      className="projects-gallery__image"
+      src={src}
+      alt={primary ? alt : ""}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+
+  if (!primary) return image;
+
+  return (
+    <a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={project.title}
+      className="projects-gallery__card"
+      {...projectCursorAttributes(project)}
+    >
+      {image}
+    </a>
+  );
+}
+
 export default function ProjectsPage() {
   return (
     <SiteFrame page="projects">
@@ -31,7 +107,9 @@ export default function ProjectsPage() {
           <section className="projects-tunnel" data-nav-intro="" data-projects-tunnel="" aria-labelledby="projects-tunnel-title">
             <div className="projects-tunnel__stage">
               <div className="projects-tunnel__copy">
-                <h1 id="projects-tunnel-title" className="display projects-tunnel__title">Project showcase.</h1>
+                <BlurReveal as="h1" id="projects-tunnel-title" waitForPreloader className="display projects-tunnel__title">
+                  Project showcase.
+                </BlurReveal>
                 <p className="projects-tunnel__description">Websites, web applications, and robotics projects I’ve designed and built.</p>
               </div>
               <ul className="projects-tunnel__cards" role="list">
@@ -77,93 +155,6 @@ export default function ProjectsPage() {
           </section>
         </div>
         <div>
-          <section className="mt-24 md:mt-40">
-            <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3">
-                <p className="flex gap-4">
-                  <span className="text-signal">A–03</span>
-                  <span>Selected projects</span>
-                </p>
-              </Reveal>
-              <div className="mt-10 space-y-16 md:mt-16 md:space-y-32">
-                <article className="grid items-end gap-6 md:grid-cols-12">
-                  <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:col-span-7">
-                    <div className="absolute inset-0 project-preview" {...projectCursorAttributes(projects.zappo)}>
-                      <img src="/images/projects/zappoapp.webp" alt="ZAPPO sports booking platform with venue discovery and player matching" width="1600" height="862" loading="lazy" decoding="async" />
-                    </div>
-                  </div>
-                  <div className="md:col-span-4 md:col-start-9">
-                    <h3 className="display text-display-md">
-                      <span className="block" data-lines="">Zappo</span>
-                    </h3>
-                    <p className="label mt-4 text-signal">Web app · 2026</p>
-                    <p data-reveal="" className="mt-4 text-lg leading-[1.3] tracking-[-0.015em] text-graphite">A responsive sports booking platform. Venue discovery, slot booking, and real-time availability, built with React.js and REST APIs.</p>
-                    <div data-reveal="" className="mt-6">
-                      <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" className="btn">
-                        <span className="roll">
-                          <span data-text="Visit project">Visit project</span>
-                        </span>
-                        <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                    </div>
-                  </div>
-                </article>
-                <article className="grid items-end gap-6 md:grid-cols-12">
-                  <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:col-span-7 md:order-2 md:col-start-6">
-                    <div className="absolute inset-0 project-preview project-preview--studio" {...projectCursorAttributes(projects.codeAndThrive)}>
-                      <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive digital product and growth studio website" width="1600" height="862" loading="lazy" decoding="async" />
-                    </div>
-                  </div>
-                  <div className="md:col-span-4 md:order-1 md:col-start-1 md:row-start-1">
-                    <h3 className="display text-display-md">
-                      <span className="block" data-lines="">Code &amp;<br />Thrive</span>
-                    </h3>
-                    <p className="label mt-4 text-signal">Design &amp; code · 2025</p>
-                    <p data-reveal="" className="mt-4 text-lg leading-[1.3] tracking-[-0.015em] text-graphite">Digital experiences that bring web development, UI/UX design, branding, and SEO together.</p>
-                    <div data-reveal="" className="mt-6">
-                      <a href="https://codeandthrive.studio/" target="_blank" rel="noopener noreferrer" className="btn">
-                        <span className="roll">
-                          <span data-text="Visit project">Visit project</span>
-                        </span>
-                        <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                    </div>
-                  </div>
-                </article>
-                <article className="grid items-end gap-6 md:grid-cols-12">
-                  <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:col-span-7">
-                    <div className="absolute inset-0 project-robot" {...projectCursorAttributes(projects.tarsx)} role="img" aria-label="TARSX robot concept with four brushed metal columns and an orange status light">
-                      <span className="label" aria-hidden="true">TARSX / Experiment 03</span>
-                      <div className="project-robot__body" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                      </div>
-                      <span className="label" aria-hidden="true">Raspberry Pi · Python · AI</span>
-                    </div>
-                  </div>
-                  <div className="md:col-span-4 md:col-start-9">
-                    <h3 className="display text-display-md">
-                      <span className="block" data-lines="">TARSX<br />Robot</span>
-                    </h3>
-                    <p className="label mt-4 text-signal">Robotics · 2024</p>
-                    <p data-reveal="" className="mt-4 text-lg leading-[1.3] tracking-[-0.015em] text-graphite">A real-life TARS-inspired robot, combining custom hardware, embedded systems, and conversational AI.</p>
-                    <div data-reveal="" className="mt-6">
-                      <a href="https://tarsx.space/" target="_blank" rel="noopener noreferrer" className="btn">
-                        <span className="roll">
-                          <span data-text="Visit project">Visit project</span>
-                        </span>
-                        <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </section>
-        </div>
-        <div>
           <section id="all-projects" className="mt-20 md:mt-32" style={{"scrollMarginTop": "6rem"}}>
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3">
@@ -177,38 +168,15 @@ export default function ProjectsPage() {
           </section>
         </div>
         <div>
-          <section data-projects-gallery="" className="mt-24 md:mt-40">
-            <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
-                <p className="flex gap-4">
-                  <span className="text-signal">A–06</span>
-                  <span>Around the projects</span>
-                </p>
-              </Reveal>
-              <div className="mt-10 grid gap-6 md:mt-16 md:grid-cols-12 md:gap-y-16">
-                <div data-clip="" {...projectCursorAttributes(projects.tenorra)} className="relative overflow-hidden md:col-span-5 aspect-[4/5]">
-                  <div data-parallax="6" className="absolute inset-0">
-                    <img src={projects.tenorra.image} alt="Tenorra Labs Private Limited corporate website showcasing consumer technology innovation, Zappo and sports-focused digital products." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "65% center"}} />
-                  </div>
-                </div>
-                <div data-clip="" {...projectCursorAttributes(projects.lobiatek)} className="relative overflow-hidden md:col-span-4 md:col-start-8 md:mt-40 aspect-[3/4]">
-                  <div data-parallax="6" className="absolute inset-0">
-                    <img src={projects.lobiatek.image} alt="Lobiatek Dubai technology solutions website showcasing CCTV, access control, networking, fire safety and GPS services." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "65% center"}} />
-                  </div>
-                </div>
-                <div data-clip="" {...projectCursorAttributes(projects.btpc4e)} className="relative overflow-hidden md:col-span-7 md:col-start-2 aspect-[16/10]">
-                  <div data-parallax="6" className="absolute inset-0">
-                    <img src={projects.btpc4e.image} alt="A Refined Enterprise Digital Experience for BTPC4E" width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "center"}} />
-                  </div>
-                </div>
-                <div data-clip="" {...projectCursorAttributes(projects.karuvin)} className="relative overflow-hidden md:col-span-3 md:col-start-10 aspect-square">
-                  <div data-parallax="6" className="absolute inset-0">
-                    <img src={projects.karuvin.image} alt="Karuvin Singapore mechanical and electrical services website featuring M&amp;E maintenance, installation and business support services." width="720" height="480" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" style={{"objectPosition": "60% center"}} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <PortfolioScrollGrid
+            id="around-the-projects"
+            titleId="around-the-projects-title"
+            title={<BlurReveal as="span" inView waitForPreloader>Around the projects</BlurReveal>}
+            images={galleryProjects}
+            rows={4}
+            renderImage={renderGalleryImage}
+            className="mt-24 md:mt-40"
+          />
         </div>
         <div>
           <section data-projects-marquee="" className="mt-24 overflow-hidden md:mt-40">

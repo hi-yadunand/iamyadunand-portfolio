@@ -1,6 +1,7 @@
 import { ArrowDown02Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "./site/site-frame";
 import { pageMetadata } from "./site/metadata";
@@ -19,10 +20,12 @@ export default function HomePage() {
               <div className="helix-hero__intro">
                 <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
                   <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">
-                    <span data-helix-letters="">Hey, I’m</span>
+                    <BlurReveal as="span" waitForPreloader speedReveal={0.67}>Hey, I’m</BlurReveal>
                     <img className="helix-hero__portrait" src="/images/profile/iamyadunandhero.webp" alt="" width="1537" height="1023" fetchPriority="high" decoding="async" />
                   </span>
-                  <span className="helix-hero__line helix-hero__line--name" data-helix-letters="" aria-hidden="true">Yadunand</span>
+                  <span className="helix-hero__line helix-hero__line--name" aria-hidden="true">
+                    <BlurReveal as="span" waitForPreloader delay={0.22} speedReveal={0.67}>Yadunand</BlurReveal>
+                  </span>
                 </h1>
               </div>
               <div className="helix-hero__view" aria-hidden="true">
@@ -76,9 +79,7 @@ export default function HomePage() {
                   <span>Selected projects</span>
                 </p>
               </Reveal>
-              <h2 className="display mt-10 text-display-xl md:mt-16">
-                <span className="block" data-lines="">Recent work</span>
-              </h2>
+              <BlurReveal as="h2" inView waitForPreloader className="display mt-10 text-display-xl md:mt-16">Recent work</BlurReveal>
               <div className="mt-12 grid gap-x-6 gap-y-12 md:mt-20 md:grid-cols-12 md:gap-y-20">
                 <div className="md:col-span-7">
                   <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.zappo)} className="group block" data-project-entrance="left">
@@ -191,9 +192,9 @@ export default function HomePage() {
               </Reveal>
               <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-7">
-                  <h2 id="code-thrive-highlight-title" className="display mb-10 text-display-lg md:mb-16">
-                    <span className="block" data-lines="">One studio.<br />Five ways to build.</span>
-                  </h2>
+                  <BlurReveal as="h2" id="code-thrive-highlight-title" inView waitForPreloader className="display mb-10 text-display-lg md:mb-16">
+                    {"One studio.\nFive ways to build."}
+                  </BlurReveal>
                   <ul className="border-b border-line">
                     <li data-swap-row="" data-active="" className="group border-t border-line py-4 md:py-6">
                       <a href="https://codeandthrive.studio/services/website-development" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
@@ -292,9 +293,9 @@ export default function HomePage() {
                     <span>The record</span>
                   </p>
                 </Reveal>
-                <h2 className="display mt-10 max-w-[18ch] text-display-lg md:mt-14">
-                  <span className="block" data-lines="">Building ideas into digital experiences.</span>
-                </h2>
+                <BlurReveal as="h2" inView waitForPreloader className="display mt-10 max-w-[18ch] text-display-lg md:mt-14">
+                  Building ideas into digital experiences.
+                </BlurReveal>
                 <dl className="mt-12 grid grid-cols-2 border-t border-l border-line-light md:mt-20 lg:grid-cols-4">
                   <div data-reveal="" className="group relative flex aspect-square flex-col justify-between overflow-hidden border-r border-b border-line-light p-3 md:p-5 lg:aspect-[5/6]">
                     <div className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-900 ease-draft group-hover:[clip-path:inset(0)]">
@@ -345,7 +346,9 @@ export default function HomePage() {
               <div className="works-wheel" data-works-wheel="">
                 <div className="works-wheel__body">
                   <div className="works-wheel__viewport" data-wheel-viewport="">
-                    <h2 id="register-title" className="works-wheel__heading display text-display-lg">Selected work, in order</h2>
+                    <h2 id="register-title" className="works-wheel__heading display text-display-lg">
+                      <BlurReveal as="span" inView waitForPreloader>Selected work, in order</BlurReveal>
+                    </h2>
                     <ol className="works-wheel__cards" data-wheel-cards="">
                       <li data-wheel-card="">
                         <a className="works-wheel__card" href={projects.zappo.href} {...projectCursorAttributes(projects.zappo)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-01">
@@ -461,9 +464,9 @@ export default function HomePage() {
                   <span>How I work</span>
                 </p>
               </Reveal>
-              <h2 id="workflow-title" className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
-                <span className="block" data-lines="">From an idea<br />to launch.</span>
-              </h2>
+              <BlurReveal as="h2" id="workflow-title" inView waitForPreloader className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
+                {"From an idea\nto launch."}
+              </BlurReveal>
               <div className="workflow mt-12 md:mt-20" data-workflow="">
                 <svg className="workflow__stroke" viewBox="0 0 128 1200" width="128" height="1200" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
                   <path data-workflow-path="" pathLength="1" strokeDasharray="1 1" strokeDashoffset="0" strokeLinecap="round" strokeLinejoin="round" d="M55 15 C105 18 106 69 68 70 C25 71 23 30 55 30 C79 30 88 63 86 97 C84 161 43 174 43 242 S85 332 85 406 S43 494 43 568 S85 653 85 730 S43 815 43 892 S85 982 85 1054 S64 1129 64 1185" />

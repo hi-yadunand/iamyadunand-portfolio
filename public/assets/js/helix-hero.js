@@ -130,16 +130,6 @@ function initHelixHero(hero) {
     if (motion.matches || hero.hasAttribute('data-helix-intro') || window.scrollY > 32 ||
         document.documentElement.hasAttribute('data-preloader-active')) return;
 
-    hero.querySelectorAll('[data-helix-letters]').forEach((line, row) => {
-      const letters = Array.from(line.textContent, (character, index) => {
-        const letter = document.createElement('span');
-        letter.className = 'helix-hero__letter';
-        letter.style.setProperty('--helix-letter-delay', `${.08 + row * .22 + index * .045}s`);
-        letter.textContent = character;
-        return letter;
-      });
-      line.replaceChildren(...letters);
-    });
     hero.setAttribute('data-helix-intro', '');
   }
 

@@ -1,4 +1,5 @@
 import Reveal from "../../components/Reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { ActivityDropdown } from "../../components/ui/activity-dropdown";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
@@ -19,17 +20,21 @@ export default function ContactPage() {
           <canvas className="gradient-ascii-canvas" />
         </div>
         <section className="contact-layout" aria-labelledby="contact-heading">
-          <Reveal data-nav-intro="" className="contact-intro">
-            <h1 id="contact-heading">— Let’s start<br />a project.</h1>
-            <p className="contact-intro__description">Have an idea, a question, or a project in mind? Tell me what you’re thinking. I’d love to hear about it and work out how I can help.</p>
-            <div className="contact-intro__person">
-              <img className="contact-intro__portrait" src="/images/profile/iamyadunandhero.webp" alt="Yadunand Pavithran" width="160" height="160" decoding="async" />
-              <div className="contact-intro__email">
-                <p>Say hi!</p>
-                <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
+          <div data-nav-intro="" className="contact-intro">
+            <BlurReveal as="h1" id="contact-heading" waitForPreloader>
+              {"— Let’s start\na project."}
+            </BlurReveal>
+            <Reveal>
+              <p className="contact-intro__description">Have an idea, a question, or a project in mind? Tell me what you’re thinking. I’d love to hear about it and work out how I can help.</p>
+              <div className="contact-intro__person">
+                <img className="contact-intro__portrait" src="/images/profile/iamyadunandhero.webp" alt="Yadunand Pavithran" width="160" height="160" decoding="async" />
+                <div className="contact-intro__email">
+                  <p>Say hi!</p>
+                  <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
+                </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
           <form id="brief" className="contact-form" data-contact-form="" action="mailto:yadunandpavithran05@gmail.com" method="post" encType="text/plain" aria-label="Project enquiry" aria-describedby="contact-form-note">
             <Reveal className="contact-form__field">
               <label htmlFor="contact-name">What’s your name?</label>
