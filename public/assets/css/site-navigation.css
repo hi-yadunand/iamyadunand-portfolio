@@ -25,78 +25,78 @@
 
 ::view-transition-old(root) {
   z-index: 1;
-  animation: site-page-recede 700ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  animation: site-page-recede 700ms var(--site-transition-ease) both;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation:
-    site-page-rise 1000ms cubic-bezier(0.65, 0, 0.35, 1) both,
-    site-page-expand 800ms 600ms cubic-bezier(0.4, 0, 0.2, 0.95) both;
+  animation: var(--site-transition-arrival);
 }
 
 @keyframes site-page-recede {
-  from { transform: scale(1); filter: brightness(1); }
-  to { transform: scale(0.95); filter: brightness(0.6); }
+  from {
+    transform: scale(1);
+    filter: brightness(1);
+    clip-path: inset(0 round 0px);
+  }
+  to {
+    transform: scale(0.95);
+    filter: brightness(0.6);
+    clip-path: inset(0 round var(--site-transition-radius));
+  }
 }
 
 /* Individual transforms compose: the expansion overlaps the upward movement. */
 @keyframes site-page-rise {
-  from { translate: 0 100%; rotate: 5deg; }
+  from { translate: 0 var(--site-transition-distance, 100%); rotate: 5deg; }
   to { translate: 0 0; rotate: 0deg; }
 }
 
 @keyframes site-page-expand {
-  from { scale: 0.85; }
-  to { scale: 1; }
-}
-
-/* A self-contained entrance also works when cross-document snapshots are absent. */
-@keyframes site-page-enter {
-  from { transform: translateY(100svh) rotate(5deg) scale(0.85); }
-  70% { transform: translateY(0) rotate(0) scale(0.94); }
-  to { transform: none; }
+  from {
+    scale: 0.85;
+    clip-path: inset(0 round var(--site-transition-radius));
+  }
+  to {
+    scale: 1;
+    clip-path: inset(0 round 0px);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* A full document is taller than its viewport snapshot. */
   html[data-site-enter] body {
+    --site-transition-distance: 100svh;
     transform-origin: 50% 50svh;
-    animation: site-page-enter 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation: var(--site-transition-arrival);
   }
 
   html[data-page-transition-active] body {
     animation: none;
   }
 
+  html[data-site-enter],
   html[data-site-leaving] {
     background: #111;
+  }
+
+  html[data-site-enter] body,
+  html[data-site-leaving] body {
+    background-color: var(--color-page);
   }
 }
 
 :root {
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
+  --site-transition-radius: clamp(6px, 0.7vw, 10px);
+  --site-transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --site-transition-arrival:
+    site-page-rise 900ms var(--site-transition-ease) backwards,
+    site-page-expand 700ms 450ms var(--site-transition-ease) backwards;
 }
 
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-/* Keep embeds interactive at rest while preventing them from capturing a wheel gesture. */
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
 }
 
 [data-menu] {

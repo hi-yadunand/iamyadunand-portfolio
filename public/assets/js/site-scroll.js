@@ -1,4 +1,4 @@
-// The generated base module passes its existing library instances here.
+// The shared base module passes the installed Lenis and its GSAP libraries here.
 // ESM caches this module once per document; no second library/runtime is loaded.
 let runtime;
 const ENTRY_KEY = "portfolio-page-entry";
@@ -451,6 +451,9 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const leave = (url) => {
     navigating = true;
     pendingURL = url;
+    finishInitialAlignment();
+    // Settle Lenis at the current position before the outgoing frame is captured.
+    if (lenis.isScrolling === "smooth") syncNativePosition();
     // Remove a fallback entrance before the outgoing transition starts.
     root.removeAttribute("data-site-enter");
     entryAnimation?.cancel();
@@ -471,10 +474,23 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     }
     root.setAttribute("data-site-leaving", "");
     const origin = `50% ${window.scrollY + window.innerHeight / 2}px`;
+    // Frame the visible portion of the page even when navigating from a footer link.
+    const { top, bottom } = document.body.getBoundingClientRect();
+    const viewportInsets = `${Math.max(0, -top)}px 0 ${Math.max(0, bottom - window.innerHeight)}px`;
     exitAnimation = document.body.animate([
-      { transform: "scale(1)", filter: "brightness(1)", transformOrigin: origin },
-      { transform: "scale(0.95)", filter: "brightness(0.6)", transformOrigin: origin },
-    ], { duration: 700, easing: "cubic-bezier(0.215, 0.61, 0.355, 1)", fill: "forwards" });
+      {
+        transform: "scale(1)",
+        filter: "brightness(1)",
+        transformOrigin: origin,
+        clipPath: `inset(${viewportInsets} round 0px)`,
+      },
+      {
+        transform: "scale(0.95)",
+        filter: "brightness(0.6)",
+        transformOrigin: origin,
+        clipPath: `inset(${viewportInsets} round var(--site-transition-radius))`,
+      },
+    ], { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
     exitAnimation.finished.then(navigate, navigate);
   };
 
@@ -609,18 +625,16 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   requestRefresh();
   // The fallback entrance is self-contained CSS, including if this module fails.
   document.addEventListener("animationend", (event) => {
-    if (event.target === document.body && event.animationName === "site-page-enter") {
+    if (event.target === document.body && event.animationName === "site-page-expand") {
       root.removeAttribute("data-site-enter");
     }
   }, { signal });
-  // A cached/slow module can execute after the CSS entrance has finished.
-  // Finished fill-mode animations are still returned by getAnimations().
-  if (root.hasAttribute("data-site-enter")) {
-    const arrival = document.body.getAnimations?.().find((animation) => animation.animationName === "site-page-enter");
-    arrival?.finished.then(
-      () => root.removeAttribute("data-site-enter"),
-      () => root.removeAttribute("data-site-enter"),
-    );
+  // The module can execute after the CSS entrance has already finished.
+  if (root.hasAttribute("data-site-enter") && document.body.getAnimations) {
+    const arrival = document.body.getAnimations().find((animation) => animation.animationName === "site-page-expand");
+    const clearArrival = () => root.removeAttribute("data-site-enter");
+    if (arrival) arrival.finished.then(clearArrival, clearArrival);
+    else clearArrival();
   }
   return lenis;
 }

@@ -43,6 +43,7 @@ function fixture({ reduced = false, url = 'https://portfolio.test/index.html', t
   const cancelAnimationFrame = id => frames.delete(id);
   const setTimeout = (fn, ms) => { timers.set(++sequence, { fn, ms }); return sequence; };
   const clearTimeout = id => timers.delete(id);
+  body.getBoundingClientRect = () => ({ top: -win.scrollY, bottom: 3000 - win.scrollY });
   body.animate = (keyframes, options) => {
     let resolve, reject; const finished = new Promise((a, b) => { resolve = a; reject = b; });
     const animation = { keyframes, options, finished, finish: resolve, cancel() { reject(new Error('cancelled')); } };
@@ -235,16 +236,27 @@ test('external, special, modified, target, download and opt-out links stay nativ
 });
 
 test('fallback page transition navigates after shrinking with URL/query/hash intact', async () => {
-  const f = fixture(); const event = f.click(f.link('contact.html?project=Robot#brief')); assert(event.defaultPrevented);
+  const f = fixture();
+  f.win.scrollY = 500;
+  f.lenis.isScrolling = 'smooth';
+  const event = f.click(f.link('contact.html?project=Robot#brief')); assert(event.defaultPrevented);
+  assert.equal(f.lenis.calls.at(-1).value, 500);
+  assert.equal(f.lenis.calls.at(-1).options.immediate, true);
   assert.equal(f.assigned.length, 0); assert.equal(f.animations[0].options.duration, 700);
   assert.equal(f.animations[0].keyframes[1].transform, 'scale(0.95)');
+  assert.equal(f.animations[0].keyframes[0].clipPath, 'inset(500px 0 1600px round 0px)');
+  assert.equal(f.animations[0].keyframes[1].clipPath, 'inset(500px 0 1600px round var(--site-transition-radius))');
   assert.equal(f.frames.size, 0); assert.equal(f.timers.size, 0);
   f.click(f.link('projects.html')); assert.equal(f.animations.length, 1);
   f.animations[0].finish(); await Promise.resolve();
   assert.equal(f.assigned[0], 'https://portfolio.test/contact.html?project=Robot#brief');
   assert.equal(JSON.parse(f.storage.get('portfolio-page-entry')).to, f.assigned[0]);
   assert.equal(f.timers.size, 1); // Recovery is scheduled after navigation, not before it.
-  f.doc.fire('animationend', { target: f.body, animationName: 'site-page-enter' });
+  f.root.setAttribute('data-site-enter', '');
+  f.doc.fire('animationend', { target: f.body, animationName: 'site-page-rise' });
+  assert(f.root.hasAttribute('data-site-enter'));
+  f.doc.fire('animationend', { target: f.body, animationName: 'site-page-expand' });
+  assert.equal(f.root.hasAttribute('data-site-enter'), false);
 });
 
 test('native overlapping page navigation starts immediately without transforming the document', () => {

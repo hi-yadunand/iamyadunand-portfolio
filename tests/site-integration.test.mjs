@@ -70,17 +70,21 @@ test('exported local links, fragment destinations and asset references resolve',
   }
 });
 
-test('shared bundle bridges the existing libraries with one Lenis instance and ticker', () => {
+test('shared bundle uses the installed Lenis with one instance and ticker', () => {
   const bundle = source(baseRuntime);
   const scroll = source('assets/js/site-scroll.js');
-  assert.equal((bundle.match(/initSiteScroll\(\{Lenis:Cc,gsap:hi,ScrollTrigger:Q\}\)/g) || []).length, 1);
+  const lenis = source('assets/vendor/lenis.js');
+  const lockfile = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  assert(bundle.includes('import Lenis from "../assets/vendor/lenis.js";'));
+  assert(lenis.includes(`var version = "${lockfile.packages['node_modules/lenis'].version}"`));
+  assert.equal((bundle.match(/initSiteScroll\(\{Lenis,gsap:hi,ScrollTrigger:Q\}\)/g) || []).length, 1);
   assert.equal((scroll.match(/new Lenis\(/g) || []).length, 1);
   assert.equal((scroll.match(/gsap\.ticker\.add\(tick\)/g) || []).length, 1);
   assert(scroll.includes('autoRaf: false'));
   assert(scroll.includes('syncTouch: false'));
   assert(scroll.includes('allowNestedScroll: true'));
   assert(!scroll.includes('requestAnimationFrame(tick)'));
-  assert(!bundle.includes('new Cc('));
+  assert(!bundle.includes('window.lenisVersion'));
   assert(bundle.includes('a=()=>requestSiteRefresh();return document.fonts?.ready.then(a)'));
 });
 

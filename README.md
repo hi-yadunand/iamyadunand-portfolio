@@ -49,5 +49,7 @@ npm test
 
 Publish `out/` to a static host. The export includes extensionless canonical
 URLs, directory indexes, legacy `.html` addresses, and the existing `CNAME`
-and `.nojekyll` files. The existing full-document navigation drives the
-portfolio’s page transitions, and the shared runtime manages Lenis.
+and `.nojekyll` files. The static export serves the installed Lenis package at
+`/assets/vendor/lenis.js`. The shared runtime uses one Lenis instance per page
+and synchronizes it with GSAP ScrollTrigger. Page transitions use the browser's
+View Transitions API with a CSS fallback.
