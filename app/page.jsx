@@ -1,4 +1,6 @@
-import { ArrowDown02Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowDown02Icon, ArrowUpRight01Icon, Clock01Icon, CodeSquareIcon, Globe02Icon, Layers01Icon,
+} from "@hugeicons/core-free-icons";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
@@ -8,6 +10,13 @@ import { pageMetadata } from "./site/metadata";
 import { projectCursorAttributes, projects } from "./site/projects";
 
 export const metadata = pageMetadata.home;
+
+const recordStats = [
+  { label: "Years building", value: 3, prefix: "0", suffix: "+", icon: Clock01Icon, image: "years-building" },
+  { label: "Projects & builds", value: 10, suffix: "+", icon: CodeSquareIcon, image: "projects-builds" },
+  { label: "Global clients", value: 5, prefix: "0", suffix: "+", icon: Globe02Icon, image: "global-clients" },
+  { label: "Areas of expertise", value: 4, prefix: "0", icon: Layers01Icon, image: "areas-expertise" },
+];
 
 export default function HomePage() {
   return (
@@ -285,51 +294,31 @@ export default function HomePage() {
             </div>
           </section>
           <div className="record-transition__incoming">
-            <section data-dark="" data-record-parallax="" className="mt-24 bg-ink py-16 text-paper md:mt-40 md:py-24">
+            <section data-dark="" data-record-parallax="" className="mt-24 bg-ink py-16 text-paper md:mt-40 md:py-24" aria-labelledby="record-title">
               <div className="shell">
-                <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
-                  <p className="flex gap-4">
-                    <span className="text-signal">A–06</span>
-                    <span>The record</span>
-                  </p>
-                </Reveal>
-                <BlurReveal as="h2" inView waitForPreloader className="display mt-10 max-w-[18ch] text-display-lg md:mt-14">
-                  Building ideas into digital experiences.
-                </BlurReveal>
-                <dl className="mt-12 grid grid-cols-2 border-t border-l border-line-light md:mt-20 lg:grid-cols-4">
-                  <div data-reveal="" className="group relative flex aspect-square flex-col justify-between overflow-hidden border-r border-b border-line-light p-3 md:p-5 lg:aspect-[5/6]">
-                    <div className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-900 ease-draft group-hover:[clip-path:inset(0)]">
-                      <img src="/images/stats/years-building.webp" alt="" aria-hidden="true" width="960" height="1200" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover scale-110 transition-transform duration-[1.6s] ease-out-soft group-hover:scale-100" />
-                      <div className="absolute inset-0 bg-ink/35" />
-                    </div>
-                    <dt className="label relative order-2 text-paper/60 transition-colors duration-500 group-hover:text-paper"> Years building</dt>
-                    <dd className="display relative order-1 text-display-lg tabular-nums">0<span data-count="3">3</span>+</dd>
+                <div className="record-grid">
+                  <div className="record-grid__intro">
+                    <BlurReveal id="record-title" as="h2" inView waitForPreloader className="display record-grid__title">
+                      Building ideas into digital experiences.
+                    </BlurReveal>
+                    <p className="label record-grid__caption">
+                      <span className="text-signal">A–06</span>
+                      <span>The record</span>
+                    </p>
                   </div>
-                  <div data-reveal="" className="group relative flex aspect-square flex-col justify-between overflow-hidden border-r border-b border-line-light p-3 md:p-5 lg:aspect-[5/6]">
-                    <div className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-900 ease-draft group-hover:[clip-path:inset(0)]">
-                      <img src="/images/stats/projects-builds.webp" alt="" aria-hidden="true" width="960" height="1200" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover scale-110 transition-transform duration-[1.6s] ease-out-soft group-hover:scale-100" />
-                      <div className="absolute inset-0 bg-ink/35" />
+                  {recordStats.map(({ label, value, prefix, suffix, icon, image }) => (
+                    <div key={label} className="record-grid__stat">
+                      <img className="record-grid__image" src={`/images/stats/${image}.webp`} alt="" width="960" height="1200" loading="lazy" decoding="async" />
+                      <p className="display record-grid__value" aria-hidden="true">
+                        {prefix}<span data-count={value}>{value}</span>{suffix}
+                      </p>
+                      <p className="label record-grid__caption">
+                        <span><span className="sr-only">{value}{suffix} </span>{label}</span>
+                        <Icon icon={icon} size={40} className="record-grid__icon" />
+                      </p>
                     </div>
-                    <dt className="label relative order-2 text-paper/60 transition-colors duration-500 group-hover:text-paper"> Projects &amp; builds</dt>
-                    <dd className="display relative order-1 text-display-lg tabular-nums"><span data-count="10">10</span>+</dd>
-                  </div>
-                  <div data-reveal="" className="group relative flex aspect-square flex-col justify-between overflow-hidden border-r border-b border-line-light p-3 md:p-5 lg:aspect-[5/6]">
-                    <div className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-900 ease-draft group-hover:[clip-path:inset(0)]">
-                      <img src="/images/stats/global-clients.webp" alt="" aria-hidden="true" width="960" height="1200" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover scale-110 transition-transform duration-[1.6s] ease-out-soft group-hover:scale-100" />
-                      <div className="absolute inset-0 bg-ink/35" />
-                    </div>
-                    <dt className="label relative order-2 text-paper/60 transition-colors duration-500 group-hover:text-paper"> Global clients</dt>
-                    <dd className="display relative order-1 text-display-lg tabular-nums">0<span data-count="5">5</span>+</dd>
-                  </div>
-                  <div data-reveal="" className="group relative flex aspect-square flex-col justify-between overflow-hidden border-r border-b border-line-light p-3 md:p-5 lg:aspect-[5/6]">
-                    <div className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-900 ease-draft group-hover:[clip-path:inset(0)]">
-                      <img src="/images/stats/areas-expertise.webp" alt="" aria-hidden="true" width="960" height="1200" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover scale-110 transition-transform duration-[1.6s] ease-out-soft group-hover:scale-100" />
-                      <div className="absolute inset-0 bg-ink/35" />
-                    </div>
-                    <dt className="label relative order-2 text-paper/60 transition-colors duration-500 group-hover:text-paper"> Areas of expertise</dt>
-                    <dd className="display relative order-1 text-display-lg tabular-nums">0<span data-count="4">4</span></dd>
-                  </div>
-                </dl>
+                  ))}
+                </div>
               </div>
             </section>
           </div>

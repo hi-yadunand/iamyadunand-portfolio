@@ -28,7 +28,7 @@ const routeStyles = {
   home: [
     "drone-band", "project-cards", "works-wheel",
     "https://fonts.googleapis.com/css2?family=Anton&display=swap",
-    "helix-hero", "code-thrive-highlight", "portfolio-footer", "testimonial-marquee", "workflow",
+    "helix-hero", "code-thrive-highlight", "record", "portfolio-footer", "testimonial-marquee", "workflow",
   ],
   projects: ["project-cards", "portfolio-footer", "projects-intro", "projects-gallery"],
   services: ["service-cards", "portfolio-footer"],
