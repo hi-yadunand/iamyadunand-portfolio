@@ -31,15 +31,6 @@
   transform: scale(1.04);
 }
 
-.project-card__caption {
-  flex-wrap: wrap;
-  row-gap: 0.5rem;
-}
-
-.project-card__caption > .label {
-  margin-left: auto;
-}
-
 .project-cursor {
   --cursor-offset-x: -3px;
   --cursor-offset-y: -3px;
@@ -70,35 +61,6 @@
   font-weight: 600;
   line-height: 1.2;
   box-shadow: 0 2px 6px #0003;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-recent-work] {
-    overflow-x: clip;
-  }
-
-  [data-project-entrance]:focus-visible {
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
-  [data-project-entrance]:focus-visible [data-project-preview] {
-    filter: none !important;
-  }
-
-  [data-project-entrance]:focus-visible .project-card__caption {
-    opacity: 1 !important;
-  }
-}
-
-.project-card__name {
-  align-items: baseline;
-}
-
-.project-card__arrow {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
 }
 
 .project-card__note {

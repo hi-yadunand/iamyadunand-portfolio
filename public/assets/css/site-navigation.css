@@ -119,7 +119,7 @@
 }
 
 @layer base {
-  :where(a, button, input, textarea, select, [role="button"]):not([data-project-entrance], [data-reveal], [data-motion-reveal]) {
+  :where(a, button, input, textarea, select, [role="button"]):not([data-reveal], [data-motion-reveal]) {
     transition-property: color, background-color, border-color, opacity, transform, box-shadow;
     transition-duration: 450ms;
     transition-timing-function: var(--ease-smooth);

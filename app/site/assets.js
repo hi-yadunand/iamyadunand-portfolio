@@ -26,7 +26,7 @@ export function scriptsFor(page) {
 
 const routeStyles = {
   home: [
-    "drone-band", "project-cards", "works-wheel",
+    "drone-band", "project-cards", "selected-projects", "works-wheel",
     "https://fonts.googleapis.com/css2?family=Anton&display=swap",
     "helix-hero", "code-thrive-highlight", "record", "portfolio-footer", "testimonial-marquee", "workflow",
   ],
