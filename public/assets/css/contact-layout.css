@@ -45,6 +45,7 @@
   width: clamp(6rem, 8vw, 10rem);
   height: auto;
   aspect-ratio: 1;
+  border-radius: var(--corner-control);
   object-fit: cover;
   object-position: 50% 38%;
 }
@@ -149,7 +150,6 @@
   justify-content: center;
   min-height: 2.75rem;
   border-color: var(--color-paper);
-  border-radius: 0;
   background: transparent;
   color: var(--color-paper);
 }
@@ -171,7 +171,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--color-paper);
-  border-radius: 0;
+  border-radius: var(--corner-control);
   padding: 0.9rem 1.5rem;
   background: transparent;
   color: var(--color-paper);

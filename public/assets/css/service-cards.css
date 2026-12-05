@@ -7,6 +7,7 @@
 }
 
 .service-card {
+  border-radius: var(--corner-panel);
   background: var(--service-card-surface);
   transition: filter 0.3s ease;
 }
@@ -43,6 +44,7 @@
   width: 2.75rem;
   aspect-ratio: 1;
   place-items: center;
+  border-radius: var(--corner-control);
   background: var(--service-card-muted);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -87,6 +89,7 @@
 
 .service-card__features li {
   padding: 0.5rem 0.65rem;
+  border-radius: var(--corner-control);
   background: var(--service-card-muted);
   font-family: var(--font-mono);
   font-size: 0.75rem;

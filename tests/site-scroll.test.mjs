@@ -245,7 +245,7 @@ test('fallback page transition navigates after shrinking with URL/query/hash int
   assert.equal(f.assigned.length, 0); assert.equal(f.animations[0].options.duration, 700);
   assert.equal(f.animations[0].keyframes[1].transform, 'scale(0.95)');
   assert.equal(f.animations[0].keyframes[0].clipPath, 'inset(500px 0 1600px round 0px)');
-  assert.equal(f.animations[0].keyframes[1].clipPath, 'inset(500px 0 1600px round var(--site-transition-radius))');
+  assert.equal(f.animations[0].keyframes[1].clipPath, 'inset(500px 0 1600px round var(--corner-page))');
   assert.equal(f.frames.size, 0); assert.equal(f.timers.size, 0);
   f.click(f.link('projects.html')); assert.equal(f.animations.length, 1);
   f.animations[0].finish(); await Promise.resolve();

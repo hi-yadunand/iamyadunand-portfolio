@@ -14,7 +14,7 @@
 .testimonial-marquee__card {
   min-inline-size: 0;
   padding: 1.125rem;
-  border-radius: 0.625rem;
+  border-radius: var(--corner-panel);
   background: color-mix(in srgb, currentColor 2%, transparent);
 }
 

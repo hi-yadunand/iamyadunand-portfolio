@@ -77,9 +77,9 @@ project register is available at `/projects`.
 
 ## Services accordion
 
-Five square-cornered service cards sit directly on the page. Product & UI/UX
-Design starts open. Hovering over a card reveals its description and feature
-tags, highlights its toggle in orange, and blurs the other cards. Moving
+Five service cards with lightly rounded corners sit directly on the page.
+Product & UI/UX Design starts open. Hovering over a card reveals its description
+and feature tags, highlights its toggle in orange, and blurs the other cards. Moving
 outside the list closes the hover preview. Touch and keyboard users can
 activate the buttons to open and close cards. A keyboard-focused card stays
 sharp. Scroll animation positions refresh after the card list changes height.
@@ -169,15 +169,20 @@ loader transforms the page and recalculates section colors on the shared
 Normal internal page changes follow the supplied reference screenshots and the
 reference's public animation source: the outgoing page shrinks to 95% and dims,
 while the incoming page slides up at a five-degree tilt, then expands from 85%
-to full size. The slide lasts one second; expansion lasts 0.8 seconds and starts
-at 0.6 seconds. A `#111` backdrop fills the exposed edges.
+to full size. The slide lasts 900 ms. Expansion lasts 700 ms and starts at
+450 ms. A `#111` backdrop fills the exposed edges.
+
+Controls, panels and moving page edges use shallow elliptical corners. The
+horizontal radius is 4 px for controls, 5–8 px for panels and 6–10 px for page
+edges at the default font size. Panel and page radii follow the shorter viewport
+dimension, and the vertical radius is 75% of the horizontal radius.
 
 Native cross-document View Transitions preserve overlapping viewport snapshots
 without transforming the actual document layout. The early shared head script
 handles the snapshot lifecycle. Full overlap requires browser support; the
-fallback animates each document separately. Home and reloads retain the starter
-loader, and reduced motion skips both effects. See `NAVIGATION.md` for behavior
-and validation details. Live browser comparison remains unavailable.
+fallback animates each document separately. Reloads replay the starter loader,
+and reduced motion skips both effects. See `NAVIGATION.md` for behavior and
+validation details.
 
 ## Homepage transition into The record
 

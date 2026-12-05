@@ -1,5 +1,6 @@
 .code-thrive-highlight__frame {
   aspect-ratio: 3 / 4;
+  border-radius: var(--corner-panel);
   background: #e9e7e2;
 }
 
@@ -36,9 +37,12 @@
 
 [data-record-transition-active] .record-transition__incoming > section {
   --record-edge-inset: calc(clamp(1rem, 4vw, 5rem) * var(--record-edge-progress, 1));
-  --record-edge-radius: calc(clamp(1rem, 2.8vw, 2.5rem) * var(--record-edge-progress, 1));
+  --record-edge-radius-x: calc(var(--corner-page-x) * var(--record-edge-progress, 1));
+  --record-edge-radius-y: calc(var(--corner-page-y) * var(--record-edge-progress, 1));
   min-height: 100dvh;
   margin-top: 0;
   pointer-events: auto;
-  clip-path: inset(0 var(--record-edge-inset) round var(--record-edge-radius) var(--record-edge-radius) 0 0);
+  clip-path: inset(0 var(--record-edge-inset) round
+    var(--record-edge-radius-x) var(--record-edge-radius-x) 0 0 /
+    var(--record-edge-radius-y) var(--record-edge-radius-y) 0 0);
 }

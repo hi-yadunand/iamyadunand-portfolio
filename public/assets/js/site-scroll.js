@@ -488,7 +488,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
         transform: "scale(0.95)",
         filter: "brightness(0.6)",
         transformOrigin: origin,
-        clipPath: `inset(${viewportInsets} round var(--site-transition-radius))`,
+        clipPath: `inset(${viewportInsets} round var(--corner-page))`,
       },
     ], { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
     exitAnimation.finished.then(navigate, navigate);

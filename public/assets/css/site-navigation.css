@@ -42,7 +42,7 @@
   to {
     transform: scale(0.95);
     filter: brightness(0.6);
-    clip-path: inset(0 round var(--site-transition-radius));
+    clip-path: inset(0 round var(--corner-page));
   }
 }
 
@@ -55,7 +55,7 @@
 @keyframes site-page-expand {
   from {
     scale: 0.85;
-    clip-path: inset(0 round var(--site-transition-radius));
+    clip-path: inset(0 round var(--corner-page));
   }
   to {
     scale: 1;
@@ -88,7 +88,6 @@
 
 :root {
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-  --site-transition-radius: clamp(6px, 0.7vw, 10px);
   --site-transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --site-transition-arrival:
     site-page-rise 900ms var(--site-transition-ease) backwards,

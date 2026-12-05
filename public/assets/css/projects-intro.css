@@ -54,6 +54,7 @@
   overflow: hidden;
   margin: 0;
   border: 1px solid #1112;
+  border-radius: var(--corner-panel);
   aspect-ratio: 4 / 3;
   background: #e9e5df;
   box-shadow: 0 1rem 2rem #29211c20;
