@@ -123,112 +123,6 @@ function initProjectsTunnel(tunnel, gsap, signal) {
   signal.addEventListener("abort", () => media.revert(), { once: true });
 }
 
-function initSelectedProjects(section, gsap, ScrollTrigger, signal) {
-  const track = section.querySelector(".selected-projects__track");
-  const stage = section.querySelector(".selected-projects");
-  const list = section.querySelector(".selected-projects__items");
-  const items = [...list.children];
-  const intervals = items.length - 1;
-  if (intervals < 1) return;
-
-  const links = [...section.querySelectorAll(".selected-projects__link")];
-  const frames = items.map(item => item.querySelector(".selected-projects__frame"));
-  const details = items.map(item => item.querySelector(".selected-projects__details"));
-  const current = section.querySelector(".selected-projects__current-copy");
-  const media = gsap.matchMedia();
-  let scrollTrigger;
-
-  media.add({
-    stack: "(min-width: 64rem) and (min-height: 32rem) and (prefers-reduced-motion: no-preference)",
-    strip: "(width < 64rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference)",
-  }, ({ conditions: { stack } }) => {
-    const screens = stack ? items.length : Math.ceil(items.length / 2);
-    section.setAttribute("data-selected-projects-mode", stack ? "stack" : "strip");
-    section.style.setProperty("--selected-projects-screens", screens);
-    frames.forEach(frame => { frame.tabIndex = -1; });
-
-    let activeIndex = -1;
-    let captionAnimation;
-    let slideWidth = 0;
-
-    const render = ({ progress }) => {
-      const position = progress * intervals;
-      if (stack) {
-        // Every card moves relative to the same scroll position in the pinned stage.
-        items.forEach((item, index) => {
-          const distance = index - position;
-          item.style.setProperty("--selected-projects-offset", Math.max(-1, Math.min(1, distance)));
-          item.style.setProperty("--selected-projects-depth", items.length - Math.round(Math.abs(distance)));
-          item.toggleAttribute("data-selected-projects-visible", Math.abs(distance) < 1.5);
-        });
-      } else {
-        list.style.setProperty("--selected-projects-shift", `${-position * slideWidth}px`);
-      }
-
-      const index = Math.round(position);
-      // Allow the current caption to hold briefly while two tilted cards overlap.
-      if (index === activeIndex || (stack && activeIndex >= 0 && Math.abs(index - position) >= 0.4)) return;
-
-      items[activeIndex]?.removeAttribute("data-selected-projects-current");
-      links[activeIndex]?.removeAttribute("aria-current");
-      if (activeIndex >= 0) frames[activeIndex].tabIndex = -1;
-      items[index].setAttribute("data-selected-projects-current", "");
-      links[index].setAttribute("aria-current", "true");
-      frames[index].tabIndex = 0;
-
-      if (stack) {
-        [...details[index].children].forEach((field, fieldIndex) => {
-          current.children[fieldIndex].textContent = field.textContent;
-        });
-        captionAnimation?.cancel();
-        if (activeIndex >= 0) {
-          captionAnimation = current.animate?.([
-            { opacity: 0.35, transform: "translateY(0.5rem)" },
-            { opacity: 1, transform: "none" },
-          ], { duration: 320, easing: TRANSITION_EASE });
-        }
-      }
-      activeIndex = index;
-    };
-
-    const measure = (trigger) => {
-      if (!stack) slideWidth = items[1].offsetLeft - items[0].offsetLeft;
-      render(trigger);
-    };
-    scrollTrigger = ScrollTrigger.create({
-      trigger: track,
-      start: "top top",
-      end: () => `+=${Math.max(1, track.offsetHeight - stage.offsetHeight)}`,
-      onRefresh: measure,
-      onUpdate: render,
-    });
-    measure(scrollTrigger);
-
-    return () => {
-      scrollTrigger = undefined;
-      captionAnimation?.cancel();
-      links[activeIndex]?.removeAttribute("aria-current");
-      items[activeIndex]?.removeAttribute("data-selected-projects-current");
-      frames.forEach(frame => frame.removeAttribute("tabindex"));
-      items.forEach(item => {
-        item.removeAttribute("data-selected-projects-visible");
-        item.style.removeProperty("--selected-projects-offset");
-        item.style.removeProperty("--selected-projects-depth");
-      });
-      list.style.removeProperty("--selected-projects-shift");
-      section.style.removeProperty("--selected-projects-screens");
-      section.removeAttribute("data-selected-projects-mode");
-    };
-  });
-  signal.addEventListener("abort", () => media.revert(), { once: true });
-
-  return (target) => {
-    if (!scrollTrigger) return;
-    const index = items.indexOf(target);
-    if (index >= 0) return scrollTrigger.start + (scrollTrigger.end - scrollTrigger.start) * index / intervals;
-  };
-}
-
 export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (runtime) return runtime.lenis;
   const controller = new AbortController();
@@ -311,7 +205,39 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (projectsTunnel) initProjectsTunnel(projectsTunnel, gsap, signal);
 
   const recentWork = document.querySelector("[data-recent-work]");
-  const projectPosition = recentWork && initSelectedProjects(recentWork, gsap, ScrollTrigger, signal);
+  if (recentWork) {
+    const media = gsap.matchMedia();
+    const wide = window.matchMedia("(min-width: 48rem)");
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      for (const card of recentWork.querySelectorAll("[data-project-entrance]")) {
+        const direction = card.dataset.projectEntrance;
+        const side = { left: -105, right: 105 }[direction] ?? 0;
+        const preview = card.querySelector("[data-project-preview]");
+        const caption = card.querySelector(".project-card__caption");
+
+        // Measure from the static grid cell so the preview settles just before the viewport center.
+        gsap.timeline({
+          defaults: { duration: 1, ease: "sine.out" },
+          scrollTrigger: {
+            trigger: card.parentElement,
+            start: "top bottom",
+            end: () => `top+=${preview.offsetHeight / 2} 57%`,
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+          },
+        })
+          .fromTo(card, {
+            xPercent: () => wide.matches ? side : 0,
+            yPercent: () => wide.matches && side ? 0 : 42,
+            scale: 1.4, rotateX: 16, transformPerspective: 1000,
+          }, { xPercent: 0, yPercent: 0, scale: 1, rotateX: 0, clearProps: "transform" }, 0)
+          .fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.36 }, 0)
+          .fromTo(preview, { filter: "blur(7px)" }, { filter: "blur(0px)", clearProps: "filter" }, 0)
+          .fromTo(caption, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 0.5);
+      }
+    });
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
 
   const workflow = document.querySelector("[data-workflow]");
   if (workflow) {
@@ -457,10 +383,9 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     if (root.hasAttribute("data-menu-open")) document.querySelector("[data-menu-toggle]")?.click();
   };
   const scrollToAnchor = (target, options) => {
-    const position = projectPosition?.(target);
-    lenis.scrollTo(position ?? target, {
+    lenis.scrollTo(target, {
       ...SCROLL_TO_MOTION,
-      offset: position === undefined && target !== 0 ? HEADER_OFFSET : 0,
+      offset: target === 0 ? 0 : HEADER_OFFSET,
       force: true,
       ...options,
     });

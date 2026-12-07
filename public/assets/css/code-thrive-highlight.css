@@ -1,3 +1,37 @@
+.code-thrive-highlight__frame {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--corner-panel);
+  corner-shape: squircle;
+  background: #e9e7e2;
+}
+
+.code-thrive-highlight__image {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  width: 84%;
+  height: auto;
+  object-fit: contain;
+  transform: translateY(-50%);
+  box-shadow: 0 1rem 3rem #11111118;
+}
+
+.code-thrive-highlight__name {
+  transition: translate var(--motion-medium) var(--motion-ease-out), opacity var(--motion-medium) var(--motion-ease-out);
+}
+
+@media (min-width: 64rem) {
+  [data-swap-row]:not([data-active]) .code-thrive-highlight__name {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-thrive-highlight__name {
+    transition: none;
+  }
+}
+
 [data-record-transition-active] {
   isolation: isolate;
   overflow: clip;

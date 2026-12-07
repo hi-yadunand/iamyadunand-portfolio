@@ -4,7 +4,6 @@ import {
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
-import { CinematicList } from "@/components/ui/cinematic-list";
 import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "./site/site-frame";
 import { SelectedProjects } from "./site/selected-projects";
@@ -154,7 +153,7 @@ export default function HomePage() {
           </section>
         </div>
         <div data-record-transition="">
-          <section className="record-transition__outgoing mt-24 md:mt-40" aria-labelledby="code-thrive-highlight-title">
+          <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3">
                 <p className="flex gap-4">
@@ -162,10 +161,44 @@ export default function HomePage() {
                   <span>Code and Thrive</span>
                 </p>
               </Reveal>
-              <BlurReveal as="h2" id="code-thrive-highlight-title" inView waitForPreloader className="display mt-10 mb-10 text-display-lg md:mt-16 md:mb-16">
-                {"One studio.\nFive ways to build."}
-              </BlurReveal>
-              <CinematicList items={studioServices} labelledBy="code-thrive-highlight-title" />
+              <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-6">
+                <div className="lg:col-span-7">
+                  <BlurReveal as="h2" id="code-thrive-highlight-title" inView waitForPreloader className="display mb-10 text-display-lg md:mb-16">
+                    {"One studio.\nFive ways to build."}
+                  </BlurReveal>
+                  <ul className="border-b border-line">
+                    {studioServices.map(({ title, description, href, src, alt }, index) => (
+                      <li key={href} data-swap-row="" data-active={index === 0 ? "" : undefined} className="group border-t border-line py-4 md:py-6">
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
+                          <span className="label text-signal" aria-hidden="true">0{index + 1}</span>
+                          <span className="display text-display-md code-thrive-highlight__name group-data-active:translate-x-3">{title}</span>
+                          <span aria-hidden="true" className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+                        </a>
+                        <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden">{description}</p>
+                        <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
+                          <img src={src} alt={alt} width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="relative hidden lg:col-span-4 lg:col-start-9 lg:block">
+                  <div className="sticky top-24">
+                    <div className="code-thrive-highlight__frame stack relative overflow-hidden">
+                      {studioServices.map(({ src, alt }, index) => (
+                        <div key={src} data-swap-img="" data-active={index === 0 ? "" : undefined} className="absolute inset-0">
+                          <img src={src} alt={alt} width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="stack relative mt-4 min-h-24">
+                      {studioServices.map(({ title, description }, index) => (
+                        <p key={title} data-swap-caption="" data-active={index === 0 ? "" : undefined} className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">{description}</p>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
           <div className="record-transition__incoming">
