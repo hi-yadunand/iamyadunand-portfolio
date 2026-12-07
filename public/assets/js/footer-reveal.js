@@ -105,10 +105,10 @@ if (portal) {
       // Hold the reverse zoom on screen through large jumps, then release once it leaves view.
       const target = Math.max(offset, -height);
       const gap = target - from;
-      let speed = travel / 900;
-      let step = gap * (1 - Math.exp(-elapsed / 120));
+      let speed = travel / 945;
+      let step = gap * -Math.expm1(-elapsed / 135);
       if (scrollingBack) {
-        speed = from > travel || from <= 0 ? height / 180 : travel / 380;
+        speed = from > travel || from <= 0 ? height / 210 : travel / 435;
         step = gap;
       }
       const maxStep = speed * elapsed;

@@ -25,7 +25,7 @@
   height: auto;
   object-fit: contain;
   box-shadow: 0 1rem 3rem #11111118;
-  transition: transform 1.2s var(--ease-out-soft);
+  transition: transform 0.95s var(--motion-ease-out);
 }
 
 .group:is(:hover, :focus-visible) .project-preview img {
@@ -90,7 +90,7 @@
   height: 52%;
   margin: auto;
   transform: rotate(-9deg);
-  transition: transform 1.2s var(--ease-out-soft);
+  transition: transform 0.95s var(--motion-ease-out);
 }
 
 .group:is(:hover, :focus-visible) .project-robot__body {

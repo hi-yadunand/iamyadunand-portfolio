@@ -9,13 +9,13 @@ export function ProjectCursor() {
     <Cursor
       targetSelector="[data-cursor-label]:not([data-wheel-dragging] *)"
       className="project-cursor"
-      springConfig={{ stiffness: 720, damping: 42, mass: 0.35 }}
+      springConfig={{ stiffness: 480, damping: 28, mass: 0.4 }}
       variants={{
         initial: { scale: 0.8, opacity: 0 },
         animate: { scale: 1, opacity: 1 },
         exit: { scale: 0.8, opacity: 0 },
       }}
-      transition={{ duration: 0.15, ease: "easeOut" }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
     >
       {target => {
         const accent = target.getAttribute("data-cursor-color");

@@ -32,6 +32,7 @@ export function HoverReel({ projects, className = "" }) {
     let targetY = 0;
     let placed = false;
     let raf = 0;
+    let lastFrame = 0;
     let pointer = null;
     let focusedRow = null;
 
@@ -39,13 +40,15 @@ export function HoverReel({ projects, className = "" }) {
       frame.style.translate = `${x}px ${y}px`;
     };
 
-    function tick() {
+    function tick(now) {
       raf = 0;
+      const elapsed = lastFrame ? Math.min(now - lastFrame, 34) : 1000 / 60;
       const distance = Math.abs(targetX - x) + Math.abs(targetY - y);
-      const step = reduced.matches || distance <= 0.3 ? 1 : 0.16;
+      const step = reduced.matches || distance <= 0.3 ? 1 : -Math.expm1(-elapsed / 90);
       x += (targetX - x) * step;
       y += (targetY - y) * step;
       write();
+      lastFrame = step < 1 ? now : 0;
       if (step < 1) raf = requestAnimationFrame(tick);
     }
 
@@ -74,6 +77,7 @@ export function HoverReel({ projects, className = "" }) {
       placed = false;
       cancelAnimationFrame(raf);
       raf = 0;
+      lastFrame = 0;
     }
 
     function trackPointer(event) {
@@ -155,7 +159,7 @@ export function HoverReel({ projects, className = "" }) {
               <span className="label text-signal md:col-span-1">{String(index + 1).padStart(2, "0")}</span>
               <span className="hover-reel__title md:col-span-5">
                 <span className="hover-reel__inline" aria-hidden="true"><ProjectPreview project={project} /></span>
-                <span className="display text-display-sm transition-transform duration-700 ease-out-soft group-hover:translate-x-3">{project.title}</span>
+                <span className="display text-display-sm transition-transform duration-500 ease-out-soft group-hover:translate-x-3">{project.title}</span>
               </span>
               <span className="label hidden text-graphite md:col-span-2 md:block">{project.location}</span>
               <span className="label hidden text-graphite md:col-span-2 md:block">{project.label}</span>

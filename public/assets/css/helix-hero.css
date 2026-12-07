@@ -39,7 +39,7 @@
 }
 
 .helix-hero[data-helix-active] {
-  height: 280svh;
+  height: 290svh;
 }
 
 .helix-hero[data-helix-active] .helix-hero__stage {
@@ -147,7 +147,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .helix-hero__stage::before {
-    animation: helix-gradient-breathe 16s ease-in-out infinite;
+    animation: helix-gradient-breathe 20s var(--motion-ease) infinite;
   }
 
   .helix-hero[data-helix-active] .helix-hero__title {
@@ -172,7 +172,7 @@
   }
 
   .helix-hero[data-helix-intro] .helix-hero__portrait {
-    animation: helix-portrait-in .8s cubic-bezier(.2, .75, .2, 1) .32s both;
+    animation: helix-portrait-in 0.9s var(--motion-ease-out) .32s both;
   }
 }
 

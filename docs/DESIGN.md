@@ -60,7 +60,7 @@ The portfolio uses Inter Tight Variable throughout the navigation bar and
 an orange square drawn in CSS. The expanded header has a transparent
 surface. The compact state has a charcoal surface, a subtle light border,
 and a light “Let’s talk” button. The portfolio's chosen width caps are
-112rem and 64rem. The bar takes 850ms to resize in either direction. The
+112rem and 64rem. The bar takes 740 ms to resize in either direction. The
 header compacts at 64px of scroll and expands again within 24px of the top.
 On every page, the compact bar slides up once the opening content scrolls
 out of view. It returns on upward scroll. The same navigation styles adapt
@@ -168,7 +168,7 @@ loader transforms the page and recalculates section colors on the shared
 
 During internal navigation, the outgoing page zooms back to 84% scale and
 blurs behind the incoming page. The incoming page rises from that same scale
-and expands to fill the viewport. The overlapping motion lasts 1.76 seconds
+and expands to fill the viewport. The overlapping motion lasts 1.38 seconds
 against a `#111` backdrop.
 
 Controls, panels and moving page edges use curvature-continuous corners where

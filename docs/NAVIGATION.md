@@ -61,10 +61,9 @@ were retained; unused legacy scripts were not loaded or removed.
 ## Shared implementation
 
 `assets/js/site-scroll.js` owns the application-level Lenis configuration. Every
-full document creates exactly one instance from the **existing bundled Lenis
-1.3.27 class**. Configuration retains duration `1.25`, the existing default
-interpolation/easing, wheel settings and window/document wrapper. No new library,
-version, framework, router or SPA architecture was introduced.
+document creates one instance from the installed Lenis package. Wheel input
+uses damping so successive events keep moving without restarting an easing
+curve. In-page links use a 1.05-second eased scroll.
 
 One GSAP ticker callback passes milliseconds to Lenis; Lenis scroll events update
 the same ScrollTrigger instance. `autoRaf: false` prevents another scrolling
@@ -139,14 +138,14 @@ on an anchor opts out of a cross-document animation. No visible controls were ad
 Same-origin HTML links use native cross-document View Transitions in supporting
 browsers. Navigation starts immediately with `location.assign`, and the browser
 retains both viewport snapshots for the overlapping animation. The outgoing
-page recedes to 84% scale over 1050ms. A blur builds behind the incoming page
+page recedes to 84% scale over 850 ms. A blur builds behind the incoming page
 as it rises into view from the same scale with a slight tilt. It reaches full
-size 1760ms into the transition. A dark backdrop frames both pages.
+size 1.38 seconds into the transition. A dark backdrop frames both pages.
 
 `assets/js/page-transitions.js` registers `pageswap` and `pagereveal` in the head,
 before first render. It prevents the fallback entrance from animating beneath
 the native snapshot transition. Browsers without cross-document transition
-support use a 960ms outgoing recession, normal navigation, and a standalone
+support use a 610 ms outgoing recession, normal navigation, and a standalone
 rising entrance. A fallback arrival at a fragment sharpens in place so the
 target stays visible.
 The browser owns each new document/history entry, and every document initializes

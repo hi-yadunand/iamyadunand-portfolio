@@ -245,7 +245,7 @@ export default function ServicesPage() {
                 </div>
                 <div className="border-b border-line lg:col-span-6 lg:col-start-7">
                   <Reveal data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">What can you help me with?<span className="fold-icon size-4 shrink-0 transition-transform duration-500 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">What can you help me with?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
                         <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">I offer product and UI/UX design, web development, frontend engineering, branding and visual identity, and growth and SEO. These can be combined or scoped around a specific need.</p>
@@ -253,7 +253,7 @@ export default function ServicesPage() {
                     </div>
                   </Reveal>
                   <Reveal delay={1 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can you work on an existing website or product?<span className="fold-icon size-4 shrink-0 transition-transform duration-500 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can you work on an existing website or product?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
                         <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">I can help improve an existing website, refresh an interface, or develop a new product. Share what you have and the areas you want to improve.</p>
@@ -261,7 +261,7 @@ export default function ServicesPage() {
                     </div>
                   </Reveal>
                   <Reveal delay={2 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can design and development be part of one project?<span className="fold-icon size-4 shrink-0 transition-transform duration-500 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can design and development be part of one project?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
                         <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">Yes. Product and UI/UX design, frontend engineering, and full-stack development can be brought together so the experience stays consistent from prototype to implementation.</p>
@@ -269,7 +269,7 @@ export default function ServicesPage() {
                     </div>
                   </Reveal>
                   <Reveal delay={3 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can branding and SEO be included?<span className="fold-icon size-4 shrink-0 transition-transform duration-500 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can branding and SEO be included?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
                         <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">Yes. Brand identity, visual design, and SEO can be scoped alongside your website or product so the work supports a consistent presence.</p>
@@ -277,7 +277,7 @@ export default function ServicesPage() {
                     </div>
                   </Reveal>
                   <Reveal delay={4 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">How do I get started?<span className="fold-icon size-4 shrink-0 transition-transform duration-500 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">How do I get started?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
                         <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">Send me an overview of your idea, your goals, and any existing content or references. I can then discuss the scope and the next steps with you.</p>
@@ -285,7 +285,7 @@ export default function ServicesPage() {
                     </div>
                   </Reveal>
                   <Reveal delay={5 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">How long will my project take?<span className="fold-icon size-4 shrink-0 transition-transform duration-500 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">How long will my project take?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
                         <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">The timeline depends on the scope, content, and features. We can agree on milestones once the requirements are clear.</p>

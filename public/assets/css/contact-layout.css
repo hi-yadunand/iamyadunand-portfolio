@@ -181,7 +181,7 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: background-color var(--motion-quick) var(--motion-ease), color var(--motion-quick) var(--motion-ease), border-color var(--motion-quick) var(--motion-ease);
 }
 
 .contact-form__send:focus-visible {

@@ -103,7 +103,7 @@
 
   .record-grid__icon {
     transform-origin: bottom right;
-    transition: transform 450ms var(--ease-out-soft);
+    transition: transform var(--motion-medium) var(--motion-ease-out);
   }
 
   .record-grid__stat:hover .record-grid__icon {
@@ -121,7 +121,7 @@
     opacity: 0.28;
     clip-path: inset(100% 0 0);
     transform: scale(1.06);
-    transition: clip-path 700ms var(--ease-draft), transform 1.2s var(--ease-out-soft);
+    transition: clip-path var(--motion-long) var(--motion-ease), transform 0.9s var(--motion-ease-out);
   }
 
   .record-grid__stat:hover .record-grid__image {

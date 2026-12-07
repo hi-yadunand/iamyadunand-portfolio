@@ -71,12 +71,12 @@
   [data-marquee-motion] .testimonial-marquee__track {
     display: flex;
     inline-size: max-content;
-    animation: testimonial-marquee 44s linear infinite paused;
+    animation: testimonial-marquee 52s linear infinite paused;
   }
 
   [data-marquee-motion] .testimonial-marquee__row:nth-child(even) .testimonial-marquee__track {
     animation-direction: reverse;
-    animation-delay: -5.5s;
+    animation-delay: -6.5s;
   }
 
   [data-marquee-motion][data-marquee-visible] .testimonial-marquee__track {

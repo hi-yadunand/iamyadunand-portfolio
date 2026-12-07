@@ -7,9 +7,10 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
   const maskContext = mask.getContext("2d", { willReadFrequently: true });
   if (!maskContext) return;
 
-  const ringDuration = 850;
+  const ringDuration = 960;
   let dots = [];
   let frame = 0;
+  let lastFrame = 0;
   let visible = false;
   let pointer = null;
   let ring = null;
@@ -105,6 +106,9 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
 
   function tick(now) {
     frame = 0;
+    const step = lastFrame ? Math.min((now - lastFrame) * 0.06, 1.5) : 1;
+    const damping = 0.79 ** step;
+    lastFrame = now;
     const age = ring ? now - ring.time : ringDuration;
     if (age >= ringDuration) ring = null;
     let moving = false;
@@ -115,7 +119,7 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
         const dy = dot.y - pointer.y;
         const distance = Math.hypot(dx, dy);
         if (distance > 0 && distance < 80) {
-          const force = 2.6 * (1 - distance / 80) / distance;
+          const force = 1.35 * step * (1 - distance / 80) / distance;
           dot.vx += dx * force;
           dot.vy += dy * force;
         }
@@ -124,18 +128,18 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
         const dx = dot.homeX - ring.x;
         const dy = dot.homeY - ring.y;
         const distance = Math.hypot(dx, dy);
-        const band = 1 - Math.abs(distance - age * 0.9) / 26;
+        const band = 1 - Math.abs(distance - age * 0.8) / 26;
         if (distance > 0 && band > 0) {
-          const force = 3.2 * band * (1 - age / ringDuration) / distance;
+          const force = 2.1 * step * band * (1 - age / ringDuration) / distance;
           dot.vx += dx * force;
           dot.vy += dy * force;
         }
       }
 
-      dot.vx = (dot.vx + (dot.homeX - dot.x) * 0.05) * 0.84;
-      dot.vy = (dot.vy + (dot.homeY - dot.y) * 0.05) * 0.84;
-      dot.x += dot.vx;
-      dot.y += dot.vy;
+      dot.vx = (dot.vx + (dot.homeX - dot.x) * 0.026 * step) * damping;
+      dot.vy = (dot.vy + (dot.homeY - dot.y) * 0.026 * step) * damping;
+      dot.x += dot.vx * step;
+      dot.y += dot.vy * step;
       const speed = Math.abs(dot.vx) + Math.abs(dot.vy);
       const offset = Math.abs(dot.x - dot.homeX) + Math.abs(dot.y - dot.homeY);
       if (speed < 0.025 && offset < 0.08) reset(dot);
@@ -144,6 +148,7 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
 
     draw();
     if (moving || ring) wake();
+    else lastFrame = 0;
   }
 
   function reset(dot) {
@@ -156,6 +161,7 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
+    lastFrame = 0;
     pointer = ring = null;
     dots.forEach(reset);
     draw();

@@ -32,13 +32,13 @@
 ::view-transition-old(root) {
   z-index: 1;
   animation:
-    site-page-recede 1050ms var(--site-transition-ease) both,
-    site-page-soften 900ms var(--site-transition-ease) 450ms both;
+    site-page-recede 850ms var(--motion-ease) both,
+    site-page-soften 700ms var(--motion-ease) 320ms both;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: site-page-arrive 1400ms var(--site-transition-ease) 360ms both;
+  animation: site-page-arrive var(--site-arrival-duration) var(--motion-ease) 230ms both;
 }
 
 @keyframes site-page-recede {
@@ -79,11 +79,11 @@
     --site-transition-distance: 100dvh;
     --corner-inset-bottom: max(0px, calc(100% - 100dvh));
     transform-origin: 50% 50dvh;
-    animation: site-page-arrive 1400ms var(--site-transition-ease) backwards;
+    animation: site-page-arrive var(--site-arrival-duration) var(--motion-ease) backwards;
   }
 
   html[data-site-leaving] body {
-    animation: site-page-soften 540ms var(--site-transition-ease) 420ms both;
+    animation: site-page-soften 390ms var(--motion-ease) 220ms both;
   }
 
   /* The browser may already have scrolled past the top of the body to the fragment. */
@@ -92,7 +92,7 @@
     --site-transition-tilt: 0deg;
     --site-transition-arrival-scale: 1;
     --site-transition-fragment-blur: 6px;
-    animation-duration: 320ms;
+    animation-duration: 280ms;
     clip-path: none;
   }
 
@@ -112,8 +112,17 @@
 }
 
 :root {
-  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-  --site-transition-ease: cubic-bezier(0.45, 0, 0.4, 1);
+  --motion-ease: cubic-bezier(0.42, 0, 0.42, 1);
+  --motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-quick: 220ms;
+  --motion-medium: 440ms;
+  --motion-long: 740ms;
+  --ease-draft: var(--motion-ease);
+  --ease-out-soft: var(--motion-ease-out);
+  --default-transition-duration: var(--motion-quick);
+  --default-transition-timing-function: var(--motion-ease-out);
+  --animate-marquee: marquee 46s linear infinite;
+  --site-arrival-duration: 1150ms;
   --site-transition-perspective: clamp(900px, 125vw, 1800px);
   --site-transition-scale: 0.84;
   --site-transition-flat: translateY(0) perspective(var(--site-transition-perspective)) rotateX(0deg) scale(1);
@@ -171,10 +180,45 @@
 
 [data-menu] {
   overflow-y: auto;
+  transition: clip-path var(--motion-long) var(--motion-ease), visibility 0s var(--motion-long);
+}
+
+[data-menu-open] [data-menu] {
+  transition: clip-path var(--motion-long) var(--motion-ease);
 }
 
 [data-menu] > .shell {
   min-height: 100%;
+}
+
+.btn {
+  transition: background-color var(--motion-quick) var(--motion-ease-out),
+    color var(--motion-quick) var(--motion-ease-out), border-color var(--motion-quick) var(--motion-ease-out);
+}
+
+[data-process-numeral] {
+  transition: transform var(--motion-long) var(--motion-ease);
+}
+
+.field {
+  transition: border-color var(--motion-quick) var(--motion-ease-out);
+}
+
+.roll > span {
+  transition: transform var(--motion-medium) var(--motion-ease-out);
+}
+
+.stack > *,
+[data-process-step] {
+  transition: opacity var(--motion-medium) var(--motion-ease);
+}
+
+.fold {
+  transition: grid-template-rows 620ms var(--motion-ease);
+}
+
+.fold-icon {
+  transition: transform var(--motion-quick) var(--motion-ease-out);
 }
 
 /* Keep existing inline icon slots while drawing the standard-sized SVG. */
@@ -192,8 +236,8 @@
 @layer base {
   :where(a, button, input, textarea, select, [role="button"]):not([data-reveal], [data-motion-reveal]) {
     transition-property: color, background-color, border-color, opacity, transform, box-shadow;
-    transition-duration: 450ms;
-    transition-timing-function: var(--ease-smooth);
+    transition-duration: var(--motion-quick);
+    transition-timing-function: var(--motion-ease-out);
   }
 }
 

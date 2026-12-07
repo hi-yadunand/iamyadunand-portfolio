@@ -21,6 +21,7 @@ function initHelixHero(hero) {
 
   const clamp = value => Math.min(1, Math.max(0, value));
   const segment = (value, start, end) => clamp((value - start) / (end - start));
+  const easeInOut = value => (1 - Math.cos(Math.PI * value)) / 2;
   const degrees = radians => radians * 180 / Math.PI;
   const px = value => `${value.toFixed(2)}px`;
 
@@ -91,11 +92,10 @@ function initHelixHero(hero) {
     if (next === progress) return;
     progress = next;
 
-    const split = segment(progress, .07, .44);
-    const offset = .5 - .5 * Math.cos(Math.PI * split);
-    const footerExit = segment(progress, 0, .13);
+    const offset = easeInOut(segment(progress, .07, .44));
+    const footerExit = easeInOut(segment(progress, 0, .16));
     stage.style.setProperty('--helix-shift', px(width * offset));
-    stage.style.setProperty('--helix-title-opacity', 1 - segment(progress, .36, .48));
+    stage.style.setProperty('--helix-title-opacity', 1 - easeInOut(segment(progress, .36, .52)));
     stage.style.setProperty('--helix-footer-opacity', 1 - footerExit);
     stage.style.setProperty('--helix-footer-shift', px(footerExit * 28));
 
@@ -104,7 +104,7 @@ function initHelixHero(hero) {
     view.style.visibility = visible ? 'visible' : 'hidden';
     if (!visible) return;
 
-    const rise = .35 * (.5 - .5 * Math.cos(Math.PI * turnProgress)) + .65 * turnProgress;
+    const rise = .35 * easeInOut(turnProgress) + .65 * turnProgress;
     const spin = (-.85 + turnProgress * 2.1) * Math.PI;
     const screwRise = -pitch * spin / turn;
     const release = Math.max(0, scrolled - (travel - height));

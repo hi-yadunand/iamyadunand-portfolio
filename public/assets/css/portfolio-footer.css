@@ -147,7 +147,7 @@
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 0.28em;
-  transition: color 200ms ease, text-decoration-color 200ms ease;
+  transition: color var(--motion-quick) var(--motion-ease), text-decoration-color var(--motion-quick) var(--motion-ease);
 }
 
 .portfolio-footer__content a:hover,

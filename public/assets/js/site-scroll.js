@@ -3,6 +3,11 @@
 let runtime;
 const ENTRY_KEY = "portfolio-page-entry";
 const HEADER_OFFSET = -80;
+const SCROLL_TO_MOTION = {
+  duration: 1.05,
+  easing: (progress) => (1 - Math.cos(Math.PI * progress)) / 2,
+};
+const TRANSITION_EASE = "cubic-bezier(0.42, 0, 0.42, 1)";
 
 export function anchorTarget(doc, hash) {
   if (!hash || hash === "#") return 0;
@@ -56,7 +61,7 @@ function initProjectsTunnel(tunnel, gsap, signal) {
         trigger: tunnel,
         start: "top top",
         end: "bottom 45%",
-        scrub: true,
+        scrub: 0.45,
         invalidateOnRefresh: true,
       },
     });
@@ -78,12 +83,12 @@ function initProjectsTunnel(tunnel, gsap, signal) {
           z: () => wide.matches ? 440 : 310,
           duration: cardDuration,
         }, start)
-        .fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.1 }, start)
-        .to(card, { opacity: 0, duration: 0.12 }, start + cardDuration - 0.12);
+        .fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "sine.inOut" }, start)
+        .to(card, { opacity: 0, duration: 0.17, ease: "sine.inOut" }, start + cardDuration - 0.17);
     }
     timeline
-      .fromTo(copy, { scale: 1 }, { scale: 1.08, duration: 0.8 }, 0)
-      .to(copy, { opacity: 0, duration: 0.2 }, 0.8);
+      .fromTo(copy, { scale: 1 }, { scale: 1.08, duration: 0.74 }, 0)
+      .to(copy, { opacity: 0, duration: 0.26, ease: "sine.inOut" }, 0.74);
     gsap.to(hint, {
       opacity: 0,
       ease: "none",
@@ -91,12 +96,12 @@ function initProjectsTunnel(tunnel, gsap, signal) {
         trigger: tunnel,
         start: "top top",
         end: "top -25%",
-        scrub: true,
+        scrub: 0.32,
       },
     });
 
-    const panX = gsap.quickTo(plane, "x", { duration: 0.65, ease: "power3.out" });
-    const panY = gsap.quickTo(plane, "y", { duration: 0.65, ease: "power3.out" });
+    const panX = gsap.quickTo(plane, "x", { duration: 0.55, ease: "sine.out" });
+    const panY = gsap.quickTo(plane, "y", { duration: 0.55, ease: "sine.out" });
     const move = (event) => {
       if (event.pointerType !== "mouse") return;
       const { left, top, width, height } = stage.getBoundingClientRect();
@@ -180,7 +185,7 @@ function initSelectedProjects(section, gsap, ScrollTrigger, signal) {
           captionAnimation = current.animate?.([
             { opacity: 0.35, transform: "translateY(0.5rem)" },
             { opacity: 1, transform: "none" },
-          ], { duration: 280, easing: "ease-out" });
+          ], { duration: 320, easing: TRANSITION_EASE });
         }
       }
       activeIndex = index;
@@ -235,8 +240,8 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   // anchors:false gives the delegated handler exclusive ownership of fragments.
   // Nested/horizontal containers and touch retain their own native scrolling.
   const lenis = new Lenis({
-    duration: 1.2,
-    easing: (progress) => Math.min(1, 1.001 - 2 ** (-10 * progress)),
+    // Dampen continuous wheel input without restarting a timed ease on every event.
+    lerp: 0.095,
     smoothWheel: !motion.matches,
     syncTouch: false,
     autoRaf: false,
@@ -309,7 +314,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (portfolioGrid) {
     const columns = portfolioGrid.querySelectorAll("[data-scroll-grid-column]");
     const columnSpeeds = [-0.6, 0.48, -1, 0.34, 0.65];
-    const distance = (column) => Math.min(portfolioGrid.clientWidth, window.innerHeight) * 0.18
+    const distance = (column) => Math.min(portfolioGrid.clientWidth, window.innerHeight) * 0.14
       * columnSpeeds[Number(column.dataset.scrollGridColumn)];
     const media = gsap.matchMedia();
 
@@ -321,7 +326,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           trigger: portfolioGrid,
           start: "top 65%",
           end: "bottom 35%",
-          scrub: true,
+          scrub: 0.4,
           invalidateOnRefresh: true,
         },
       });
@@ -384,7 +389,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           trigger: workflow,
           start: "top 82%",
           end: "bottom 90%",
-          scrub: 0.35,
+          scrub: 0.45,
           invalidateOnRefresh: true,
         },
       });
@@ -396,9 +401,9 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: step,
-            start: "top 75%",
+            start: "top 80%",
             end: "top 53%",
-            scrub: 0.35,
+            scrub: 0.4,
           },
         });
       }
@@ -438,7 +443,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           trigger: incoming,
           start: "top bottom",
           end: "top 30%",
-          scrub: true,
+          scrub: 0.32,
         },
       });
 
@@ -449,7 +454,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           trigger: incoming,
           start: "top bottom",
           end: "bottom top",
-          scrub: true,
+          scrub: 0.32,
           invalidateOnRefresh: true,
         },
       });
@@ -478,6 +483,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const scrollToAnchor = (target, options) => {
     const position = projectPosition?.(target);
     lenis.scrollTo(position ?? target, {
+      ...SCROLL_TO_MOTION,
       offset: position === undefined && target !== 0 ? HEADER_OFFSET : 0,
       force: true,
       ...options,
@@ -526,7 +532,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     if (motion.matches || root.hasAttribute("data-native-page-transitions") || !document.body.animate) return;
     entryAnimation?.cancel();
     entryAnimation = document.body.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 180, easing: "ease-out",
+      duration: 220, easing: TRANSITION_EASE,
     });
     entryAnimation.finished.catch(() => {});
   };
@@ -574,7 +580,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
         "--site-transition-rounding": "1",
       },
     ], {
-      duration: 960, easing: "cubic-bezier(0.45, 0, 0.4, 1)", fill: "both",
+      duration: 610, easing: TRANSITION_EASE, fill: "both",
     });
     exitAnimation.finished.then(navigate, navigate);
   };
@@ -726,6 +732,6 @@ export function requestSiteRefresh() {
 }
 
 export function scrollToSitePosition(position, immediate = false) {
-  if (runtime) runtime.lenis.scrollTo(position, { immediate });
+  if (runtime) runtime.lenis.scrollTo(position, { ...SCROLL_TO_MOTION, immediate });
   else window.scrollTo({ top: position, behavior: immediate ? "instant" : "smooth" });
 }

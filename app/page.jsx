@@ -130,7 +130,7 @@ export default function HomePage() {
                     <li data-swap-row="" data-active="" className="group border-t border-line py-4 md:py-6">
                       <a href="https://codeandthrive.studio/services/website-development" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
                         <span className="label text-signal">01</span>
-                        <span className="display text-display-md transition-transform duration-700 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Websites</span>
+                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Websites</span>
                         <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                       </a>
                       <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Responsive websites and e-commerce experiences designed to turn visits into enquiries.</p>
@@ -141,7 +141,7 @@ export default function HomePage() {
                     <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
                       <a href="https://codeandthrive.studio/services/web-application-development" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
                         <span className="label text-signal">02</span>
-                        <span className="display text-display-md transition-transform duration-700 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Digital Products</span>
+                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Digital Products</span>
                         <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                       </a>
                       <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Web apps, dashboards and mobile experiences built around the way people work.</p>
@@ -152,7 +152,7 @@ export default function HomePage() {
                     <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
                       <a href="https://codeandthrive.studio/services/brand-positioning" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
                         <span className="label text-signal">03</span>
-                        <span className="display text-display-md transition-transform duration-700 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Brand &amp; Design</span>
+                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Brand &amp; Design</span>
                         <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                       </a>
                       <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Brand strategy, visual identity and interfaces that make every touchpoint feel connected.</p>
@@ -163,7 +163,7 @@ export default function HomePage() {
                     <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
                       <a href="https://codeandthrive.studio/services/digital-marketing" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
                         <span className="label text-signal">04</span>
-                        <span className="display text-display-md transition-transform duration-700 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Digital Marketing</span>
+                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Digital Marketing</span>
                         <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                       </a>
                       <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Creative campaigns, paid media and content that connect brands with the right audiences.</p>
@@ -174,7 +174,7 @@ export default function HomePage() {
                     <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
                       <a href="https://codeandthrive.studio/services/lead-generation" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
                         <span className="label text-signal">05</span>
-                        <span className="display text-display-md transition-transform duration-700 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Growth &amp; SEO</span>
+                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Growth &amp; SEO</span>
                         <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                       </a>
                       <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Search visibility, landing pages and conversion improvements that help businesses grow.</p>

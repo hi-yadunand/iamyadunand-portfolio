@@ -5,10 +5,10 @@
 const MAX_COLORS = 8;
 const MAX_CLICKS = 4;
 const MAX_TRAIL = 24;
-const CLICK_LIFE = 1.2;
-const TRAIL_LIFE = 0.7;
+const CLICK_LIFE = 1.3;
+const TRAIL_LIFE = 0.8;
 const TRAIL_STEP = 0.015;
-const INTRO_SECONDS = 2.4;
+const INTRO_SECONDS = 2.3;
 const ATLAS_CELL_W = 60;
 const ATLAS_CELL_H = 100;
 const ATLAS_COLUMNS = 16;
@@ -54,7 +54,6 @@ uniform float uRadius;
 uniform vec4 uClicks[4];
 uniform int uClickEffect;
 uniform float uIntro;
-uniform float uFrame;
 in vec2 vUv;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outAux;
@@ -181,9 +180,9 @@ void main() {
     if (c.w <= 0.0) continue;
     float d = length(p - c.xy);
     if (uClickEffect == 1) {
-      scramble = max(scramble, exp(-pow((d - c.z * 0.75) / 0.06, 2.0)) * c.w);
+      scramble = max(scramble, exp(-pow((d - c.z * 0.9) / 0.06, 2.0)) * c.w);
     } else if (uClickEffect == 2) {
-      float size = 0.08 + 0.22 * (1.0 - exp(-c.z * 5.0));
+      float size = 0.08 + 0.22 * (1.0 - exp(-c.z * 6.0));
       scramble = max(scramble, (1.0 - smoothstep(size * 0.6, size, d)) * c.w);
     }
   }
@@ -191,7 +190,7 @@ void main() {
   vec4 mixed = mix(tone(t.x), tone(t.y), shape.z);
   vec3 color = encode(labToRgb(mixed.rgb));
   float alpha = mixed.a * reveal;
-  float dither = (hash12(gl_FragCoord.xy + uFrame * 13.7) - 0.5) / 255.0;
+  float dither = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
   outColor = clamp(vec4(color * alpha + dither, alpha + dither), 0.0, 1.0);
   outAux = vec4(reveal, scramble, 0.0, 1.0);
 }`;
@@ -288,7 +287,6 @@ uniform sampler2D uHalo;
 uniform float uGlow;
 uniform float uGradient;
 uniform float uGrain;
-uniform float uFrame;
 in vec2 vUv;
 out vec4 outColor;
 ${GLYPHS}
@@ -303,7 +301,7 @@ void main() {
     color = glyph + base * (1.0 - glyph.a);
     color += halo * 0.6 * (1.0 - color.a);
   }
-  float grain = (hash12(gl_FragCoord.xy + uFrame * vec2(17.0, 59.0)) + hash12(gl_FragCoord.xy * 1.31 + uFrame * 7.0) - 1.0) * uGrain;
+  float grain = (hash12(gl_FragCoord.xy) + hash12(gl_FragCoord.xy * 1.31) - 1.0) * uGrain;
   float body = clamp(color.a, 0.0, 1.0);
   color.rgb += grain * (0.25 + body) * 0.5;
   color.a = clamp(color.a, 0.0, 1.0);
@@ -430,11 +428,11 @@ function mountGradientASCII(container, {
   glyphOpacity = 0.85,
   glow = 0.2,
   depthOfField = 0,
-  flicker = 0.2,
+  flicker = 0.1,
   softness = 0.5,
   scale = 1,
   flow = 0.5,
-  speed = 1,
+  speed = 0.8,
   gradientOpacity = 0.9,
   grain = 0.08,
   variation = 0,
@@ -532,8 +530,6 @@ function mountGradientASCII(container, {
   let time = 0;
   let glyphTime = 0;
   let introClock = settings.intro && !reduce ? 0 : 1;
-  let frameSeed = 0;
-  let grainClock = 0;
   let raf = 0;
   let last = 0;
   let lastPaint = -Infinity;
@@ -640,7 +636,6 @@ function mountGradientASCII(container, {
     gl.uniform4fv(fu.uClicks, clickData);
     gl.uniform1i(fu.uClickEffect, s.clickEffect);
     gl.uniform1f(fu.uIntro, introClock);
-    gl.uniform1f(fu.uFrame, frameSeed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     const glowing = s.glow > 0.001;
@@ -677,7 +672,6 @@ function mountGradientASCII(container, {
     gl.uniform1f(cu.uGlow, glowing ? s.glow : 0);
     gl.uniform1f(cu.uGradient, s.gradientOpacity);
     gl.uniform1f(cu.uGrain, s.grain);
-    gl.uniform1f(cu.uFrame, frameSeed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     container.setAttribute('data-ready', '');
   };
@@ -730,8 +724,9 @@ function mountGradientASCII(container, {
         continue;
       }
       const k = click.age / CLICK_LIFE;
-      const envelope = Math.min(1, click.age / 0.08) * (1 - k) * (1 - k);
-      clickData.set([click.x, click.y, click.age, envelope], i * 4);
+      const attack = Math.min(1, click.age / 0.11);
+      const envelope = attack * attack * (3 - 2 * attack) * (1 - k) ** 2;
+      clickData.set([click.x, click.y, k, envelope], i * 4);
     }
   };
 
@@ -763,11 +758,6 @@ function mountGradientASCII(container, {
       glyphTime += dt * Math.max(s.speed, 0.15);
     }
     if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
-    grainClock += dt;
-    if (!reduce && grainClock > 1 / 24) {
-      grainClock = 0;
-      frameSeed = (frameSeed + 1) % 97;
-    }
     updateInput(dt);
     draw();
     const busy = !reduce || introClock < 1 || clicks.length > 0 || trail.length > 0;

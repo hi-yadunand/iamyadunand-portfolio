@@ -85,7 +85,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-projects-tunnel-active] {
-    --projects-tunnel-travel: min(135svh, 78rem);
+    --projects-tunnel-travel: min(142svh, 84rem);
     height: calc(100svh + var(--projects-tunnel-travel));
   }
 
@@ -164,7 +164,7 @@
 
 @media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
   [data-projects-tunnel-active] {
-    --projects-tunnel-travel: 115svh;
+    --projects-tunnel-travel: 120svh;
   }
 
   [data-projects-tunnel-active] .projects-tunnel__cards {

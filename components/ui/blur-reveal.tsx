@@ -60,8 +60,8 @@ export function BlurReveal({
     return () => document.removeEventListener("portfolio:preloader-complete", complete);
   }, [waitForPreloader]);
 
-  const stagger = 0.03 / speedReveal;
-  const baseDuration = 0.3 / speedSegment;
+  const stagger = 0.029 / speedReveal;
+  const baseDuration = 0.32 / speedSegment;
   const observe = inView && ready && !reduceMotion;
 
   const containerVariants = {
@@ -69,7 +69,12 @@ export function BlurReveal({
     instant: { opacity: 1, transition: { duration: 0 } },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: stagger, delayChildren: delay },
+      transition: {
+        duration: 0.38,
+        ease: "easeOut" as const,
+        staggerChildren: stagger,
+        delayChildren: delay,
+      },
     },
     exit: {
       transition: { staggerChildren: stagger, staggerDirection: -1 },
@@ -78,11 +83,12 @@ export function BlurReveal({
 
   const hiddenItem = { opacity: 0, filter: "blur(12px)", y: 10 };
   const visibleItem = { opacity: 1, filter: "blur(0px)", y: 0 };
+  const segmentTransition = { duration: baseDuration, ease: "easeInOut" as const };
   const itemVariants = {
     hidden: hiddenItem,
     instant: { ...visibleItem, transition: { duration: 0 } },
-    visible: { ...visibleItem, transition: { duration: baseDuration } },
-    exit: hiddenItem,
+    visible: { ...visibleItem, transition: segmentTransition },
+    exit: { ...hiddenItem, transition: segmentTransition },
   };
 
   return (

@@ -1,18 +1,5 @@
 // Shares the existing GSAP runtime and first-visit gate with the page reveal.
-// The reference's cubic-bezier(0.25, 0.1, 0.1, 0.95), without another plugin.
-function pageRevealEase(value) {
-  if (value === 0 || value === 1) return value;
-  let low = 0, high = 1, t = value;
-  for (let iteration = 0; iteration < 20; iteration++) {
-    t = (low + high) / 2;
-    const inverse = 1 - t;
-    const x = 0.75 * inverse * inverse * t + 0.3 * inverse * t * t + t * t * t;
-    if (x < value) low = t;
-    else high = t;
-  }
-  const inverse = 1 - t;
-  return 0.3 * inverse * inverse * t + 2.85 * inverse * t * t + t * t * t;
-}
+const pageRevealEase = value => (1 - Math.cos(Math.PI * value)) / 2;
 
 export function animatePreloader(loader, gsap, refresh = () => {}) {
   const root = loader.ownerDocument.documentElement;
@@ -23,7 +10,9 @@ export function animatePreloader(loader, gsap, refresh = () => {}) {
   const page = loader.ownerDocument.querySelector('main');
   const header = loader.ownerDocument.querySelector('[data-header]');
   const rotations = [7, -7, 4, -4];
-  const revealAt = Math.max(1.7, 0.6 + (cards.length - 1) * 0.5);
+  const cardMotion = { duration: 0.78, stagger: 0.4, ease: 'sine.inOut' };
+  const revealAt = Math.max(1.55, 0.56 + (cards.length - 1) * cardMotion.stagger);
+  const revealDuration = 0.76;
   const snapshots = [page, header].filter(Boolean).map(element => ({
     element, style: element.getAttribute('style'),
   }));
@@ -45,7 +34,7 @@ export function animatePreloader(loader, gsap, refresh = () => {}) {
     refresh();
   };
   // Restore the page as well as the overlay if animation execution stops.
-  const fallback = setTimeout(finish, 3800);
+  const fallback = setTimeout(finish, (revealAt + revealDuration + 0.45) * 1000);
   timeline = gsap.timeline({ onComplete: finish });
 
   gsap.set(cards, { scale: 0, rotation: 0, force3D: true });
@@ -61,29 +50,29 @@ export function animatePreloader(loader, gsap, refresh = () => {}) {
   // Stable stacking avoids the abrupt depth changes in the old shuffle.
   timeline.to(cards, {
     scale: 1, rotation: index => rotations[index % rotations.length],
-    duration: 0.8, stagger: 0.5, ease: 'power3.out',
+    ...cardMotion,
   }, 0)
     .to(images, {
       scale: 1, opacity: 1,
-      duration: 0.8, stagger: 0.5, ease: 'power3.out',
+      ...cardMotion,
     }, 0)
     .to(progress, {
-      value: 100, duration: 1.9, ease: 'power2.inOut',
+      value: 100, duration: revealAt, ease: 'sine.inOut',
       onUpdate: () => {
         if (counter) counter.textContent = `${Math.round(progress.value)}%`;
       },
     }, 0);
 
   if (page) timeline.to(page, {
-    scale: 1, rotation: 0, duration: 0.8,
+    scale: 1, rotation: 0, duration: revealDuration,
     ease: pageRevealEase,
   }, revealAt);
   if (counter) timeline.to(counter, {
-    opacity: 0, duration: 0.6, ease: 'power2.inOut',
+    opacity: 0, duration: 0.48, ease: 'sine.inOut',
   }, revealAt);
   if (header) timeline.to(header, {
-    autoAlpha: 1, duration: 0.3, ease: 'power2.inOut',
-  }, revealAt + 0.5);
+    autoAlpha: 1, duration: 0.38, ease: 'sine.inOut',
+  }, revealAt + revealDuration - 0.38);
 
   return revealAt;
 }

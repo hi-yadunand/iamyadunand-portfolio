@@ -21,7 +21,8 @@ if (video) {
   });
   const triggers = footer.querySelectorAll("[data-profile-video-trigger], [data-profile-video]");
   const hovered = new Set();
-  const reverseSpeed = 2;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const reverseSpeed = 1.25;
   let focused = null;
   let reverseFrame = null;
 
@@ -67,7 +68,7 @@ if (video) {
   video.removeAttribute("autoplay");
 
   const updatePlayback = () => {
-    if (document.hidden) {
+    if (document.hidden || motion.matches) {
       cancelReverse();
       video.pause();
     } else if (hovered.size || focused) {
@@ -114,4 +115,5 @@ if (video) {
   }
 
   document.addEventListener("visibilitychange", updatePlayback);
+  motion.addEventListener("change", updatePlayback);
 }

@@ -103,7 +103,7 @@
 }
 
 [data-selected-projects-mode] .selected-projects__track {
-  min-block-size: calc(var(--selected-projects-screens) * 100svh);
+  min-block-size: calc(var(--selected-projects-screens) * 104svh);
 }
 
 [data-selected-projects-mode] .selected-projects {

@@ -84,7 +84,7 @@ ready(() => {
     "Circle004",
     "Circle005",
   ]);
-  const propellerSpinSpeed = 64;
+  const propellerSpinSpeed = 52;
   let loadedModel = null;
   let frameId = 0;
   let previousTime = 0;
@@ -99,13 +99,13 @@ ready(() => {
     active: false,
     entrancePending: true,
     startTime: 0,
-    duration: 1180,
+    duration: 1450,
     direction: 1,
     nextTime: 0,
   };
 
   const scheduleSideFlip = (time) => {
-    sideFlip.nextTime = time + 5600 + Math.random() * 6200;
+    sideFlip.nextTime = time + 7200 + Math.random() * 7000;
   };
 
   renderer.setClearColor(0x000000, 0);
@@ -340,7 +340,7 @@ ready(() => {
       entrance.startTime = time;
     } else if (entrance.triggered && loadedModel) {
       if (entrance.startTime === null) entrance.startTime = time;
-      entrance.progress = clamp((time - entrance.startTime) / 2700, 0, 1);
+      entrance.progress = clamp((time - entrance.startTime) / 2850, 0, 1);
     }
 
     const entranceProgress = easeOutPower(entrance.progress);
@@ -385,26 +385,27 @@ ready(() => {
     const flightPitch = -flightEnergy * 0.15 + settleEnergy * 0.05;
     const flightYaw = flightEnergy * 0.08;
     const settleX = settleEnergy * 0.16;
-    const idle = reduceMotion.matches ? 0 : Math.sin(time * 0.0005) * 0.05;
+    const idle = reduceMotion.matches ? 0 : Math.sin(time * 0.00035) * 0.05;
     const still = isBand && reduceMotion.matches;
     const followPointer = finePointer.matches && !still;
-    const bob = still ? 0 : Math.sin(time * 0.0011) * 0.045;
+    const bob = still ? 0 : Math.sin(time * 0.0007) * 0.045;
     target.x = followPointer ? -pointer.y * 0.62 + 0.12 : 0.12;
     target.y = followPointer ? pointer.x * 0.92 + idle : idle;
     targetPosition.x = followPointer ? pointer.x * 0.36 : 0;
     targetPosition.y = followPointer ? -pointer.y * 0.18 + bob : bob;
 
-    current.x = lerp(current.x, target.x, 0.12);
-    current.y = lerp(current.y, target.y, 0.12);
-    currentPosition.x = lerp(currentPosition.x, targetPosition.x, 0.1);
-    currentPosition.y = lerp(currentPosition.y, targetPosition.y, 0.1);
+    const follow = still ? 1 : -Math.expm1(-delta / 0.12);
+    current.x = lerp(current.x, target.x, follow);
+    current.y = lerp(current.y, target.y, follow);
+    currentPosition.x = lerp(currentPosition.x, targetPosition.x, follow);
+    currentPosition.y = lerp(currentPosition.y, targetPosition.y, follow);
 
     drone.rotation.x = current.x + flightPitch + sideFlipPitch;
     drone.rotation.y = current.y + flightYaw;
     currentBank = lerp(
       currentBank,
       (followPointer ? -pointer.x * 0.18 : 0) + flightBank,
-      0.11,
+      follow,
     );
     drone.rotation.z = currentBank + sideFlipAngle;
     drone.position.x =
@@ -412,7 +413,7 @@ ready(() => {
     drone.position.y = currentPosition.y + flightLift + sideFlipLift;
 
     propellers.forEach((propeller) => {
-      const flightSpinBoost = 1 + flightEnergy * 1.1 + entranceRemaining * 0.35;
+      const flightSpinBoost = 1 + flightEnergy * 0.7 + entranceRemaining * 0.25;
       propeller.angle +=
         (still ? 0 : delta) *
         propellerSpinSpeed *

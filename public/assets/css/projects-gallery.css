@@ -18,7 +18,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .projects-gallery__card .projects-gallery__image {
-    transition: transform 0.5s var(--ease-out-soft);
+    transition: transform var(--motion-medium) var(--motion-ease-out);
   }
 
   .projects-gallery__card:is(:hover, :focus-visible) .projects-gallery__image {

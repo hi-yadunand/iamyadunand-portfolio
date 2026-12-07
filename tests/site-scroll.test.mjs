@@ -77,9 +77,8 @@ test('one Lenis, one ticker, same scroll settings, native touch/nested configura
   const f = fixture();
   assert.equal(f.api.initSiteScroll({ Lenis: f.Lenis, gsap: f.gsap, ScrollTrigger: f.ScrollTrigger }), f.lenis);
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 1);
-  assert.equal(f.lenis.options.duration, 1.2); assert.equal(f.lenis.options.autoRaf, false);
-  assert.equal(f.lenis.options.easing(1), 1);
-  assert.ok(f.lenis.options.easing(0.5) > 0.95);
+  assert.equal(f.lenis.options.lerp, 0.095); assert.equal(f.lenis.options.autoRaf, false);
+  assert.equal(f.lenis.options.duration, undefined, 'wheel input uses damping');
   assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.allowNestedScroll, true); assert.equal(f.lenis.options.anchors, false);
   [...f.callbacks][0](2); assert.equal(f.lenis.lastFrame, 2000);
   assert.equal(f.lenis.onEvent.name, 'scroll'); assert.equal(f.lenis.onEvent.fn, f.ScrollTrigger.update);
@@ -242,7 +241,7 @@ test('fallback page transition navigates after the outgoing card recedes with UR
   const event = f.click(f.link('contact.html?project=Robot#brief')); assert(event.defaultPrevented);
   assert.equal(f.lenis.calls.at(-1).value, 500);
   assert.equal(f.lenis.calls.at(-1).options.immediate, true);
-  assert.equal(f.assigned.length, 0); assert.equal(f.animations[0].options.duration, 960);
+  assert.equal(f.assigned.length, 0); assert.equal(f.animations[0].options.duration, 610);
   const [flat, receded] = f.animations[0].keyframes;
   assert.equal(receded.transform, 'var(--site-transition-receded)');
   assert.equal(flat['--site-transition-rounding'], '0');
@@ -362,7 +361,7 @@ test('hidden tabs and bfcache pause/resume one ticker; permanent departure clean
   const f = fixture(); f.doc.hidden = true; f.doc.fire('visibilitychange'); assert.equal(f.callbacks.size, 0);
   f.doc.hidden = false; f.doc.fire('visibilitychange'); assert.equal(f.callbacks.size, 1);
   f.click(f.link('contact.html')); f.win.fire('pagehide', { persisted: true }); assert.equal(f.callbacks.size, 0); assert.equal(f.lenis.destroyed, 0);
-  f.win.fire('pageshow', { persisted: true }); assert.equal(f.callbacks.size, 1); assert.equal(f.animations.at(-1).options.duration, 180);
+  f.win.fire('pageshow', { persisted: true }); assert.equal(f.callbacks.size, 1); assert.equal(f.animations.at(-1).options.duration, 220);
   f.frame(); f.win.fire('pagehide', { persisted: false }); assert.equal(f.callbacks.size, 0); assert.equal(f.lenis.destroyed, 1);
   assert.equal((f.doc.handlers.get('click') || []).length, 0);
   await Promise.resolve();

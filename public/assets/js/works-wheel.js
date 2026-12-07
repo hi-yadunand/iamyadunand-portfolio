@@ -71,9 +71,10 @@ function initWorksWheel(section) {
         lastFrame = 0;
       } else {
         // Catch up faster during a fling while keeping every visible step continuous.
-        const elapsed = lastFrame ? Math.min(now - lastFrame, 34) : 16;
-        const maxTurn = elapsed * (0.0038 + Math.min(Math.abs(gap), 3) * 0.002);
-        turn += clamp(gap * (1 - Math.exp(-elapsed / 120)), -maxTurn, maxTurn);
+        const elapsed = lastFrame ? clamp(now - lastFrame, 1, 34) : 1000 / 60;
+        const maxTurn = elapsed * (0.0038 + Math.min(Math.abs(gap), 3) * 0.0019);
+        const step = gap * -Math.expm1(-elapsed / 130);
+        turn += maxTurn * Math.tanh(step / maxTurn);
         lastFrame = now;
         requestRender();
       }
@@ -124,7 +125,7 @@ function initWorksWheel(section) {
     const height = viewport.clientHeight;
     if (!width || !height) return;
     scrollLeadIn = Math.round(clamp(window.innerHeight * 0.12, 64, 120));
-    scrollStep = Math.round(clamp(window.innerHeight * 0.36, 175, 340));
+    scrollStep = Math.round(clamp(window.innerHeight * 0.37, 180, 355));
     introDistance = Math.round(scrollStep * 1.55);
     // Give the last project a little scroll room for the eased motion to settle.
     const endHold = Math.round(clamp(window.innerHeight * 0.25, 125, 220));
