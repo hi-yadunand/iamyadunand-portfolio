@@ -4,6 +4,7 @@ import {
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { CinematicList } from "@/components/ui/cinematic-list";
 import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "./site/site-frame";
 import { SelectedProjects } from "./site/selected-projects";
@@ -11,6 +12,44 @@ import { pageMetadata } from "./site/metadata";
 import { projectCursorAttributes, projects } from "./site/projects";
 
 export const metadata = pageMetadata.home;
+
+const studioServices = [
+  {
+    title: "Websites",
+    description: "Responsive websites and e-commerce experiences designed to turn visits into enquiries.",
+    href: "https://codeandthrive.studio/services/website-development",
+    src: "/images/code-thrive/websites.webp",
+    alt: "Code and Thrive website development illustration with a laptop and website design",
+  },
+  {
+    title: "Digital Products",
+    description: "Web apps, dashboards and mobile experiences built around the way people work.",
+    href: "https://codeandthrive.studio/services/web-application-development",
+    src: "/images/code-thrive/digital-products.webp",
+    alt: "Code and Thrive web application illustration with product interfaces and dashboards",
+  },
+  {
+    title: "Brand & Design",
+    description: "Brand strategy, visual identity and interfaces that make every touchpoint feel connected.",
+    href: "https://codeandthrive.studio/services/brand-positioning",
+    src: "/images/code-thrive/brand-design.webp",
+    alt: "Code and Thrive brand strategy, identity and guidelines illustration",
+  },
+  {
+    title: "Digital Marketing",
+    description: "Creative campaigns, paid media and content that connect brands with the right audiences.",
+    href: "https://codeandthrive.studio/services/digital-marketing",
+    src: "/images/code-thrive/digital-marketing.webp",
+    alt: "Code and Thrive digital marketing illustration with campaign and growth analytics",
+  },
+  {
+    title: "Growth & SEO",
+    description: "Search visibility, landing pages and conversion improvements that help businesses grow.",
+    href: "https://codeandthrive.studio/services/lead-generation",
+    src: "/images/code-thrive/growth-seo.webp",
+    alt: "Code and Thrive lead generation and business growth illustration",
+  },
+];
 
 const recordStats = [
   { label: "Years building", value: 3, prefix: "0", suffix: "+", icon: Clock01Icon, image: "years-building" },
@@ -115,7 +154,7 @@ export default function HomePage() {
           </section>
         </div>
         <div data-record-transition="">
-          <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" aria-labelledby="code-thrive-highlight-title">
+          <section className="record-transition__outgoing mt-24 md:mt-40" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3">
                 <p className="flex gap-4">
@@ -123,98 +162,10 @@ export default function HomePage() {
                   <span>Code and Thrive</span>
                 </p>
               </Reveal>
-              <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-6">
-                <div className="lg:col-span-7">
-                  <BlurReveal as="h2" id="code-thrive-highlight-title" inView waitForPreloader className="display mb-10 text-display-lg md:mb-16">
-                    {"One studio.\nFive ways to build."}
-                  </BlurReveal>
-                  <ul className="border-b border-line">
-                    <li data-swap-row="" data-active="" className="group border-t border-line py-4 md:py-6">
-                      <a href="https://codeandthrive.studio/services/website-development" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
-                        <span className="label text-signal">01</span>
-                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Websites</span>
-                        <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                      <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Responsive websites and e-commerce experiences designed to turn visits into enquiries.</p>
-                      <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
-                        <img src="/images/code-thrive/websites.webp" alt="Code and Thrive website development illustration with a laptop and website design" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                    </li>
-                    <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
-                      <a href="https://codeandthrive.studio/services/web-application-development" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
-                        <span className="label text-signal">02</span>
-                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Digital Products</span>
-                        <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                      <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Web apps, dashboards and mobile experiences built around the way people work.</p>
-                      <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
-                        <img src="/images/code-thrive/digital-products.webp" alt="Code and Thrive web application illustration with product interfaces and dashboards" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                    </li>
-                    <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
-                      <a href="https://codeandthrive.studio/services/brand-positioning" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
-                        <span className="label text-signal">03</span>
-                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Brand &amp; Design</span>
-                        <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                      <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Brand strategy, visual identity and interfaces that make every touchpoint feel connected.</p>
-                      <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
-                        <img src="/images/code-thrive/brand-design.webp" alt="Code and Thrive brand strategy, identity and guidelines illustration" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                    </li>
-                    <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
-                      <a href="https://codeandthrive.studio/services/digital-marketing" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
-                        <span className="label text-signal">04</span>
-                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Digital Marketing</span>
-                        <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                      <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Creative campaigns, paid media and content that connect brands with the right audiences.</p>
-                      <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
-                        <img src="/images/code-thrive/digital-marketing.webp" alt="Code and Thrive digital marketing illustration with campaign and growth analytics" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                    </li>
-                    <li data-swap-row="" className="group border-t border-line py-4 md:py-6">
-                      <a href="https://codeandthrive.studio/services/lead-generation" target="_blank" rel="noopener noreferrer" className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3">
-                        <span className="label text-signal">05</span>
-                        <span className="display text-display-md transition-transform duration-500 ease-out-soft group-data-active:translate-x-3 lg:opacity-40 lg:transition lg:group-data-active:opacity-100">Growth &amp; SEO</span>
-                        <span className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                      </a>
-                      <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden"> Search visibility, landing pages and conversion improvements that help businesses grow.</p>
-                      <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
-                        <img src="/images/code-thrive/growth-seo.webp" alt="Code and Thrive lead generation and business growth illustration" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-                <div className="relative hidden lg:col-span-4 lg:col-start-9 lg:block">
-                  <div className="sticky top-24">
-                    <div className="code-thrive-highlight__frame stack relative overflow-hidden">
-                      <div data-swap-img="" data-active="" className="absolute inset-0">
-                        <img src="/images/code-thrive/websites.webp" alt="Code and Thrive website development illustration with a laptop and website design" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                      <div data-swap-img="" className="absolute inset-0">
-                        <img src="/images/code-thrive/digital-products.webp" alt="Code and Thrive web application illustration with product interfaces and dashboards" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                      <div data-swap-img="" className="absolute inset-0">
-                        <img src="/images/code-thrive/brand-design.webp" alt="Code and Thrive brand strategy, identity and guidelines illustration" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                      <div data-swap-img="" className="absolute inset-0">
-                        <img src="/images/code-thrive/digital-marketing.webp" alt="Code and Thrive digital marketing illustration with campaign and growth analytics" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                      <div data-swap-img="" className="absolute inset-0">
-                        <img src="/images/code-thrive/growth-seo.webp" alt="Code and Thrive lead generation and business growth illustration" width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
-                      </div>
-                    </div>
-                    <div className="stack relative mt-4 min-h-24">
-                      <p data-swap-caption="" data-active="" className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">Responsive websites and e-commerce experiences designed to turn visits into enquiries.</p>
-                      <p data-swap-caption="" className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">Web apps, dashboards and mobile experiences built around the way people work.</p>
-                      <p data-swap-caption="" className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">Brand strategy, visual identity and interfaces that make every touchpoint feel connected.</p>
-                      <p data-swap-caption="" className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">Creative campaigns, paid media and content that connect brands with the right audiences.</p>
-                      <p data-swap-caption="" className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">Search visibility, landing pages and conversion improvements that help businesses grow.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <BlurReveal as="h2" id="code-thrive-highlight-title" inView waitForPreloader className="display mt-10 mb-10 text-display-lg md:mt-16 md:mb-16">
+                {"One studio.\nFive ways to build."}
+              </BlurReveal>
+              <CinematicList items={studioServices} labelledBy="code-thrive-highlight-title" />
             </div>
           </section>
           <div className="record-transition__incoming">

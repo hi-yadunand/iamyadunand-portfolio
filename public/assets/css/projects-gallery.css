@@ -7,21 +7,3 @@
   outline: 2px solid var(--color-signal);
   outline-offset: 0.125rem;
 }
-
-.projects-gallery__image {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--corner-panel);
-  corner-shape: squircle;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .projects-gallery__card .projects-gallery__image {
-    transition: transform var(--motion-medium) var(--motion-ease-out);
-  }
-
-  .projects-gallery__card:is(:hover, :focus-visible) .projects-gallery__image {
-    transform: translateY(-0.25rem);
-  }
-}

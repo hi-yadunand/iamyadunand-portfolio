@@ -3,7 +3,6 @@ import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { HoverReel } from "../../components/ui/hover-reel";
-import { PortfolioScrollGrid } from "@/components/ui/portfolio-scroll-grid";
 import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
@@ -27,76 +26,29 @@ const allProjects = Object.values({
 const galleryProjects = [
   {
     project: projects.tenorra,
-    src: "/images/project-gallery/tenorra-labs.webp",
-    alt: "Tenorra Labs homepage with a green illustration of athletes and a link to Zappo",
+    alt: "Tenorra Labs Private Limited corporate website showcasing consumer technology innovation, Zappo and sports-focused digital products.",
+    layout: "aspect-[4/5] md:col-span-5",
+    objectPosition: "65% center",
   },
   {
     project: projects.lobiatek,
-    src: "/images/project-gallery/lobiatek.webp",
-    alt: "Lobiatek homepage for smart systems and IT infrastructure against a city skyline",
+    alt: "Lobiatek Dubai technology solutions website showcasing CCTV, access control, networking, fire safety and GPS services.",
+    layout: "aspect-[3/4] md:col-span-4 md:col-start-8 md:mt-40",
+    objectPosition: "65% center",
   },
   {
     project: projects.btpc4e,
-    src: "/images/project-gallery/btpc4e.webp",
-    alt: "BTPC4E homepage with the SAP migration dashboard alongside its blue hero copy",
+    alt: "A Refined Enterprise Digital Experience for BTPC4E",
+    layout: "aspect-[16/10] md:col-span-7 md:col-start-2",
+    objectPosition: "center",
   },
   {
     project: projects.karuvin,
-    src: "/images/project-gallery/karuvin.webp",
-    alt: "Karuvin homepage for mechanical and electrical services in Singapore",
-  },
-  {
-    project: projects.zion,
-    src: "/images/project-gallery/zion-piling.webp",
-    alt: "Zion Piling homepage with piling equipment behind the headline We Build Strong Foundations",
-  },
-  {
-    project: projects.a1FinishPainting,
-    src: "/images/project-gallery/a1-finish-painting.webp",
-    alt: "A1 Finish Painting residential services page with a menu for residential and commercial painting",
-  },
-  {
-    project: projects.spakgen,
-    src: "/images/project-gallery/spakgen.webp",
-    alt: "Spakgen homepage advertising professional cleaning services in Singapore",
-  },
-  {
-    project: projects.startupGrow,
-    src: projects.startupGrow.image,
-    alt: "Startup Grow homepage with the headline Startup Growth Made Simple next to a workshop photo",
-    width: 1600,
-    height: 862,
+    alt: "Karuvin Singapore mechanical and electrical services website featuring M&E maintenance, installation and business support services.",
+    layout: "aspect-square md:col-span-3 md:col-start-10",
+    objectPosition: "60% center",
   },
 ];
-
-function renderGalleryImage({ project, src, alt, width = 1360, height = 820 }, primary) {
-  const image = (
-    <img
-      className="projects-gallery__image"
-      src={src}
-      alt={primary ? alt : ""}
-      width={width}
-      height={height}
-      loading="lazy"
-      decoding="async"
-    />
-  );
-
-  if (!primary) return image;
-
-  return (
-    <a
-      href={project.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={project.title}
-      className="projects-gallery__card"
-      {...projectCursorAttributes(project)}
-    >
-      {image}
-    </a>
-  );
-}
 
 export default function ProjectsPage() {
   return (
@@ -168,15 +120,42 @@ export default function ProjectsPage() {
           </section>
         </div>
         <div>
-          <PortfolioScrollGrid
-            id="around-the-projects"
-            titleId="around-the-projects-title"
-            title={<BlurReveal as="span" inView waitForPreloader>Around the projects</BlurReveal>}
-            images={galleryProjects}
-            rows={4}
-            renderImage={renderGalleryImage}
-            className="mt-24 md:mt-40"
-          />
+          <section id="around-the-projects" data-projects-gallery="" aria-labelledby="around-the-projects-title" className="mt-24 md:mt-40">
+            <div className="shell">
+              <h2 id="around-the-projects-title" className="label flex items-baseline gap-4 border-t border-current/20 pt-3">
+                <span className="text-signal" aria-hidden="true">A–06</span>
+                <span>Around the projects</span>
+              </h2>
+              <div className="mt-10 grid gap-6 md:mt-16 md:grid-cols-12 md:gap-y-16">
+                {galleryProjects.map(({ project, alt, layout, objectPosition }) => (
+                  <a
+                    key={project.href}
+                    href={project.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={project.title}
+                    className={`projects-gallery__card relative ${layout}`}
+                    {...projectCursorAttributes(project)}
+                  >
+                    <span data-clip="" className="absolute inset-0 overflow-hidden">
+                      <span data-parallax="6" className="absolute inset-0">
+                        <img
+                          src={project.image}
+                          alt={alt}
+                          width="720"
+                          height="480"
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 size-full object-cover"
+                          style={{ objectPosition }}
+                        />
+                      </span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
         </div>
         <div>
           <section data-projects-marquee="" className="mt-24 overflow-hidden md:mt-40">
