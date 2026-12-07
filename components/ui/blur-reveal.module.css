@@ -1,0 +1,22 @@
+.word {
+  display: inline-block;
+  white-space: nowrap;
+  text-indent: 0;
+}
+
+.segment {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    --segment-window: 0.24;
+    --segment-progress: clamp(0, calc(
+      (var(--blur-reveal-progress, 1) - var(--blur-reveal-start) * (1 - var(--segment-window))) / var(--segment-window)
+    ), 1);
+    --segment-opacity: calc(var(--segment-progress) * var(--segment-progress) * (3 - 2 * var(--segment-progress)));
+    opacity: var(--segment-opacity);
+    filter: blur(calc((1 - var(--segment-opacity)) * 12px));
+    translate: 0 calc((1 - var(--segment-opacity)) * 10px);
+  }
+}

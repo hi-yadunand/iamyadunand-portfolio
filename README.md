@@ -25,7 +25,8 @@ existing site reset and page styles come from `public/_astro/` and
 
 `BlurReveal` uses the installed `motion` package. Use it with `as="h1"` or
 `as="h2"` for headings, and add `inView` to reveal a heading when it scrolls
-into view.
+into view. Use `scrollDriven` to tie the letter-by-letter reveal to the
+paragraph’s scroll progress, as in the homepage’s About Me section.
 
 To enable the [shadcn CLI](https://ui.shadcn.com/docs/installation/next#run-the-cli)
 for future components:

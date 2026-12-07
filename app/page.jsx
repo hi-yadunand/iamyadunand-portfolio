@@ -63,7 +63,9 @@ export default function HomePage() {
                   <span>About me</span>
                 </p>
               </Reveal>
-              <p data-wordfill="" className="mt-12 text-display-lg leading-[1] font-[450] tracking-[-0.04em] md:mt-20 md:indent-[16.66%]">I design and develop digital experiences with a focus on simplicity, interaction, and detail creating interfaces that feel as good as they look.</p>
+              <BlurReveal scrollDriven waitForPreloader className="mt-12 text-display-lg leading-[1] font-[450] tracking-[-0.04em] md:mt-20 md:indent-[16.66%]">
+                I design and develop digital experiences with a focus on simplicity, interaction, and detail creating interfaces that feel as good as they look.
+              </BlurReveal>
               <div className="mt-12 grid gap-8 md:mt-20 md:grid-cols-12">
                 <div className="md:col-span-6 md:col-start-7">
                   <p data-reveal="" className="max-w-md text-base leading-[1.35] tracking-[-0.01em] text-graphite">I build end-to-end digital solutions, combining software engineering, AI integration, and problem-solving to turn complex ideas into practical applications.</p>

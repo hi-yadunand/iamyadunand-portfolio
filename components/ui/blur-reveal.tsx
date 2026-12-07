@@ -1,8 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Fragment, useEffect, useState } from "react";
+import { scroll } from "motion";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type React from "react";
+import styles from "./blur-reveal.module.css";
 
 const segmentClassName = "inline-block motion-reduce:opacity-100! motion-reduce:filter-none! motion-reduce:transform-none!";
 
@@ -19,6 +21,7 @@ export interface BlurRevealProps {
   id?: string;
   style?: React.CSSProperties;
   inView?: boolean;
+  scrollDriven?: boolean;
   once?: boolean;
   letterSpacing?: string | number;
   waitForPreloader?: boolean;
@@ -37,11 +40,14 @@ export function BlurReveal({
   id,
   style,
   inView = false,
+  scrollDriven = false,
   once = true,
   letterSpacing,
   waitForPreloader = false,
 }: BlurRevealProps) {
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
+  const Segment = scrollDriven ? "span" : motion.span;
+  const scrollTarget = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const [preloaderComplete, setPreloaderComplete] = useState(false);
   const ready = !waitForPreloader || preloaderComplete;
@@ -60,9 +66,26 @@ export function BlurReveal({
     return () => document.removeEventListener("portfolio:preloader-complete", complete);
   }, [waitForPreloader]);
 
+  useEffect(() => {
+    const target = scrollTarget.current;
+    if (!scrollDriven || !trigger || !ready || reduceMotion || !target) return;
+
+    const stop = scroll(progress => target.style.setProperty("--blur-reveal-progress", String(progress)), {
+      target,
+      offset: ["start 90%", "end 58%"],
+    });
+    return () => {
+      stop();
+      target.style.removeProperty("--blur-reveal-progress");
+    };
+  }, [scrollDriven, ready, reduceMotion, trigger, as]);
+
   const stagger = 0.029 / speedReveal;
   const baseDuration = 0.32 / speedSegment;
-  const observe = inView && ready && !reduceMotion;
+  const observe = !scrollDriven && inView && ready && !reduceMotion;
+  const lines = children.split("\n").map(line => line.split(" "));
+  const segments = scrollDriven ? Array.from(children.replace(/[ \n]/g, "")).length : 0;
+  let segmentIndex = 0;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -96,10 +119,11 @@ export function BlurReveal({
       {trigger && (
         <MotionTag
           id={id}
-          initial="hidden"
+          ref={scrollDriven ? scrollTarget : undefined}
+          initial={scrollDriven ? false : "hidden"}
           whileInView={observe ? "visible" : undefined}
-          animate={reduceMotion ? "instant" : ready && !inView ? "visible" : "hidden"}
-          exit={reduceMotion ? undefined : "exit"}
+          animate={scrollDriven ? undefined : reduceMotion ? "instant" : ready && !inView ? "visible" : "hidden"}
+          exit={scrollDriven || reduceMotion ? undefined : "exit"}
           variants={containerVariants}
           viewport={{ once }}
           className={className ? `${className} motion-reduce:opacity-100!` : "motion-reduce:opacity-100!"}
@@ -108,30 +132,36 @@ export function BlurReveal({
           style={style}
         >
           <span className="sr-only">{children.replace(/\n/g, " ")}</span>
-          {children.split("\n").map((line, lineIndex) => (
+          {lines.map((words, lineIndex) => (
             <Fragment key={lineIndex}>
               {lineIndex > 0 && <br aria-hidden="true" />}
-              {line.split(" ").map((word, wordIndex, words) => (
-                <span key={wordIndex} className="inline-block whitespace-nowrap" aria-hidden="true">
-                  {Array.from(word, (char, charIndex) => (
-                    <motion.span
-                      key={charIndex}
-                      variants={itemVariants}
-                      className={segmentClassName}
-                      style={letterSpacing ? { marginRight: letterSpacing } : undefined}
-                    >
-                      {char}
-                    </motion.span>
-                  ))}
-                  {wordIndex < words.length - 1 && (
-                    <motion.span
-                      variants={itemVariants}
-                      className={segmentClassName}
-                    >
-                      &nbsp;
-                    </motion.span>
-                  )}
-                </span>
+              {words.map((word, wordIndex) => (
+                <Fragment key={wordIndex}>
+                  <span className={scrollDriven ? styles.word : "inline-block whitespace-nowrap"} aria-hidden="true">
+                    {Array.from(word, (char, charIndex) => {
+                      const style: React.CSSProperties & { "--blur-reveal-start"?: number } = {
+                        marginRight: letterSpacing,
+                        "--blur-reveal-start": scrollDriven ? segmentIndex++ / Math.max(1, segments - 1) : undefined,
+                      };
+                      return (
+                        <Segment
+                          key={charIndex}
+                          variants={scrollDriven ? undefined : itemVariants}
+                          className={scrollDriven ? styles.segment : segmentClassName}
+                          style={style}
+                        >
+                          {char}
+                        </Segment>
+                      );
+                    })}
+                    {!scrollDriven && wordIndex < words.length - 1 && (
+                      <motion.span variants={itemVariants} className={segmentClassName}>
+                        &nbsp;
+                      </motion.span>
+                    )}
+                  </span>
+                  {scrollDriven && wordIndex < words.length - 1 && " "}
+                </Fragment>
               ))}
             </Fragment>
           ))}
