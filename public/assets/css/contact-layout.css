@@ -46,6 +46,7 @@
   height: auto;
   aspect-ratio: 1;
   border-radius: var(--corner-control);
+  corner-shape: squircle;
   object-fit: cover;
   object-position: 50% 38%;
 }
@@ -172,6 +173,7 @@
   justify-content: center;
   border: 1px solid var(--color-paper);
   border-radius: var(--corner-control);
+  corner-shape: squircle;
   padding: 0.9rem 1.5rem;
   background: transparent;
   color: var(--color-paper);

@@ -1,5 +1,6 @@
 [data-project-preview] {
   border-radius: var(--corner-panel);
+  corner-shape: squircle;
 }
 
 .project-preview {
@@ -54,6 +55,7 @@
   max-width: calc(100vw - 1.5rem);
   translate: min(0px, calc(100vw - var(--cursor-x) * 1px - 1.25rem - 100%)) 0;
   border-radius: var(--corner-control);
+  corner-shape: squircle;
   padding: 0.25rem 0.5rem;
   background: color-mix(in srgb, var(--project-cursor-color, var(--color-signal)) 55%, black);
   color: #fff;

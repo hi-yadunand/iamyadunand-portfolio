@@ -34,6 +34,7 @@
   position: relative;
   display: block;
   border-radius: var(--corner-panel);
+  corner-shape: squircle;
 }
 
 .works-wheel__card img {
@@ -41,6 +42,7 @@
   width: 100%;
   aspect-ratio: 3 / 2;
   border-radius: inherit;
+  corner-shape: inherit;
   object-fit: cover;
   background: #aaa2;
   user-select: none;
@@ -58,6 +60,7 @@
   left: 0.5rem;
   padding: 0.25rem 0.4rem;
   border-radius: var(--corner-control);
+  corner-shape: squircle;
   color: #fff;
   background: #111d;
 }

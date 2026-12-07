@@ -235,17 +235,23 @@ test('external, special, modified, target, download and opt-out links stay nativ
   assert.equal(f.animations.length, 0);
 });
 
-test('fallback page transition navigates after shrinking with URL/query/hash intact', async () => {
+test('fallback page transition navigates after the outgoing card recedes with URL/query/hash intact', async () => {
   const f = fixture();
   f.win.scrollY = 500;
   f.lenis.isScrolling = 'smooth';
   const event = f.click(f.link('contact.html?project=Robot#brief')); assert(event.defaultPrevented);
   assert.equal(f.lenis.calls.at(-1).value, 500);
   assert.equal(f.lenis.calls.at(-1).options.immediate, true);
-  assert.equal(f.assigned.length, 0); assert.equal(f.animations[0].options.duration, 700);
-  assert.equal(f.animations[0].keyframes[1].transform, 'scale(0.95)');
-  assert.equal(f.animations[0].keyframes[0].clipPath, 'inset(500px 0 1600px round 0px)');
-  assert.equal(f.animations[0].keyframes[1].clipPath, 'inset(500px 0 1600px round var(--corner-page))');
+  assert.equal(f.assigned.length, 0); assert.equal(f.animations[0].options.duration, 960);
+  const [flat, receded] = f.animations[0].keyframes;
+  assert.equal(receded.transform, 'var(--site-transition-receded)');
+  assert.equal(flat['--site-transition-rounding'], '0');
+  assert.equal(receded['--site-transition-rounding'], '1');
+  for (const frame of [flat, receded]) {
+    assert.equal(frame['--corner-inset-top'], '500px');
+    assert.equal(frame['--corner-inset-bottom'], '1600px');
+    assert.equal(frame.transformOrigin, '50% 950px');
+  }
   assert.equal(f.frames.size, 0); assert.equal(f.timers.size, 0);
   f.click(f.link('projects.html')); assert.equal(f.animations.length, 1);
   f.animations[0].finish(); await Promise.resolve();
@@ -253,9 +259,9 @@ test('fallback page transition navigates after shrinking with URL/query/hash int
   assert.equal(JSON.parse(f.storage.get('portfolio-page-entry')).to, f.assigned[0]);
   assert.equal(f.timers.size, 1); // Recovery is scheduled after navigation, not before it.
   f.root.setAttribute('data-site-enter', '');
-  f.doc.fire('animationend', { target: f.body, animationName: 'site-page-rise' });
+  f.doc.fire('animationend', { target: f.body, animationName: 'unrelated-animation' });
   assert(f.root.hasAttribute('data-site-enter'));
-  f.doc.fire('animationend', { target: f.body, animationName: 'site-page-expand' });
+  f.doc.fire('animationend', { target: f.body, animationName: 'site-page-arrive' });
   assert.equal(f.root.hasAttribute('data-site-enter'), false);
 });
 

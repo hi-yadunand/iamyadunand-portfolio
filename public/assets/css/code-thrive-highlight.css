@@ -1,6 +1,7 @@
 .code-thrive-highlight__frame {
   aspect-ratio: 3 / 4;
   border-radius: var(--corner-panel);
+  corner-shape: squircle;
   background: #e9e7e2;
 }
 
@@ -36,13 +37,17 @@
 }
 
 [data-record-transition-active] .record-transition__incoming > section {
-  --record-edge-inset: calc(clamp(1rem, 4vw, 5rem) * var(--record-edge-progress, 1));
-  --record-edge-radius-x: calc(var(--corner-page-x) * var(--record-edge-progress, 1));
-  --record-edge-radius-y: calc(var(--corner-page-y) * var(--record-edge-progress, 1));
+  --corner-inset-x: calc(clamp(1rem, 4vw, 5rem) * var(--record-edge-progress, 1));
+  --corner-inset-top: 0px;
+  --corner-inset-bottom: 0px;
+  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--record-edge-progress, 1));
+  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--record-edge-progress, 1));
+  --corner-clip-bottom-radius-x: 0px;
+  --corner-clip-bottom-radius-y: 0px;
   min-height: 100dvh;
   margin-top: 0;
   pointer-events: auto;
-  clip-path: inset(0 var(--record-edge-inset) round
-    var(--record-edge-radius-x) var(--record-edge-radius-x) 0 0 /
-    var(--record-edge-radius-y) var(--record-edge-radius-y) 0 0);
+  clip-path: var(--corner-clip, inset(0 var(--corner-inset-x) round
+    var(--corner-clip-radius-x) var(--corner-clip-radius-x) 0 0 /
+    var(--corner-clip-radius-y) var(--corner-clip-radius-y) 0 0));
 }

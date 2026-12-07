@@ -555,24 +555,27 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       return;
     }
     root.setAttribute("data-site-leaving", "");
-    const origin = `50% ${window.scrollY + window.innerHeight / 2}px`;
     // Frame the visible portion of the page even when navigating from a footer link.
     const { top, bottom } = document.body.getBoundingClientRect();
-    const viewportInsets = `${Math.max(0, -top)}px 0 ${Math.max(0, bottom - window.innerHeight)}px`;
+    const viewport = {
+      transformOrigin: `50% ${-top + window.innerHeight / 2}px`,
+      "--corner-inset-top": `${Math.max(0, -top)}px`,
+      "--corner-inset-bottom": `${Math.max(0, bottom - window.innerHeight)}px`,
+    };
     exitAnimation = document.body.animate([
       {
-        transform: "scale(1)",
-        filter: "brightness(1)",
-        transformOrigin: origin,
-        clipPath: `inset(${viewportInsets} round 0px)`,
+        ...viewport,
+        transform: "var(--site-transition-flat)",
+        "--site-transition-rounding": "0",
       },
       {
-        transform: "scale(0.95)",
-        filter: "brightness(0.6)",
-        transformOrigin: origin,
-        clipPath: `inset(${viewportInsets} round var(--corner-page))`,
+        ...viewport,
+        transform: "var(--site-transition-receded)",
+        "--site-transition-rounding": "1",
       },
-    ], { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+    ], {
+      duration: 960, easing: "cubic-bezier(0.45, 0, 0.4, 1)", fill: "both",
+    });
     exitAnimation.finished.then(navigate, navigate);
   };
 
@@ -704,15 +707,14 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   runtime = { lenis, requestRefresh };
   requestRefresh();
   // The fallback entrance is self-contained CSS, including if this module fails.
+  const arrivalAnimationName = "site-page-arrive";
+  const clearArrival = () => root.removeAttribute("data-site-enter");
   document.addEventListener("animationend", (event) => {
-    if (event.target === document.body && event.animationName === "site-page-expand") {
-      root.removeAttribute("data-site-enter");
-    }
+    if (event.target === document.body && event.animationName === arrivalAnimationName) clearArrival();
   }, { signal });
   // The module can execute after the CSS entrance has already finished.
   if (root.hasAttribute("data-site-enter") && document.body.getAnimations) {
-    const arrival = document.body.getAnimations().find((animation) => animation.animationName === "site-page-expand");
-    const clearArrival = () => root.removeAttribute("data-site-enter");
+    const arrival = document.body.getAnimations().find((animation) => animation.animationName === arrivalAnimationName);
     if (arrival) arrival.finished.then(clearArrival, clearArrival);
     else clearArrival();
   }

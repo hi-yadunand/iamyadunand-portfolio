@@ -139,17 +139,16 @@ on an anchor opts out of a cross-document animation. No visible controls were ad
 Same-origin HTML links use native cross-document View Transitions in supporting
 browsers. Navigation starts immediately with `location.assign`, and the browser
 retains both viewport snapshots for the overlapping animation. The outgoing
-snapshot scales to 95% and dims over 700ms. The incoming snapshot rises from
-below with a five-degree rotation over 1000ms and scales from 85% to full size
-over 800ms, starting 600ms into the movement. A black backdrop frames both pages.
-These values follow the supplied screenshots and the public reference source
-at `https://slater.app/17302/55042.js` inspected on 11 November 2026.
+page recedes to 84% scale over 1050ms. A blur builds behind the incoming page
+as it rises into view from the same scale with a slight tilt. It reaches full
+size 1760ms into the transition. A dark backdrop frames both pages.
 
 `assets/js/page-transitions.js` registers `pageswap` and `pagereveal` in the head,
 before first render. It prevents the fallback entrance from animating beneath
 the native snapshot transition. Browsers without cross-document transition
-support use a 700ms outgoing shrink/dim, normal navigation, and a self-contained
-1400ms rising entrance. This fallback cannot display both documents together.
+support use a 960ms outgoing recession, normal navigation, and a standalone
+rising entrance. A fallback arrival at a fragment sharpens in place so the
+target stays visible.
 The browser owns each new document/history entry, and every document initializes
 its own runtime. Existing per-page scripts and form state follow normal document
 navigation; there is no fetch router or script reinjection.

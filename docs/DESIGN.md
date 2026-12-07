@@ -166,14 +166,15 @@ loader transforms the page and recalculates section colors on the shared
 
 ## Overlapping page transitions
 
-Normal internal page changes follow the supplied reference screenshots and the
-reference's public animation source: the outgoing page shrinks to 95% and dims,
-while the incoming page slides up at a five-degree tilt, then expands from 85%
-to full size. The slide lasts 900 ms. Expansion lasts 700 ms and starts at
-450 ms. A `#111` backdrop fills the exposed edges.
+During internal navigation, the outgoing page zooms back to 84% scale and
+blurs behind the incoming page. The incoming page rises from that same scale
+and expands to fill the viewport. The overlapping motion lasts 1.76 seconds
+against a `#111` backdrop.
 
-Controls, panels and moving page edges use shallow elliptical corners. The
-horizontal radius is 4 px for controls, 5–8 px for panels and 6–10 px for page
+Controls, panels and moving page edges use curvature-continuous corners where
+supported. Controls and panels use CSS squircles, and animated clips use cubic
+Bézier corners that join straight edges at zero curvature. The horizontal
+radius is 4 px for controls, 5–8 px for panels and 6–10 px for page
 edges at the default font size. Panel and page radii follow the shorter viewport
 dimension, and the vertical radius is 75% of the horizontal radius.
 

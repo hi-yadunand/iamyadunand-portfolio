@@ -15,6 +15,7 @@
   min-inline-size: 0;
   padding: 1.125rem;
   border-radius: var(--corner-panel);
+  corner-shape: squircle;
   background: color-mix(in srgb, currentColor 2%, transparent);
 }
 

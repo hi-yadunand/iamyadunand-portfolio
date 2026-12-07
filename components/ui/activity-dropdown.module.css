@@ -60,6 +60,7 @@
   overflow: hidden;
   border: 1px solid #ffffff26;
   border-radius: var(--corner-panel);
+  corner-shape: squircle;
   background: #181818;
   color: var(--color-paper, #f4f4f4);
   box-shadow: 0 1rem 2.5rem #0009;
@@ -92,6 +93,7 @@
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   border-radius: var(--corner-control);
+  corner-shape: squircle;
   cursor: pointer;
 }
 

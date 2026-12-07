@@ -23,6 +23,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: var(--corner-panel);
+  corner-shape: squircle;
   transform: scale(0);
   backface-visibility: hidden;
   will-change: transform;

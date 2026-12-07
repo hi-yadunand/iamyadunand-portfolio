@@ -1,4 +1,10 @@
 /* The browser retains both viewport snapshots across real document navigation. */
+@property --site-transition-rounding {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
@@ -19,56 +25,75 @@
 ::view-transition-old(root),
 ::view-transition-new(root) {
   mix-blend-mode: normal;
-  transform-origin: 50% 50%;
+  transform-origin: center;
   backface-visibility: hidden;
 }
 
 ::view-transition-old(root) {
   z-index: 1;
-  animation: site-page-recede 700ms var(--site-transition-ease) both;
+  animation:
+    site-page-recede 1050ms var(--site-transition-ease) both,
+    site-page-soften 900ms var(--site-transition-ease) 450ms both;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: var(--site-transition-arrival);
+  animation: site-page-arrive 1400ms var(--site-transition-ease) 360ms both;
 }
 
 @keyframes site-page-recede {
   from {
-    transform: scale(1);
-    filter: brightness(1);
-    clip-path: inset(0 round 0px);
+    transform: var(--site-transition-flat);
+    --site-transition-rounding: 0;
   }
   to {
-    transform: scale(0.95);
-    filter: brightness(0.6);
-    clip-path: inset(0 round var(--corner-page));
+    transform: var(--site-transition-receded);
+    --site-transition-rounding: 1;
   }
 }
 
-/* Individual transforms compose: the expansion overlaps the upward movement. */
-@keyframes site-page-rise {
-  from { translate: 0 var(--site-transition-distance, 100%); rotate: 5deg; }
-  to { translate: 0 0; rotate: 0deg; }
+@keyframes site-page-soften {
+  from { filter: blur(0) brightness(1); }
+  to {
+    filter: var(--site-transition-receded-filter);
+  }
 }
 
-@keyframes site-page-expand {
+@keyframes site-page-arrive {
   from {
-    scale: 0.85;
-    clip-path: inset(0 round var(--corner-page));
+    transform: translateY(var(--site-transition-distance, 100%))
+      perspective(var(--site-transition-perspective))
+      rotateX(var(--site-transition-tilt, -9deg)) scale(var(--site-transition-arrival-scale, var(--site-transition-scale)));
+    filter: blur(var(--site-transition-fragment-blur, 0px));
+    --site-transition-rounding: 1;
   }
   to {
-    scale: 1;
-    clip-path: inset(0 round 0px);
+    transform: var(--site-transition-flat);
+    filter: blur(0);
+    --site-transition-rounding: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A full document is taller than its viewport snapshot. */
   html[data-site-enter] body {
-    --site-transition-distance: 100svh;
-    transform-origin: 50% 50svh;
-    animation: var(--site-transition-arrival);
+    --site-transition-distance: 100dvh;
+    --corner-inset-bottom: max(0px, calc(100% - 100dvh));
+    transform-origin: 50% 50dvh;
+    animation: site-page-arrive 1400ms var(--site-transition-ease) backwards;
+  }
+
+  html[data-site-leaving] body {
+    animation: site-page-soften 540ms var(--site-transition-ease) 420ms both;
+  }
+
+  /* The browser may already have scrolled past the top of the body to the fragment. */
+  html[data-site-enter] body:has(:target) {
+    --site-transition-distance: 0px;
+    --site-transition-tilt: 0deg;
+    --site-transition-arrival-scale: 1;
+    --site-transition-fragment-blur: 6px;
+    animation-duration: 320ms;
+    clip-path: none;
   }
 
   html[data-page-transition-active] body {
@@ -88,10 +113,56 @@
 
 :root {
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-  --site-transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --site-transition-arrival:
-    site-page-rise 900ms var(--site-transition-ease) backwards,
-    site-page-expand 700ms 450ms var(--site-transition-ease) backwards;
+  --site-transition-ease: cubic-bezier(0.45, 0, 0.4, 1);
+  --site-transition-perspective: clamp(900px, 125vw, 1800px);
+  --site-transition-scale: 0.84;
+  --site-transition-flat: translateY(0) perspective(var(--site-transition-perspective)) rotateX(0deg) scale(1);
+  --site-transition-receded: translateY(-2.5dvh) perspective(var(--site-transition-perspective)) rotateX(3deg) scale(var(--site-transition-scale));
+  --site-transition-receded-filter: blur(clamp(6px, 1.2vmin, 12px)) brightness(0.78);
+}
+
+:where(html[data-site-enter] body, html[data-site-leaving] body) {
+  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--site-transition-rounding, 0));
+  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--site-transition-rounding, 0));
+  clip-path: var(--corner-clip, inset(var(--corner-inset-top, 0px) 0 var(--corner-inset-bottom, 0px) round
+    var(--corner-clip-radius-x) / var(--corner-clip-radius-y)));
+}
+
+::view-transition-old(root), ::view-transition-new(root) {
+  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--site-transition-rounding, 0));
+  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--site-transition-rounding, 0));
+  clip-path: var(--corner-clip, inset(0 round var(--corner-clip-radius-x) / var(--corner-clip-radius-y)));
+}
+
+@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+  :where(html[data-site-enter] body, html[data-site-leaving] body, .hover-reel__window, .record-transition__incoming > section),
+  ::view-transition-old(root), ::view-transition-new(root) {
+    --clip-left: var(--corner-inset-x, 0px);
+    --clip-right: calc(100% - var(--clip-left));
+    --clip-top: var(--corner-inset-top, 0px);
+    --clip-bottom: calc(100% - var(--corner-inset-bottom, var(--clip-top)));
+    --clip-radius-x: var(--corner-clip-radius-x, 0px);
+    --clip-radius-y: var(--corner-clip-radius-y, 0px);
+    --clip-bottom-radius-x: var(--corner-clip-bottom-radius-x, var(--clip-radius-x));
+    --clip-bottom-radius-y: var(--corner-clip-bottom-radius-y, var(--clip-radius-y));
+    /* Both cubic handles sit at the corner, so each join has the edge's tangent and zero curvature. */
+    --corner-clip: shape(
+      from calc(var(--clip-left) + var(--clip-radius-x)) var(--clip-top),
+      hline to calc(var(--clip-right) - var(--clip-radius-x)),
+      curve to var(--clip-right) calc(var(--clip-top) + var(--clip-radius-y))
+        with var(--clip-right) var(--clip-top) / var(--clip-right) var(--clip-top),
+      vline to calc(var(--clip-bottom) - var(--clip-bottom-radius-y)),
+      curve to calc(var(--clip-right) - var(--clip-bottom-radius-x)) var(--clip-bottom)
+        with var(--clip-right) var(--clip-bottom) / var(--clip-right) var(--clip-bottom),
+      hline to calc(var(--clip-left) + var(--clip-bottom-radius-x)),
+      curve to var(--clip-left) calc(var(--clip-bottom) - var(--clip-bottom-radius-y))
+        with var(--clip-left) var(--clip-bottom) / var(--clip-left) var(--clip-bottom),
+      vline to calc(var(--clip-top) + var(--clip-radius-y)),
+      curve to calc(var(--clip-left) + var(--clip-radius-x)) var(--clip-top)
+        with var(--clip-left) var(--clip-top) / var(--clip-left) var(--clip-top),
+      close
+    );
+  }
 }
 
 .lenis.lenis-smooth {
