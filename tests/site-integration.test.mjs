@@ -89,6 +89,9 @@ test('shared bundle uses the installed Lenis with one instance and ticker', () =
   assert.equal((bundle.match(/initSiteScroll\(\{Lenis,gsap:hi,ScrollTrigger:Q\}\)/g) || []).length, 1);
   assert.equal((scroll.match(/new Lenis\(/g) || []).length, 1);
   assert.equal((scroll.match(/gsap\.ticker\.add\(tick\)/g) || []).length, 1);
+  for (const script of [bundle, scroll]) {
+    assert.doesNotMatch(script, /\bscrub:\s*[.\d]/, 'Lenis alone smooths scroll progress');
+  }
   assert(scroll.includes('autoRaf: false'));
   assert(scroll.includes('syncTouch: !motion.matches'));
   assert(scroll.includes('allowNestedScroll: true'));

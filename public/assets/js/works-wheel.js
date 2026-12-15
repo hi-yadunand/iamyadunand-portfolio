@@ -34,7 +34,6 @@ function initWorksWheel(section) {
   let paintedTurn;
   let selected = -1;
   let frame = 0;
-  let lastFrame = 0;
   let drag;
   let moved = false;
   let cardHeight = 1;
@@ -56,28 +55,13 @@ function initWorksWheel(section) {
     });
   }
 
-  function render(now) {
+  function render() {
     frame = 0;
     if (!reduced.matches) {
-      const { top, bottom } = register.getBoundingClientRect();
-      const offset = -top;
-      const progress = offset - scrollLeadIn;
-      const destination = progress < introDistance
+      const progress = -register.getBoundingClientRect().top - scrollLeadIn;
+      turn = progress < introDistance
         ? clamp(progress / introDistance, 0, 1)
         : Math.min(cards.length, 1 + (progress - introDistance) / scrollStep);
-      const gap = destination - turn;
-      if (Math.abs(gap) < 0.003 || bottom <= 0 || top >= window.innerHeight) {
-        turn = destination;
-        lastFrame = 0;
-      } else {
-        // Catch up faster during a fling while keeping every visible step continuous.
-        const elapsed = lastFrame ? clamp(now - lastFrame, 1, 34) : 1000 / 60;
-        const maxTurn = elapsed * (0.0038 + Math.min(Math.abs(gap), 3) * 0.0019);
-        const step = gap * -Math.expm1(-elapsed / 130);
-        turn += maxTurn * Math.tanh(step / maxTurn);
-        lastFrame = now;
-        requestRender();
-      }
     }
     if (paintedTurn === turn) return;
     paintedTurn = turn;
@@ -127,7 +111,7 @@ function initWorksWheel(section) {
     scrollLeadIn = Math.round(clamp(window.innerHeight * 0.12, 64, 120));
     scrollStep = Math.round(clamp(window.innerHeight * 0.37, 180, 355));
     introDistance = Math.round(scrollStep * 1.55);
-    // Give the last project a little scroll room for the eased motion to settle.
+    // Keep the last project visible briefly before the section releases.
     const endHold = Math.round(clamp(window.innerHeight * 0.25, 125, 220));
     scrollDistance = scrollLeadIn + introDistance + scrollStep * (cards.length - 1) + endHold;
     register.style.setProperty("--register-scroll-distance", `${scrollDistance}px`);
@@ -203,7 +187,6 @@ function initWorksWheel(section) {
 
   cards.forEach(({ button }, index) => button.addEventListener("click", () => choose(index + 1)));
   function configureScroll() {
-    lastFrame = 0;
     if (reduced.matches) turn = Math.round(turn);
     register.toggleAttribute("data-register-scroll", !reduced.matches);
     measure();
