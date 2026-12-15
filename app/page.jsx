@@ -4,11 +4,10 @@ import {
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
-import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "./site/site-frame";
 import { SelectedProjects } from "./site/selected-projects";
 import { pageMetadata } from "./site/metadata";
-import { projectCursorAttributes, projects } from "./site/projects";
+import { projects } from "./site/projects";
 
 export const metadata = pageMetadata.home;
 
@@ -61,7 +60,6 @@ export default function HomePage() {
   return (
     <SiteFrame page="home">
       <main>
-        <ProjectCursor />
         <div>
           <section className="helix-hero" data-helix-hero="" data-nav-intro="" data-dark="0:Infinity" aria-labelledby="home-title">
             <div className="helix-hero__stage">
@@ -127,7 +125,7 @@ export default function HomePage() {
           <section data-band="" data-band-reveal="0.7" data-dark="0.7:1" className="drone-band relative mt-24 md:mt-40" style={{"--text-display-2xl": "clamp(2.25rem, 10.5vw, 12rem)"}}>
             <h2 className="sr-only">I fly. I build. I explore.</h2>
             <div data-drone-services="" data-drone-band="" className="sticky top-0 h-svh overflow-hidden">
-              <div data-drone-headline="" aria-hidden="true" className="display pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-display-2xl text-ink">
+              <div data-drone-headline="" aria-hidden="true" className="display pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-display-2xl text-paper">
                 <span data-band-a="" className="block">I fly. I build.</span>
                 <span data-band-b="" className="block">I explore.</span>
               </div>
@@ -248,7 +246,7 @@ export default function HomePage() {
                     </h2>
                     <ol className="works-wheel__cards" data-wheel-cards="">
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.zappo.href} {...projectCursorAttributes(projects.zappo)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-01">
+                        <a className="works-wheel__card" href={projects.zappo.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-01">
                           <img src="/images/case-studies/zappo.webp" alt="Zappo sports booking mobile app displayed on smartphone mockups featuring venue discovery, match joining and sports venue booking." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">01</span>
                           <span className="works-wheel__card-info">
@@ -258,7 +256,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.tenorra.href} {...projectCursorAttributes(projects.tenorra)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-02">
+                        <a className="works-wheel__card" href={projects.tenorra.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-02">
                           <img src="/images/case-studies/tenorra-labs.webp" alt="Tenorra Labs Private Limited corporate website showcasing consumer technology innovation, Zappo and sports-focused digital products." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">02</span>
                           <span className="works-wheel__card-info">
@@ -268,7 +266,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.codeAndThrive.href} {...projectCursorAttributes(projects.codeAndThrive)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-03">
+                        <a className="works-wheel__card" href={projects.codeAndThrive.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-03">
                           <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive digital product and growth studio website" width="1600" height="862" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">03</span>
                           <span className="works-wheel__card-info">
@@ -278,7 +276,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.btpc4e.href} {...projectCursorAttributes(projects.btpc4e)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-04">
+                        <a className="works-wheel__card" href={projects.btpc4e.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-04">
                           <img src="/images/case-studies/btpc4e.webp" alt="A Refined Enterprise Digital Experience for BTPC4E" width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">04</span>
                           <span className="works-wheel__card-info">
@@ -288,7 +286,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.zion.href} {...projectCursorAttributes(projects.zion)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-05">
+                        <a className="works-wheel__card" href={projects.zion.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-05">
                           <img src="/images/case-studies/zion-piling.webp" alt="Zion Piling website and CRM showcasing piling services, foundation construction, customer enquiries and project management." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">05</span>
                           <span className="works-wheel__card-info">
@@ -298,7 +296,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.karuvin.href} {...projectCursorAttributes(projects.karuvin)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-06">
+                        <a className="works-wheel__card" href={projects.karuvin.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-06">
                           <img src="/images/case-studies/karuvin.webp" alt="Karuvin Singapore mechanical and electrical services website featuring M&amp;E maintenance, installation and business support services." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">06</span>
                           <span className="works-wheel__card-info">
@@ -308,7 +306,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.lobiatek.href} {...projectCursorAttributes(projects.lobiatek)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-07">
+                        <a className="works-wheel__card" href={projects.lobiatek.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-07">
                           <img src="/images/case-studies/lobiatek.webp" alt="Lobiatek Dubai technology solutions website showcasing CCTV, access control, networking, fire safety and GPS services." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">07</span>
                           <span className="works-wheel__card-info">
@@ -318,7 +316,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.a1FinishPainting.href} {...projectCursorAttributes(projects.a1FinishPainting)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-08">
+                        <a className="works-wheel__card" href={projects.a1FinishPainting.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-08">
                           <img src="/images/case-studies/a1-finish-painting.webp" alt="A1 Finish Painting Australia website showcasing residential and commercial painting services." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">08</span>
                           <span className="works-wheel__card-info">
@@ -328,7 +326,7 @@ export default function HomePage() {
                         </a>
                       </li>
                       <li data-wheel-card="">
-                        <a className="works-wheel__card" href={projects.spakgen.href} {...projectCursorAttributes(projects.spakgen)} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-09">
+                        <a className="works-wheel__card" href={projects.spakgen.href} target="_blank" rel="noopener noreferrer" aria-labelledby="register-project-09">
                           <img src="/images/case-studies/spakgen.webp" alt="Spakgen professional cleaning services website featuring blue and yellow branding and cleaning service imagery." width="720" height="480" loading="lazy" decoding="async" draggable="false" />
                           <span className="label works-wheel__card-number" aria-hidden="true">09</span>
                           <span className="works-wheel__card-info">

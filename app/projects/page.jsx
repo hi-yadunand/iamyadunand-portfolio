@@ -3,10 +3,9 @@ import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { HoverReel } from "../../components/ui/hover-reel";
-import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
-import { projectCursorAttributes, projects } from "../site/projects";
+import { projects } from "../site/projects";
 
 export const metadata = pageMetadata.projects;
 
@@ -54,7 +53,6 @@ export default function ProjectsPage() {
   return (
     <SiteFrame page="projects">
       <main>
-        <ProjectCursor />
         <div>
           <section className="projects-tunnel" data-nav-intro="" data-projects-tunnel="" aria-labelledby="projects-tunnel-title">
             <div className="projects-tunnel__stage">
@@ -135,7 +133,6 @@ export default function ProjectsPage() {
                     rel="noopener noreferrer"
                     aria-label={project.title}
                     className={`projects-gallery__card relative ${layout}`}
-                    {...projectCursorAttributes(project)}
                   >
                     <span data-clip="" className="absolute inset-0 overflow-hidden">
                       <span data-parallax="6" className="absolute inset-0">

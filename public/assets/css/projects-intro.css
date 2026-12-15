@@ -2,14 +2,14 @@
   position: relative;
   isolation: isolate;
   padding: clamp(7rem, 10vw, 10rem) clamp(1.25rem, 4vw, 5rem) clamp(2.5rem, 6vw, 6rem);
-  background: #FFFFFF;
+  background: var(--color-page);
 }
 
 .projects-tunnel__stage::before {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(#38302b33 1px, transparent 1px) center / 24px 24px;
+  background: radial-gradient(var(--color-line) 1px, transparent 1px) center / 24px 24px;
   mask-image: radial-gradient(ellipse, #000, transparent 75%);
   pointer-events: none;
   content: '';
@@ -106,7 +106,7 @@
     aspect-ratio: 1;
     border: 1px solid #d73f1b33;
     border-radius: 50%;
-    outline: 1px dashed #1112;
+    outline: 1px dashed var(--color-line);
     outline-offset: 12vmin;
     pointer-events: none;
     content: '';
@@ -118,7 +118,7 @@
   }
 
   [data-projects-tunnel-active] :is(.projects-tunnel__title, .projects-tunnel__description) {
-    text-shadow: 0 0 .12em #fff, 0 0 .28em #fffb;
+    text-shadow: 0 0 .12em var(--color-page), 0 0 .28em #000b;
   }
 
   [data-projects-tunnel-active] .projects-tunnel__cards {

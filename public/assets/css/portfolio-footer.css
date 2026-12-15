@@ -1,5 +1,5 @@
 :root {
-  --portfolio-footer-surface: #0f0f0e;
+  --portfolio-footer-surface: var(--color-page);
 }
 
 .portfolio-cta__illustration {
