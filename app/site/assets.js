@@ -1,12 +1,12 @@
 export const baseStylesheet = "/_astro/BaseLayout.B-BnKKTW.css";
 export const baseRuntime = "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js";
 
-const commonFooter = ["portfolio-footer", "footer-reveal", "footer-halftone"];
+const commonFooter = ["portfolio-footer", "footer-halftone"];
 const routeModules = {
-  home: ["helix-hero", ...commonFooter, "testimonial-marquee", "works-wheel", "drone-loader"],
+  home: ["helix-hero", "hero-waves", ...commonFooter, "testimonial-marquee", "works-wheel", "drone-loader"],
   projects: commonFooter,
   services: ["service-cards", ...commonFooter],
-  contact: ["portfolio-footer", "footer-halftone", "contact-gradient-ascii", "contact-form"],
+  contact: [...commonFooter, "contact-gradient-ascii", "contact-form"],
   privacy: commonFooter,
 };
 

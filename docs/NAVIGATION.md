@@ -73,9 +73,9 @@ and particle renderers retain their visual behaviour and are not scroll engines.
 
 Built-in Lenis anchor handling is disabled so it cannot compete with default
 fragment jumps or the delegated handler. `allowNestedScroll: true` uses the
-bundled engine's native-container detection. `syncTouch: false` keeps mobile
-swipes and inertia native. No nested Lenis instances or horizontal wheel hijacks
-were added. Existing `data-lenis-prevent` attributes remain supported by Lenis.
+bundled engine's native-container detection. The same Lenis instance handles
+touch swipes and inertia with `syncTouch`. Menus and form controls marked
+with `data-lenis-prevent` keep native scrolling.
 
 Font/load refresh requests are coalesced using the same GSAP scheduler. Main
 layout changes request a refresh, while existing component-specific refreshes
@@ -171,10 +171,10 @@ shared module fails. Transition completion or cancellation clears native state.
 
 ## Mobile and reduced motion
 
-Touch scrolling stays native on phones and tablets. Native nested scroll areas
-and horizontal interactions are not turned into extra smooth-scroll engines.
+Pinch zoom and panning while zoomed stay native on phones and tablets.
+Nested scroll areas and horizontal interactions use no extra scroll engines.
 
-Reduced motion disables wheel smoothing and the scrolling ticker callback,
+Reduced motion disables wheel and touch smoothing and the scrolling ticker callback,
 makes managed anchor moves immediate and skips page transitions. Live preference
 changes update the engine and cancel animations without blocking navigation.
 Existing section-animation startup still uses the base module's original motion
@@ -211,7 +211,7 @@ git diff --check
 ```
 
 The tests cover all nine HTML entries, script uniqueness, local links and assets,
-the Lenis ticker, native touch and nested scrolling, reduced motion, anchor
+the Lenis ticker, touch smoothing, pinch zoom, nested scrolling, reduced motion, anchor
 handling, focus and history, page transitions, reloads, and cache cleanup.
 Tests use controlled DOM/library fixtures plus actual repository sources; they
 are **not real-browser tests**. The available browser list was empty. No browser
@@ -221,7 +221,7 @@ results are claimed.
 Manual checks still required:
 
 1. At 375, 390, 768, 1024 and 1440px, compare every full page's layout and test
-   mouse wheel, trackpad, native touch, keyboard, menu, filters, sliders, services
+   mouse wheel, trackpad, touch, keyboard, menu, filters, sliders, services
    accordion/FAQ, sticky workflow, drone and footer effects.
 2. Test same-page `#all-projects`, cross-page `contact.html#brief`, direct hash
    URLs, repeated anchors, reload at a saved position and rapid anchor clicks.

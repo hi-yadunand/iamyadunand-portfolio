@@ -123,6 +123,30 @@ function initProjectsTunnel(tunnel, gsap, signal) {
   signal.addEventListener("abort", () => media.revert(), { once: true });
 }
 
+function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false }) {
+  const content = panel.firstElementChild;
+  const distance = () => Math.min(
+    window.innerHeight * 0.085,
+    Number.parseFloat(window.getComputedStyle(atPageEnd ? content : panel).paddingTop) * 0.75,
+  );
+  const scroll = { trigger, start: "top bottom", scrub: 0.32, invalidateOnRefresh: true };
+  panel.setAttribute("data-panel-entry", "");
+  gsap.fromTo(panel, { "--panel-edge-progress": 1 }, {
+    "--panel-edge-progress": 0,
+    ease: "none",
+    scrollTrigger: {
+      ...scroll,
+      end: () => atPageEnd && panel.offsetHeight < window.innerHeight * 0.7 ? "max" : "top 30%",
+    },
+  });
+  gsap.fromTo(content, { y: distance }, {
+    y: atPageEnd ? 0 : () => -distance(),
+    ease: "none",
+    scrollTrigger: { ...scroll, end: atPageEnd ? "max" : "bottom top" },
+  });
+  return () => panel.removeAttribute("data-panel-entry");
+}
+
 export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (runtime) return runtime.lenis;
   const controller = new AbortController();
@@ -131,19 +155,21 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const navigationType = performance.getEntriesByType?.("navigation")[0]?.type;
   const register = document.querySelector(".works-register");
+  let multiTouch = false;
   // anchors:false gives the delegated handler exclusive ownership of fragments.
-  // Nested/horizontal containers and touch retain their own native scrolling.
   const lenis = new Lenis({
     // Dampen continuous wheel input without restarting a timed ease on every event.
     lerp: 0.095,
     smoothWheel: !motion.matches,
-    syncTouch: false,
+    syncTouch: !motion.matches,
     autoRaf: false,
     anchors: false,
     allowNestedScroll: true,
     respectReducedMotion: true,
     virtualScroll(gesture) {
       const { event, deltaY } = gesture;
+      if (event.type === "touchstart") multiTouch = event.touches.length > 1;
+      if (event.type.startsWith("touch") && (multiTouch || window.visualViewport?.scale > 1)) return false;
       if (motion.matches || event.type !== "wheel" || event.ctrlKey || !deltaY ||
           !register?.hasAttribute("data-register-scroll")) return;
       const travel = Number.parseFloat(register.style.getPropertyValue("--register-scroll-distance"));
@@ -157,7 +183,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       const exit = direction > 0 ? end : start;
       if (direction * (exit - current) <= 0 || direction * (target + deltaY - entry) <= 0) return;
 
-      // Limit the queue for the project register. The footer camera catches up to the full scroll.
+      // Limit the queue for the project register.
       const lead = Math.max(0, direction * (entry - current)) + window.innerHeight * 0.6;
       const available = lead - direction * (target - current);
       // A zero delta would let the browser scroll natively while Lenis is still catching up.
@@ -189,10 +215,9 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
 
   const tick = (seconds) => lenis.raf(seconds * 1000);
   const syncTicker = () => {
-    // With the ticker detached, reduced-motion wheel events must stay native
-    // instead of entering Lenis's animation queue.
-    lenis.options.smoothWheel = !motion.matches;
     const active = !motion.matches && !document.hidden && !suspended;
+    lenis.options.smoothWheel = active;
+    lenis.options.syncTouch = active;
     if (active === ticking) return;
     ticking = active;
     if (active) gsap.ticker.add(tick);
@@ -322,11 +347,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const incoming = transition.querySelector(".record-transition__incoming");
     const record = incoming.firstElementChild;
     const media = gsap.matchMedia();
-    // Keep the content inside the dark section at both ends of the scroll.
-    const distance = () => Math.min(
-      window.innerHeight * 0.085,
-      Number.parseFloat(window.getComputedStyle(record).paddingTop) * 0.75,
-    );
     media.add("(prefers-reduced-motion: no-preference)", () => {
       transition.setAttribute("data-record-transition-active", "");
       const measure = () => {
@@ -338,28 +358,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       resize?.observe(outgoing);
       window.addEventListener("resize", measure);
 
-      gsap.fromTo(record, { "--record-edge-progress": 1 }, {
-        "--record-edge-progress": 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: incoming,
-          start: "top bottom",
-          end: "top 30%",
-          scrub: 0.32,
-        },
-      });
-
-      gsap.fromTo(record.firstElementChild, { y: distance }, {
-        y: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: incoming,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.32,
-          invalidateOnRefresh: true,
-        },
-      });
+      const clearEntry = animatePanelEntry(gsap, record, { trigger: incoming });
 
       const revealFocusedService = (event) => {
         const top = incoming.getBoundingClientRect().top;
@@ -369,6 +368,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       };
       outgoing.addEventListener("focusin", revealFocusedService);
       return () => {
+        clearEntry();
         resize?.disconnect();
         window.removeEventListener("resize", measure);
         outgoing.removeEventListener("focusin", revealFocusedService);
@@ -376,6 +376,15 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
         transition.style.removeProperty("--record-transition-pin-top");
       };
     });
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  const footer = document.querySelector("[data-profile-footer]");
+  if (footer) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true })
+    );
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

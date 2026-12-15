@@ -159,10 +159,12 @@ Back/forward navigation and explicit fragment URLs retain their existing
 positioning. Regression checks simulate a saved footer position and layout
 changes during the loader; live browser verification remains unavailable.
 
-The homepage header starts with `data-on-dark` so its text is white over the
-hero before initialization. Navigation retains its initial color while the
-loader transforms the page and recalculates section colors on the shared
-`portfolio:preloader-complete` event after page styles are restored.
+The homepage header and title use dark ink over the light Waves hero.
+The WebGL1 canvas keeps the supplied shader and uniforms. CSS converts its
+blue-to-white output to a luminance mask and screens it over `--color-signal`,
+so the wave follows the site's orange without tinting the white background.
+The renderer pauses offscreen and in hidden tabs, draws a still frame for
+reduced motion, and falls back to a CSS gradient without WebGL.
 
 ## Overlapping page transitions
 
@@ -198,6 +200,11 @@ its position, size, and brightness. A CSS clip widens the incoming section and
 flattens its top corners as it moves from the bottom of the viewport to 30% from
 the top. The content keeps its full layout width. Reduced motion displays both
 sections in normal flow.
+
+The footer uses the same edge animation over the pinned “Let's create what's
+next.” section. On shorter footers, the edges reach full width at the end of
+the page. The links settle into their original positions without changing
+the footer height. Reduced motion skips the edge animation and parallax.
 
 ## Home project notes
 

@@ -19,23 +19,28 @@
   isolation: isolate;
   height: 100svh;
   overflow: hidden;
-  background: #0a0a0a;
-  color: #fff;
+  background: linear-gradient(#fff 65%, var(--color-signal));
+  color: var(--color-ink);
 }
 
-.helix-hero__stage::before {
-  content: '';
+.helix-hero__stage[data-waves-ready] {
+  background: var(--color-signal);
+}
+
+.helix-hero__waves {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(
-    170% 105% at 50% 20%,
-    #0a0a0a 47%,
-    #2979ff 55%,
-    var(--color-signal) 71%
-  );
-  transform-origin: 50% 20%;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  filter: grayscale(1) contrast(1.9);
+  mix-blend-mode: screen;
   pointer-events: none;
+}
+
+[data-waves-ready] .helix-hero__waves {
+  visibility: visible;
 }
 
 .helix-hero[data-helix-active] {
@@ -146,10 +151,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .helix-hero__stage::before {
-    animation: helix-gradient-breathe 20s var(--motion-ease) infinite;
-  }
-
   .helix-hero[data-helix-active] .helix-hero__title {
     opacity: var(--helix-title-opacity, 1);
   }
@@ -174,11 +175,6 @@
   .helix-hero[data-helix-intro] .helix-hero__portrait {
     animation: helix-portrait-in 0.9s var(--motion-ease-out) .32s both;
   }
-}
-
-@keyframes helix-gradient-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.055); }
 }
 
 @keyframes helix-portrait-in {

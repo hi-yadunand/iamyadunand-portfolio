@@ -2,7 +2,7 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
-import { projectCursorAttributes, projects } from "./projects";
+import { projects, recentWebsites } from "./projects";
 
 export function SelectedProjects() {
   return (
@@ -17,7 +17,7 @@ export function SelectedProjects() {
         <BlurReveal as="h2" id="selected-projects-title" inView waitForPreloader className="display mt-10 text-display-xl md:mt-16">Recent work</BlurReveal>
         <div className="mt-12 grid gap-x-6 gap-y-12 md:mt-20 md:grid-cols-12 md:gap-y-20">
           <div id="selected-zappo" className="md:col-span-7">
-            <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.zappo)} className="group block" data-project-entrance="left">
+            <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
               <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[4/3]">
                 <div className="absolute inset-0 project-preview">
                   <img src="/images/projects/zappoapp.webp" alt="ZAPPO sports booking platform with venue discovery and player matching" width="1600" height="862" loading="lazy" decoding="async" />
@@ -30,7 +30,7 @@ export function SelectedProjects() {
             </a>
           </div>
           <div id="selected-code-and-thrive" className="md:col-span-4 md:col-start-9 md:mt-56">
-            <a href={projects.codeAndThrive.href} target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.codeAndThrive)} className="group block" data-project-entrance="right">
+            <a href={projects.codeAndThrive.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
               <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
                 <div className="absolute inset-0 project-preview project-preview--studio">
                   <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive digital product and growth studio website" width="1600" height="862" loading="lazy" decoding="async" />
@@ -42,8 +42,27 @@ export function SelectedProjects() {
               </div>
             </a>
           </div>
+          {recentWebsites.map((project, index) => (
+            <div key={project.href} className={index === 0 ? "md:col-span-6" : "md:col-span-5 md:col-start-8 md:mt-32"}>
+              <a href={project.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
+                <div data-project-preview="" className="relative overflow-hidden aspect-[16/11]">
+                  <div className={`absolute inset-0 project-preview project-preview--${index === 0 ? "swarp" : "smooth"}`}>
+                    <img src={project.image} alt={project.alt} width="1440" height="960" loading="lazy" decoding="async" />
+                  </div>
+                </div>
+                <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
+                  <p className="project-card__name flex gap-4">
+                    <span className="label pt-0.5 text-signal">{String(index + 3).padStart(2, "0")}</span>
+                    {project.title}
+                    <span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+                  </p>
+                  <p className="label shrink-0 text-graphite">{[project.label, project.year].filter(Boolean).join(" · ")}</p>
+                </div>
+              </a>
+            </div>
+          ))}
           <div id="selected-tarsx" className="md:col-span-4 md:col-start-2 md:-mt-16">
-            <a href={projects.tarsx.href} target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.tarsx)} className="group block" data-project-entrance="up">
+            <a href={projects.tarsx.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
               <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
                 <div className="absolute inset-0 project-robot" role="img" aria-label="TARSX robot concept with four brushed metal columns and an orange status light">
                   <span className="label" aria-hidden="true">TARSX / Experiment 03</span>
@@ -57,20 +76,20 @@ export function SelectedProjects() {
                 </div>
               </div>
               <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">03</span>TARSX Robot<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
+                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">05</span>TARSX Robot<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
                 <p className="label shrink-0 text-graphite">Robotics · 2024</p>
               </div>
             </a>
           </div>
           <div id="selected-startup-grow" className="md:col-span-6 md:col-start-7 md:mt-32">
-            <a href={projects.startupGrow.href} target="_blank" rel="noopener noreferrer" {...projectCursorAttributes(projects.startupGrow)} className="group block" data-project-entrance="up">
+            <a href={projects.startupGrow.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
               <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[16/11]">
                 <div className="absolute inset-0 project-preview project-preview--startup">
                   <img src="/images/projects/startupgrow.webp" alt="Startup Grow website preview with the headline Startup Growth Made Simple" width="1600" height="862" loading="lazy" decoding="async" />
                 </div>
               </div>
               <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">04</span>Startup Grow<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
+                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">06</span>Startup Grow<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
                 <p className="label shrink-0 text-graphite">Full Stack · 2026</p>
               </div>
             </a>

@@ -1,12 +1,9 @@
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
-import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { HoverReel } from "../../components/ui/hover-reel";
-import { ProjectCursor } from "@/components/ui/project-cursor";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
-import { projectCursorAttributes, projects } from "../site/projects";
+import { projects, recentWebsites } from "../site/projects";
 
 export const metadata = pageMetadata.projects;
 
@@ -54,7 +51,6 @@ export default function ProjectsPage() {
   return (
     <SiteFrame page="projects">
       <main>
-        <ProjectCursor />
         <div>
           <section className="projects-tunnel" data-nav-intro="" data-projects-tunnel="" aria-labelledby="projects-tunnel-title">
             <div className="projects-tunnel__stage">
@@ -101,6 +97,12 @@ export default function ProjectsPage() {
                   <img src="/images/case-studies/spakgen.webp" alt="" width="720" height="480" loading="lazy" decoding="async" />
                   <span>Spakgen</span>
                 </li>
+                {recentWebsites.map(project => (
+                  <li key={project.href} className="projects-tunnel__card">
+                    <img src={project.image} alt="" width="1440" height="960" loading="lazy" decoding="async" />
+                    <span>{project.title}</span>
+                  </li>
+                ))}
               </ul>
               <p className="projects-tunnel__hint label" aria-hidden="true">Scroll to explore</p>
             </div>
@@ -135,7 +137,6 @@ export default function ProjectsPage() {
                     rel="noopener noreferrer"
                     aria-label={project.title}
                     className={`projects-gallery__card relative ${layout}`}
-                    {...projectCursorAttributes(project)}
                   >
                     <span data-clip="" className="absolute inset-0 overflow-hidden">
                       <span data-parallax="6" className="absolute inset-0">
@@ -211,39 +212,6 @@ export default function ProjectsPage() {
                   <span className="display text-display-xl whitespace-nowrap">Repeat</span>
                   <span className="mx-[3vw] h-[0.08em] w-[6vw] bg-signal text-display-xl" />
                 </span>
-              </div>
-            </div>
-          </section>
-        </div>
-        <div>
-          <section data-footer-portal="" aria-labelledby="footer-portal-title" className="mt-24 md:mt-40">
-            <div className="footer-portal__pin">
-              <div className="footer-portal__scene shell border-t border-line py-14 text-center md:py-24">
-                <p data-footer-portal-detail="" className="label mb-8 text-signal">HAVE AN IDEA?</p>
-                <h2 id="footer-portal-title" aria-label="Let&#x27;s create what&#x27;s next." className="display text-display-xl">
-                  <span data-footer-portal-copy="">Let's create </span>
-                  <span aria-hidden="" data-footer-portal-copy="" className="portfolio-cta__illustration">
-                    <img src="/images/illustrations/codingdesk.webp" alt="Illustration of Yadunand coding at a desk with a laptop, coffee, and a small robot" width="1254" height="1254" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="block">
-                    <span data-footer-portal-copy="">what's next</span>
-                    <span data-footer-portal-glyph=""><span className="footer-portal__baseline" aria-hidden="true" />.</span>
-                  </span>
-                </h2>
-                <div data-footer-portal-detail="" className="mt-10 flex flex-wrap justify-center gap-3 md:mt-14">
-                  <a href="/contact#brief" className="btn btn-solid ">
-                    <span className="roll">
-                      <span data-text="Start a conversation">Start a conversation</span>
-                    </span>
-                    <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                  </a>
-                  <a href="#all-projects" className="btn ">
-                    <span className="roll">
-                      <span data-text="Explore my work">Explore my work</span>
-                    </span>
-                    <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                  </a>
-                </div>
               </div>
             </div>
           </section>

@@ -29,7 +29,7 @@ class Node extends Events {
   }
   focus(options) { this.focused = options; }
 }
-function fixture({ reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false, register = null, portal = null } = {}) {
+function fixture({ reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false, register = null } = {}) {
   const win = new Events(), doc = new Events(), motion = new Events(); motion.matches = reduced;
   const root = new Node(), body = new Node(), main = new Node(), target = new Node();
   if (nativeTransitions) root.setAttribute('data-native-page-transitions', '');
@@ -37,7 +37,7 @@ function fixture({ reduced = false, url = 'https://portfolio.test/index.html', t
   const location = { get href() { return current.href; }, get origin() { return current.origin; }, get pathname() { return current.pathname; }, get search() { return current.search; }, get hash() { return current.hash; }, assign(value) { assigned.push(value); }, set(value) { current = new URL(value, current); } };
   const history = { state: { existing: true }, scrollRestoration: 'auto', pushState(state, _, href) { this.state = state; entries.push(href); location.set(href); }, replaceState(state, _, href) { this.state = state; location.set(href); } };
   if (reloadTop) { root.setAttribute('data-reload-top', ''); history.scrollRestoration = 'manual'; }
-  Object.assign(doc, { documentElement: root, body, readyState: complete ? 'complete' : 'interactive', hidden: false, fonts: { status: 'loaded' }, referrer: '', getElementById: id => id === 'brief' || id === 'space id' ? target : null, getElementsByName: id => id === 'legacy' ? [target] : [], querySelector: selector => selector === 'main' ? main : selector === '.works-register' ? register : selector === '[data-footer-portal]' ? portal : selector === '[data-menu-toggle]' ? { click() { root.removeAttribute('data-menu-open'); } } : null });
+  Object.assign(doc, { documentElement: root, body, readyState: complete ? 'complete' : 'interactive', hidden: false, fonts: { status: 'loaded' }, referrer: '', getElementById: id => id === 'brief' || id === 'space id' ? target : null, getElementsByName: id => id === 'legacy' ? [target] : [], querySelector: selector => selector === 'main' ? main : selector === '.works-register' ? register : selector === '[data-menu-toggle]' ? { click() { root.removeAttribute('data-menu-open'); } } : null });
   Object.assign(win, { scrollY: 0, innerHeight: 900, scrollTo: options => { win.scrollY = options.top; }, matchMedia: () => motion });
   const requestAnimationFrame = fn => { frames.set(++sequence, fn); return sequence; };
   const cancelAnimationFrame = id => frames.delete(id);
@@ -73,32 +73,48 @@ function fixture({ reduced = false, url = 'https://portfolio.test/index.html', t
     frame() { const jobs = [...frames.values()]; frames.clear(); jobs.forEach(fn => fn()); } };
 }
 
-test('one Lenis, one ticker, same scroll settings, native touch/nested configuration', () => {
+test('one Lenis ticker handles wheel and touch while nested controls stay native', () => {
   const f = fixture();
   assert.equal(f.api.initSiteScroll({ Lenis: f.Lenis, gsap: f.gsap, ScrollTrigger: f.ScrollTrigger }), f.lenis);
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 1);
   assert.equal(f.lenis.options.lerp, 0.095); assert.equal(f.lenis.options.autoRaf, false);
   assert.equal(f.lenis.options.duration, undefined, 'wheel input uses damping');
-  assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.allowNestedScroll, true); assert.equal(f.lenis.options.anchors, false);
+  assert.equal(f.lenis.options.syncTouch, true); assert.equal(f.lenis.options.allowNestedScroll, true); assert.equal(f.lenis.options.anchors, false);
   [...f.callbacks][0](2); assert.equal(f.lenis.lastFrame, 2000);
   assert.equal(f.lenis.onEvent.name, 'scroll'); assert.equal(f.lenis.onEvent.fn, f.ScrollTrigger.update);
+});
+
+test('the compact footer finishes the Record entrance within the available scroll distance', () => {
+  const { context, gsap, win } = fixture();
+  const panel = new Node();
+  panel.firstElementChild = new Node();
+  panel.offsetHeight = 350;
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  win.getComputedStyle = () => ({ paddingTop: '28px' });
+  const clear = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true });
+  const [edge, content] = tweens;
+  assert.equal(edge.to.scrollTrigger.end(), 'max');
+  assert.equal(edge.to['--panel-edge-progress'], 0);
+  assert.equal(content.target, panel.firstElementChild);
+  assert.equal(content.from.y(), 21);
+  assert.equal(content.to.y, 0);
+  assert.equal(content.to.scrollTrigger.end, 'max');
+  panel.offsetHeight = 700;
+  assert.equal(edge.to.scrollTrigger.end(), 'top 30%');
+  clear();
+  assert.equal(panel.hasAttribute('data-panel-entry'), false);
 });
 
 test('fast wheel gestures respect the project register limit and scroll through the footer', () => {
   const register = new Node();
   register.setAttribute('data-register-scroll', '');
   register.style = { getPropertyValue: () => '3422px' };
-  const portal = new Node();
-  portal.setAttribute('data-footer-portal-active', '');
-  portal.clientHeight = 2520;
-  portal.querySelector = () => ({ clientHeight: 900 });
-  const f = fixture({ register, portal });
+  const f = fixture({ register });
   const start = 5000;
   const end = start + 3422;
-  const portalStart = 12000;
-  const portalEnd = portalStart + 1620;
+  const footerStart = 12000;
   register.getBoundingClientRect = () => ({ top: start - f.win.scrollY });
-  portal.getBoundingClientRect = () => ({ top: portalStart - f.win.scrollY });
 
   const wheel = (deltaY, { position, target = position, type = 'wheel' }) => {
     f.win.scrollY = position;
@@ -117,24 +133,41 @@ test('fast wheel gestures respect the project register limit and scroll through 
   assert.equal(wheel(100, { position: end - 50 }), 100, 'the final card releases with ordinary scrolling');
   assert.equal(wheel(3550, { position: end + 50 }), 3550);
   assert.equal(wheel(10000, { position: start - 70 }), 610);
-  assert.equal(wheel(3550, { position: portalStart - 70 }), 3550);
-  assert.equal(wheel(-3550, { position: portalEnd + 70 }), -3550);
-  assert.equal(wheel(80, { position: portalStart + 260 }), 80);
-  assert.equal(wheel(3550, { position: portalEnd + 50 }), 3550);
+  assert.equal(wheel(3550, { position: footerStart - 70 }), 3550);
+  assert.equal(wheel(-3550, { position: footerStart + 900 }), -3550);
+  assert.equal(wheel(80, { position: footerStart + 260 }), 80);
   assert.equal(wheel(3550, { position: start - 4000 }), 3550);
   assert.equal(wheel(3550, { position: start + 60, type: 'touchmove' }), 3550);
   f.motion.matches = true;
   assert.equal(wheel(3550, { position: start + 60 }), 3550);
 });
 
-test('reduced motion uses native wheel input with no scroll ticker, including live changes', () => {
+test('pinch zoom and panning a zoomed page bypass touch smoothing', () => {
+  const { win, lenis } = fixture();
+  const touch = (type, length) => lenis.options.virtualScroll({ event: { type, touches: { length } } });
+  assert.notEqual(touch('touchstart', 1), false);
+  assert.equal(touch('touchstart', 2), false);
+  assert.equal(touch('touchmove', 1), false);
+  assert.equal(touch('touchend', 0), false);
+  win.visualViewport = { scale: 2 };
+  assert.equal(touch('touchstart', 1), false);
+  assert.equal(touch('touchmove', 1), false);
+  win.visualViewport.scale = 1;
+  assert.notEqual(touch('touchstart', 1), false);
+  assert.notEqual(touch('touchmove', 1), false);
+});
+
+test('reduced motion uses native wheel and touch input with no ticker, including live changes', () => {
   const f = fixture({ reduced: true });
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 0); assert.equal(f.lenis.options.smoothWheel, false);
+  assert.equal(f.lenis.options.syncTouch, false);
   assert.equal(f.click(f.link('projects.html')).defaultPrevented, false);
   f.click(f.link('#brief')); assert.equal(f.lenis.calls.at(-1).options.immediate, true);
   f.motion.matches = false; f.motion.fire('change'); f.motion.fire('change');
   assert.equal(f.callbacks.size, 1); assert.equal(f.lenis.options.smoothWheel, true);
+  assert.equal(f.lenis.options.syncTouch, true);
   f.motion.matches = true; f.motion.fire('change'); assert.equal(f.callbacks.size, 0);
+  assert.equal(f.lenis.options.syncTouch, false);
 });
 
 test('anchors update history once, use the fixed-header offset and manage focus', () => {

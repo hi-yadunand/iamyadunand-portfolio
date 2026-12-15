@@ -41,6 +41,7 @@
   position: sticky;
   top: var(--record-transition-pin-top, 0px);
   min-height: 100dvh;
+  padding-bottom: clamp(1.5rem, 4svh, 2.5rem);
   background: var(--color-page);
 }
 
@@ -53,17 +54,7 @@
 }
 
 [data-record-transition-active] .record-transition__incoming > section {
-  --corner-inset-x: calc(clamp(1rem, 4vw, 5rem) * var(--record-edge-progress, 1));
-  --corner-inset-top: 0px;
-  --corner-inset-bottom: 0px;
-  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--record-edge-progress, 1));
-  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--record-edge-progress, 1));
-  --corner-clip-bottom-radius-x: 0px;
-  --corner-clip-bottom-radius-y: 0px;
   min-height: 100dvh;
   margin-top: 0;
   pointer-events: auto;
-  clip-path: var(--corner-clip, inset(0 var(--corner-inset-x) round
-    var(--corner-clip-radius-x) var(--corner-clip-radius-x) 0 0 /
-    var(--corner-clip-radius-y) var(--corner-clip-radius-y) 0 0));
 }

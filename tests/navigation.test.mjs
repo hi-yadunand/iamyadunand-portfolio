@@ -36,7 +36,7 @@ function setupNavigation({ introHeight = 1700, darkIntro = true } = {}) {
   return { attributes, rootAttributes, header, rect, document, window, controller, scrollTo };
 }
 
-test('homepage header follows the theme and scroll direction after the loader', () => {
+test('the header follows a dark intro and scroll direction after the loader', () => {
   const { attributes, rootAttributes, header, rect, document, window, controller, scrollTo } = setupNavigation();
   assert(attributes.has('data-on-dark'), 'collapsed loader geometry must not turn the header black');
   window.dispatchEvent(new Event('resize'));
@@ -45,7 +45,7 @@ test('homepage header follows the theme and scroll direction after the loader', 
   rootAttributes.delete('data-preloader-active');
   Object.assign(rect, { top: 0, bottom: 1700, height: 1700 });
   document.dispatchEvent(new Event('portfolio:preloader-complete'));
-  assert(attributes.has('data-on-dark'), 'the restored homepage hero uses white text');
+  assert(attributes.has('data-on-dark'), 'a dark intro uses white text');
 
   scrollTo(64);
   assert(attributes.has('data-compact'), 'scrolling down compacts the navigation');
@@ -119,6 +119,6 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
     assert.equal(normalize(header), homeHeader, file);
     assert.equal(normalize(menu), homeMenu, file);
     assert.equal((html.match(/<[a-z][^>]*\sdata-nav-intro\b/g) || []).length, 1, file);
-    if (file === 'index.html' || file === 'contact.html') assert.match(header, /\bdata-on-dark\b/, file);
+    assert.equal(header.includes('data-on-dark'), file === 'contact.html', file);
   }
 });

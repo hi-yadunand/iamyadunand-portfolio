@@ -12,7 +12,7 @@ function Roll({ children }) {
 }
 
 export function SiteHeader({ page }) {
-  const dark = page === "home" || page === "contact";
+  const dark = page === "contact";
 
   return (
     <>

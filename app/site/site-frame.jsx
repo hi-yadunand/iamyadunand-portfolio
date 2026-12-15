@@ -1,5 +1,5 @@
 import { scriptsFor, stylesFor } from "./assets";
-import { PortfolioFooter } from "./footer";
+import { FooterCallToAction, PortfolioFooter } from "./footer";
 import { SiteHeader } from "./header";
 import { Preloader } from "./preloader";
 import { SiteRuntime } from "./runtime";
@@ -11,7 +11,8 @@ export function SiteFrame({ page, children }) {
       <Preloader />
       <SiteHeader page={page} />
       {children}
-      <PortfolioFooter reveal={page !== "contact"} />
+      {page !== "contact" && <FooterCallToAction projectsHref={page === "projects" ? "#all-projects" : "/projects"} />}
+      <PortfolioFooter />
       <SiteRuntime scripts={scriptsFor(page)} />
     </>
   );

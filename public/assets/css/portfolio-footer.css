@@ -17,73 +17,68 @@
   object-fit: contain;
 }
 
-.footer-portal__baseline {
-  display: inline-block;
-  width: 0;
-  height: 0;
+.portfolio-cta {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-top: min(14svh, 7rem);
+  background: var(--color-page);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-footer-portal-active] {
-    --footer-portal-height: 100svh;
-    --footer-portal-travel: 95svh;
-    min-height: calc(var(--footer-portal-height) + var(--footer-portal-travel));
+.portfolio-cta:has(:focus-visible) {
+  position: relative;
+}
+
+.portfolio-cta__scene {
+  padding-block: min(6svh, 5rem);
+}
+
+.portfolio-cta h2 {
+  font-size: min(var(--text-display-xl), 19svh);
+}
+
+.portfolio-cta + [data-profile-footer] {
+  z-index: 1;
+}
+
+@media (max-width: 46rem) and (orientation: portrait) {
+  .portfolio-cta {
+    align-items: end;
+    padding-top: 0;
   }
 
-  [data-footer-portal-active] .footer-portal__pin {
-    position: sticky;
-    top: 0;
-    translate: 0 var(--footer-portal-pin-shift, 0px);
-    display: grid;
-    align-items: center;
-    height: var(--footer-portal-height);
-    overflow: clip;
-    isolation: isolate;
-    background: var(--color-page);
+  .portfolio-cta__scene {
+    padding-bottom: 0;
   }
 
-  [data-footer-portal-active] .footer-portal__scene {
-    padding-block: min(6svh, 5rem);
+  .portfolio-cta h2 {
+    font-size: min(var(--text-display-xl), 13vw);
   }
 
-  [data-footer-portal-active] h2 {
-    font-size: min(var(--text-display-xl), 21svh);
-    transform: var(--footer-portal-camera, none);
-    transform-origin: top left;
+  .portfolio-cta__scene > div {
+    align-content: start;
+    min-height: calc(12rem + 36vw);
+  }
+}
+
+@media (max-height: 32rem) {
+  .portfolio-cta {
+    padding-top: 0;
   }
 
-  [data-footer-portal-active] [data-footer-portal-copy] {
-    opacity: var(--footer-portal-copy-opacity, 1);
+  .portfolio-cta__scene {
+    padding-block: 3svh;
   }
 
-  [data-footer-portal-active] [data-footer-portal-detail] {
-    opacity: var(--footer-portal-detail-opacity, 1);
-    pointer-events: var(--footer-portal-detail-hit, auto);
+  .portfolio-cta__scene > p {
+    margin-bottom: 4svh;
   }
 
-  [data-footer-portal-active] .footer-portal__pin::after {
-    position: absolute;
-    inset: 0;
-    background: var(--portfolio-footer-surface);
-    opacity: var(--footer-portal-surface-opacity, 0);
-    pointer-events: none;
-    content: "";
-  }
-
-  :root:has([data-footer-portal-dark]) [data-header] {
-    color: var(--color-paper);
-  }
-
-  /* Bring the footer into the last part of the zoom as the ink fills the pin. */
-  main:has([data-footer-portal-active]) + [data-footer-reveal-stage] {
-    margin-block-start: -22svh;
-    background-color: transparent;
-    translate: 0 min(0px, var(--footer-portal-footer-shift, 0px));
-  }
-
-  /* Clip downward movement at the stage boundary to keep the scroll height stable. */
-  main:has([data-footer-portal-active]) + [data-footer-reveal-stage] > [data-profile-footer] {
-    translate: 0 max(0px, var(--footer-portal-footer-shift, 0px));
+  .portfolio-cta__scene > div {
+    margin-top: 6svh;
   }
 }
 
@@ -108,13 +103,6 @@
   opacity: 0.04;
   pointer-events: none;
   content: "";
-}
-
-[data-footer-reveal-stage] {
-  position: relative;
-  overflow: hidden;
-  overflow: clip;
-  background-color: var(--portfolio-footer-surface);
 }
 
 .portfolio-footer__content {

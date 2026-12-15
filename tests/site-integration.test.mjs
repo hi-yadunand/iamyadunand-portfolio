@@ -45,6 +45,15 @@ test('every exported document loads the navigation stylesheet and schedules one 
   }
 });
 
+test('only the homepage mounts the decorative Waves canvas and renderer', () => {
+  for (const file of htmlFiles) {
+    const home = routeFor(file) === 'home';
+    const html = source(file);
+    assert.equal(html.includes('class="helix-hero__waves" aria-hidden="true"'), home, file);
+    assert.equal(html.includes('/assets/js/hero-waves.js'), home, file);
+  }
+});
+
 test('exported local links, fragment destinations and asset references resolve', () => {
   for (const file of htmlFiles) {
     const entries = tags(source(file));
@@ -81,7 +90,7 @@ test('shared bundle uses the installed Lenis with one instance and ticker', () =
   assert.equal((scroll.match(/new Lenis\(/g) || []).length, 1);
   assert.equal((scroll.match(/gsap\.ticker\.add\(tick\)/g) || []).length, 1);
   assert(scroll.includes('autoRaf: false'));
-  assert(scroll.includes('syncTouch: false'));
+  assert(scroll.includes('syncTouch: !motion.matches'));
   assert(scroll.includes('allowNestedScroll: true'));
   assert(!scroll.includes('requestAnimationFrame(tick)'));
   assert(!bundle.includes('window.lenisVersion'));
@@ -102,18 +111,20 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('every page except Contact uses the footer scroll reveal', () => {
+test('the call to action directly precedes the footer except on Contact', () => {
   for (const file of htmlFiles) {
     const route = routeFor(file);
     const html = source(file);
-    const contact = route === 'contact';
-    const panels = html.match(/<section\s+data-footer-portal\b/g) ?? [];
-    assert.equal(panels.length, contact ? 0 : 1, file);
-    assert.equal(scriptsFor(route).filter(script => script.src.endsWith('/footer-reveal.js')).length, contact ? 0 : 1, file);
-    if (contact) {
+    assert(!scriptsFor(route).some(script => script.src.endsWith('/footer-reveal.js')), file);
+    assert.doesNotMatch(html, /data-footer-portal|data-footer-reveal-stage/, file);
+    const panels = html.match(/<section class="portfolio-cta\b[^>]*>[\s\S]*?<\/section>/g) ?? [];
+    assert.equal(panels.length, route === 'contact' ? 0 : 1, file);
+    if (route === 'contact') {
       assert.match(html, /<\/main>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
     } else {
-      assert.match(html, /<\/main>\s*<div data-footer-reveal-stage\b[^>]*>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
+      assert.match(html, /<\/section>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
+      assert(panels[0].includes('href="/contact#brief"'), file);
+      assert(panels[0].includes(route === 'projects' ? 'href="#all-projects"' : 'href="/projects"'), file);
     }
   }
 });
