@@ -157,7 +157,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       const exit = direction > 0 ? end : start;
       if (direction * (exit - current) <= 0 || direction * (target + deltaY - entry) <= 0) return;
 
-      // Limit the queue for the project register. The footer camera catches up to the full scroll.
+      // Limit the queue for the project register.
       const lead = Math.max(0, direction * (entry - current)) + window.innerHeight * 0.6;
       const available = lead - direction * (target - current);
       // A zero delta would let the browser scroll natively while Lenis is still catching up.

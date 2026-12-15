@@ -1,14 +1,40 @@
-import Reveal from "../../components/Reveal";
+import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import Icon from "../../components/Icon";
 
 const socials = [
   { label: "GitHub", href: "https://github.com/hi-yadunand" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/yadunand-pavithran/" },
 ];
 
-export function PortfolioFooter({ reveal }) {
-  const footer = (
-    <footer data-profile-footer="" className="overflow-hidden bg-ink text-paper" data-dark={reveal ? undefined : ""}>
-      <Reveal delay={0.1} className="portfolio-footer__content shell">
+export function FooterCallToAction({ projectsHref = "/projects" }) {
+  return (
+    <section aria-labelledby="footer-cta-title" className="shell mt-24 border-t border-line py-14 text-center md:mt-40 md:py-24">
+      <p className="label mb-8 text-signal">HAVE AN IDEA?</p>
+      <h2 id="footer-cta-title" className="display text-display-xl">
+        Let's create{" "}
+        <span className="portfolio-cta__illustration">
+          <img src="/images/illustrations/codingdesk.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async" />
+        </span>
+        <span className="block">what's next.</span>
+      </h2>
+      <div className="mt-10 flex flex-wrap justify-center gap-3 md:mt-14">
+        <a href="/contact#brief" className="btn btn-solid">
+          <span className="roll"><span data-text="Start a conversation">Start a conversation</span></span>
+          <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+        </a>
+        <a href={projectsHref} className="btn">
+          <span className="roll"><span data-text="Explore my work">Explore my work</span></span>
+          <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+export function PortfolioFooter() {
+  return (
+    <footer data-profile-footer="">
+      <div className="portfolio-footer__content shell">
         <div className="portfolio-footer__top">
           <video data-profile-video="" className="portfolio-footer__profile-video" muted playsInline preload="metadata" width="540" height="540" aria-label="Video profile of Yadunand Pavithran">
             <source src="/assets/video/howdyiamyadunand.mp4#t=0.001" type="video/mp4" />
@@ -45,7 +71,7 @@ export function PortfolioFooter({ reveal }) {
           <a className="portfolio-footer__contact" data-profile-video-trigger="" href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
           <p>Portfolio@26</p>
         </div>
-      </Reveal>
+      </div>
       <p className="portfolio-footer__wordmark">
         <a data-profile-video-trigger="" href="mailto:yadunandpavithran05@gmail.com" className="portfolio-footer__talk-link">
           <span className="portfolio-footer__talk-text">Let's talk</span>
@@ -54,5 +80,4 @@ export function PortfolioFooter({ reveal }) {
       </p>
     </footer>
   );
-  return reveal ? <div data-footer-reveal-stage="" data-dark="">{footer}</div> : footer;
 }
