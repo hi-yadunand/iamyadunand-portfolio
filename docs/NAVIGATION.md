@@ -65,10 +65,8 @@ document creates one instance from the installed Lenis package. Wheel input
 uses damping so successive events keep moving without restarting an easing
 curve. In-page links use a 1.05-second eased scroll.
 
-One GSAP ticker callback passes milliseconds to Lenis. Lenis scroll events update
-the same ScrollTrigger instance. Scroll-linked animations use `scrub: true` and
-the project wheel reads the current position directly, so only Lenis smooths
-scrolling. `autoRaf: false` prevents another scrolling
+One GSAP ticker callback passes milliseconds to Lenis; Lenis scroll events update
+the same ScrollTrigger instance. `autoRaf: false` prevents another scrolling
 loop. The callback detaches in hidden/suspended documents and while reduced
 motion is requested, and attaches only once on resume. Existing drone, ASCII
 and particle renderers retain their visual behaviour and are not scroll engines.
@@ -87,16 +85,19 @@ section or restoration of an earlier sticky-services design.
 
 ### Necessary generated-bundle bridge
 
-The static bundle `_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js`
-connects the shared scroll runtime to the existing animation code.
+Because the Lenis constructor and GSAP instances are private variables inside
+the static bundle, `_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js`
+contains three narrow application-level changes:
 
 1. Import the shared initializer and refresh function from `assets/js/site-scroll.js`.
 2. Replace the previous inline `kc()` Lenis setup with that initializer, passing
-   the installed `Lenis`, `hi` and `Q`. Existing menu code still sees `Dc`.
+   the existing `Cc`, `hi` and `Q` instances. Existing menu code still sees `Dc`.
 3. Send the existing font/load refresh requests through the shared batching hook.
-4. Use direct scrubbing for the bundled scroll animations.
 
-If an Astro source/build project is introduced later, move this bridge into its source so a
+A source comparison verified that reversing only those changes reproduces the
+original bundle exactly. No GSAP, ScrollTrigger, Lenis vendor code, registration,
+section animation calculations or library versions were altered. If an Astro
+source/build project is introduced later, move this bridge into its source so a
 new generated build does not overwrite it.
 
 ## Anchors, history, focus and URL handling

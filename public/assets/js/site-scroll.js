@@ -61,7 +61,7 @@ function initProjectsTunnel(tunnel, gsap, signal) {
         trigger: tunnel,
         start: "top top",
         end: "bottom 45%",
-        scrub: true,
+        scrub: 0.45,
         invalidateOnRefresh: true,
       },
     });
@@ -96,7 +96,7 @@ function initProjectsTunnel(tunnel, gsap, signal) {
         trigger: tunnel,
         start: "top top",
         end: "top -25%",
-        scrub: true,
+        scrub: 0.32,
       },
     });
 
@@ -129,7 +129,7 @@ function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false }) {
     window.innerHeight * 0.085,
     Number.parseFloat(window.getComputedStyle(atPageEnd ? content : panel).paddingTop) * 0.75,
   );
-  const scroll = { trigger, start: "top bottom", scrub: true, invalidateOnRefresh: true };
+  const scroll = { trigger, start: "top bottom", scrub: 0.32, invalidateOnRefresh: true };
   panel.setAttribute("data-panel-entry", "");
   gsap.fromTo(panel, { "--panel-edge-progress": 1 }, {
     "--panel-edge-progress": 0,
@@ -224,7 +224,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     else gsap.ticker.remove(tick);
   };
   gsap.ticker.lagSmoothing(0);
-  // Lenis provides the smoothing. Scroll-linked animations follow its position directly.
   lenis.on("scroll", ScrollTrigger.update);
 
   const projectsTunnel = document.querySelector("[data-projects-tunnel]");
@@ -248,7 +247,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
             trigger: card.parentElement,
             start: "top bottom",
             end: () => `top+=${preview.offsetHeight / 2} 57%`,
-            scrub: true,
+            scrub: 0.35,
             invalidateOnRefresh: true,
           },
         })
@@ -317,7 +316,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           trigger: workflow,
           start: "top 82%",
           end: "bottom 90%",
-          scrub: true,
+          scrub: 0.45,
           invalidateOnRefresh: true,
         },
       });
@@ -331,7 +330,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
             trigger: step,
             start: "top 80%",
             end: "top 53%",
-            scrub: true,
+            scrub: 0.4,
           },
         });
       }

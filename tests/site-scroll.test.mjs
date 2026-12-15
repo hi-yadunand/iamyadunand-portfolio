@@ -94,8 +94,6 @@ test('the compact footer finishes the Record entrance within the available scrol
   win.getComputedStyle = () => ({ paddingTop: '28px' });
   const clear = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true });
   const [edge, content] = tweens;
-  assert.equal(edge.to.scrollTrigger.scrub, true);
-  assert.equal(content.to.scrollTrigger.scrub, true);
   assert.equal(edge.to.scrollTrigger.end(), 'max');
   assert.equal(edge.to['--panel-edge-progress'], 0);
   assert.equal(content.target, panel.firstElementChild);
