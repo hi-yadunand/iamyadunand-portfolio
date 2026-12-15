@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { scroll, springValue } from "motion";
+import { scroll } from "motion";
 import { Fragment, useEffect, useRef, useState } from "react";
 import type React from "react";
 import styles from "./blur-reveal.module.css";
@@ -70,16 +70,12 @@ export function BlurReveal({
     const target = scrollTarget.current;
     if (!scrollDriven || !trigger || !ready || reduceMotion || !target) return;
 
-    const reveal = springValue<number>(0, { stiffness: 64, damping: 16, restDelta: 0.001 });
-    target.style.setProperty("--blur-reveal-progress", "0");
-    reveal.on("change", progress => target.style.setProperty("--blur-reveal-progress", String(progress)));
-    const stop = scroll(progress => reveal.set(progress), {
+    const stop = scroll(progress => target.style.setProperty("--blur-reveal-progress", String(progress)), {
       target,
-      offset: ["start 84%", "end 42%"],
+      offset: ["start 90%", "end 58%"],
     });
     return () => {
       stop();
-      reveal.destroy();
       target.style.removeProperty("--blur-reveal-progress");
     };
   }, [scrollDriven, ready, reduceMotion, trigger, as]);

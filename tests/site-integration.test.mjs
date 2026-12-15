@@ -102,11 +102,18 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('each page places the footer directly behind main without the old zoom animation', () => {
+test('every page except Contact uses the footer scroll reveal', () => {
   for (const file of htmlFiles) {
+    const route = routeFor(file);
     const html = source(file);
-    assert.match(html, /<\/main>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
-    assert.doesNotMatch(html, /data-footer-portal|footer-reveal\.js/, file);
-    assert.equal((html.match(/id="footer-cta-title"/g) ?? []).length, routeFor(file) === 'contact' ? 0 : 1, file);
+    const contact = route === 'contact';
+    const panels = html.match(/<section\s+data-footer-portal\b/g) ?? [];
+    assert.equal(panels.length, contact ? 0 : 1, file);
+    assert.equal(scriptsFor(route).filter(script => script.src.endsWith('/footer-reveal.js')).length, contact ? 0 : 1, file);
+    if (contact) {
+      assert.match(html, /<\/main>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
+    } else {
+      assert.match(html, /<\/main>\s*<div data-footer-reveal-stage\b[^>]*>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
+    }
   }
 });

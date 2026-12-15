@@ -11,7 +11,7 @@ export function SiteFrame({ page, children }) {
       <Preloader />
       <SiteHeader page={page} />
       {children}
-      <PortfolioFooter />
+      <PortfolioFooter reveal={page !== "contact"} />
       <SiteRuntime scripts={scriptsFor(page)} />
     </>
   );

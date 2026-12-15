@@ -10,7 +10,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .segment {
-    --segment-window: 0.3;
+    --segment-window: 0.24;
     --segment-progress: clamp(0, calc(
       (var(--blur-reveal-progress, 1) - var(--blur-reveal-start) * (1 - var(--segment-window))) / var(--segment-window)
     ), 1);

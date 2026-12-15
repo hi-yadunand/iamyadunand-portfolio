@@ -1,7 +1,7 @@
 .service-cards {
   --service-card-padding: clamp(0.875rem, 2vw, 1.75rem);
-  --service-card-surface: var(--color-ink);
-  --service-card-muted: #252525;
+  --service-card-surface: #f7f7f7;
+  --service-card-muted: #e9e9e9;
   display: grid;
   gap: clamp(0.625rem, 1vw, 1rem);
 }

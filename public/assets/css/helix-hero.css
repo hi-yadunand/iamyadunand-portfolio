@@ -19,7 +19,7 @@
   isolation: isolate;
   height: 100svh;
   overflow: hidden;
-  background: var(--color-page);
+  background: #0a0a0a;
   color: #fff;
 }
 
@@ -30,7 +30,7 @@
   z-index: -1;
   background: radial-gradient(
     170% 105% at 50% 20%,
-    var(--color-page) 47%,
+    #0a0a0a 47%,
     #2979ff 55%,
     var(--color-signal) 71%
   );

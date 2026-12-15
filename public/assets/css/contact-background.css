@@ -1,3 +1,16 @@
+html:has(main.contact-page) {
+  --color-page: #000;
+  --color-graphite: #b5b5b5;
+  --color-line: #ffffff26;
+  color-scheme: dark;
+  background: var(--color-page);
+  color: var(--color-paper, #f4f4f4);
+}
+
+html:has(main.contact-page) body {
+  background: var(--color-page);
+}
+
 .contact-page {
   position: relative;
   isolation: isolate;

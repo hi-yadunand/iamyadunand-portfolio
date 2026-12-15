@@ -10,7 +10,7 @@
 }
 
 ::view-transition {
-  background: var(--color-page);
+  background: #111;
   pointer-events: none;
 }
 
@@ -102,7 +102,7 @@
 
   html[data-site-enter],
   html[data-site-leaving] {
-    background: var(--color-page);
+    background: #111;
   }
 
   html[data-site-enter] body,

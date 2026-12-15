@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--color-page);
+  background: #111;
   color: var(--color-paper);
 }
 
