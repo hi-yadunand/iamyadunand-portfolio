@@ -213,12 +213,21 @@ test('the compact footer finishes the Record entrance within the available scrol
   assert.equal(panel.hasAttribute('data-panel-entry'), false);
 
   tweens.length = 0;
-  const clearFooter = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true, edge: false });
-  assert.equal(tweens.length, 1, 'the footer keeps only the content slide');
+  const backdrop = new Node();
+  const clearFooter = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true, edge: false, backdrop });
+  assert.equal(tweens.length, 2);
   assert.equal(tweens[0].target, panel.firstElementChild);
   assert.equal(tweens[0].from.y(), 21);
   assert.equal(tweens[0].to.y, 0);
   assert.equal(tweens[0].to.scrollTrigger.end, 'max');
+  const glass = tweens[1];
+  assert.equal(glass.target, backdrop);
+  assert.equal(glass.from['--footer-glass'], 0);
+  assert.equal(glass.to['--footer-glass'], 1);
+  assert.equal(glass.to.scrollTrigger.trigger, panel);
+  assert.equal(glass.to.scrollTrigger.start, 'top bottom');
+  assert.equal(glass.to.scrollTrigger.end, 'max');
+  assert.equal(glass.to.scrollTrigger.scrub, true);
   assert.equal(panel.hasAttribute('data-panel-entry'), false, 'the footer is never clipped or inset');
   clearFooter();
 });

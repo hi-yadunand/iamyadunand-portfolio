@@ -44,7 +44,7 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
-function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, edge = true }) {
+function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, edge = true, backdrop }) {
   const content = panel.firstElementChild;
   const distance = () => Math.min(
     window.innerHeight * 0.085,
@@ -67,6 +67,13 @@ function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, edge = tru
     ease: "none",
     scrollTrigger: { ...scroll, end: atPageEnd ? "max" : "bottom top" },
   });
+  if (backdrop) {
+    gsap.fromTo(backdrop, { "--footer-glass": 0 }, {
+      "--footer-glass": 1,
+      ease: "none",
+      scrollTrigger: { ...scroll, end: "max" },
+    });
+  }
   return () => {
     if (edge) panel.removeAttribute("data-panel-entry");
   };
@@ -438,9 +445,10 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
 
   const footer = document.querySelector("[data-profile-footer]");
   if (footer) {
+    const backdrop = document.querySelector("[data-footer-backdrop]");
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () =>
-      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true, edge: false })
+      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true, edge: false, backdrop })
     );
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }

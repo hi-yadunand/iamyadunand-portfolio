@@ -29,6 +29,21 @@
     /* Let tall content scroll to its end before the footer slides over it. */
     top: min(0px, calc(100dvh - var(--backdrop-height)));
   }
+
+  /* Frost only the last screen of content behind the rising footer. */
+  [data-footer-backdrop]:not(:has(:focus-visible))::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: min(100%, 100dvh);
+    z-index: 1;
+    pointer-events: none;
+    --frost: blur(calc(14px * var(--footer-glass, 0))) saturate(115%);
+    -webkit-backdrop-filter: var(--frost);
+    backdrop-filter: var(--frost);
+    background: rgb(0 0 0 / calc(.6 * var(--footer-glass, 0)));
+    opacity: min(1, 4 * var(--footer-glass, 0));
+  }
 }
 
 .portfolio-cta {
