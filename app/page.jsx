@@ -101,7 +101,7 @@ export default function HomePage() {
                 <p className={about.label} id="about-label">About me</p>
                 <div className={about.bio}>
                   <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
-                  <a href="/projects" className={about.work}>
+                  <a href="/work" className={about.work}>
                     Explore my work <Icon icon={ArrowUpRight01Icon} size={16} />
                   </a>
                 </div>
@@ -113,7 +113,7 @@ export default function HomePage() {
           <SelectedProjects />
         </div>
         <div>
-          <section data-band="" data-band-reveal="0.7" data-dark="0.7:1" className="drone-band relative mt-24 md:mt-40" style={{"--text-display-2xl": "clamp(2.25rem, 10.5vw, 12rem)"}}>
+          <section data-band="" data-band-reveal="0.7" className="drone-band relative mt-24 md:mt-40" style={{"--text-display-2xl": "clamp(2.25rem, 10.5vw, 12rem)"}}>
             <h2 className="sr-only">I fly. I build. I explore.</h2>
             <div data-drone-services="" data-drone-band="" className="sticky top-0 h-svh overflow-hidden">
               <div data-drone-headline="" aria-hidden="true" className="display pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-display-2xl text-ink">
@@ -191,7 +191,7 @@ export default function HomePage() {
             </div>
           </section>
           <div className="record-transition__incoming">
-            <section data-dark="" data-record-parallax="" className="mt-24 bg-ink py-16 text-paper md:mt-40 md:py-24" aria-labelledby="record-title">
+            <section data-record-parallax="" className="mt-24 bg-ink py-16 text-paper md:mt-40 md:py-24" aria-labelledby="record-title">
               <div className="shell">
                 <div className="record-grid">
                   <div className="record-grid__intro">

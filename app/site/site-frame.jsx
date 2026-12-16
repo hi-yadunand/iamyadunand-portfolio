@@ -11,7 +11,7 @@ export function SiteFrame({ page, children, preloader = <Preloader /> }) {
       {preloader}
       <SiteHeader page={page} />
       {children}
-      {page !== "contact" && <FooterCallToAction projectsHref={page === "projects" ? "#all-projects" : "/projects"} />}
+      {page !== "contact" && <FooterCallToAction projectsHref={page === "work" ? "#all-projects" : "/work"} />}
       <PortfolioFooter />
       <SiteRuntime scripts={scriptsFor(page)} />
     </>

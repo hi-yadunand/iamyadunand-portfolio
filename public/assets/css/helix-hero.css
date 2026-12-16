@@ -63,7 +63,7 @@
 
 .helix-hero__title {
   margin: 0;
-  font-family: Anton, Impact, 'Inter Tight', sans-serif;
+  font-family: Anton, Impact, var(--font-sans);
   font-size: min(16.5vw, 29svh, 17rem);
   font-weight: 400;
   letter-spacing: -.015em;

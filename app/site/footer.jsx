@@ -40,7 +40,7 @@ export function FooterCallToAction({ projectsHref }) {
 
 export function PortfolioFooter() {
   return (
-    <footer data-profile-footer="" className="overflow-hidden bg-ink text-paper" data-dark="">
+    <footer data-profile-footer="" className="overflow-hidden bg-ink text-paper">
       <div className="portfolio-footer__content shell">
         <div className="portfolio-footer__top">
           <video data-profile-video="" className="portfolio-footer__profile-video" muted playsInline preload="metadata" width="540" height="540" aria-label="Video profile of Yadunand Pavithran">
@@ -53,7 +53,7 @@ export function PortfolioFooter() {
                 <a href="/">Home</a>
               </li>
               <li>
-                <a href="/projects">Projects</a>
+                <a href="/work">Work</a>
               </li>
               <li>
                 <a href="/services">Services</a>

@@ -1,10 +1,3 @@
-@font-face {
-  font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
 .hover-reel {
   /* Estrela's desktop grid uses 144 units across the viewport. */
   --reel-unit: calc(100vw / 144);
@@ -12,7 +5,7 @@
   --reel-ease: cubic-bezier(.16, 1, .3, 1);
   background: #fff;
   color: #020202;
-  font: 400 calc(5.4 * var(--reel-unit))/1 "PP Neue Montreal", var(--font-sans);
+  font: 400 calc(5.4 * var(--reel-unit))/1 var(--font-sans);
   letter-spacing: normal;
   isolation: isolate;
 }

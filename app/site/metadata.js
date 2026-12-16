@@ -11,11 +11,11 @@ export const pageMetadata = {
       }
     ]
   },
-  "projects": {
-    "title": "Projects · Yadunand Pavithran",
+  "work": {
+    "title": "Work · Yadunand Pavithran",
     "description": "Websites, web applications, and robotics projects designed and built by Yadunand Pavithran.",
     "alternates": {
-      "canonical": "https://iamyadunand.com/projects"
+      "canonical": "https://iamyadunand.com/work"
     }
   },
   "services": {

@@ -2,6 +2,7 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { RobotConcept } from "./robot-concept";
 import { projects, recentWebsites } from "./projects";
 
 function ProjectMockup({ project }) {
@@ -65,16 +66,7 @@ export function SelectedProjects() {
           <div id="selected-tarsx" className="md:col-span-4 md:col-start-2 md:-mt-16">
             <a href={projects.tarsx.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
               <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
-                <div className="absolute inset-0 project-robot" role="img" aria-label="TARSX robot concept with four brushed metal columns and an orange status light">
-                  <span className="label" aria-hidden="true">TARSX / Experiment 03</span>
-                  <div className="project-robot__body" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                  <span className="label" aria-hidden="true">Raspberry Pi · Python · AI</span>
-                </div>
+                <RobotConcept />
               </div>
               <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
                 <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">05</span>TARSX Robot<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
@@ -95,7 +87,7 @@ export function SelectedProjects() {
           </div>
         </div>
         <div data-reveal="" className="mt-14 flex justify-center md:mt-20">
-          <a href="/projects" className="btn btn-solid ">
+          <a href="/work" className="btn btn-solid ">
             <span className="roll">
               <span data-text="All projects">All projects</span>
             </span>

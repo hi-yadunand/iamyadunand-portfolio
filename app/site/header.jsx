@@ -2,7 +2,7 @@ import { socials } from "./footer";
 
 const links = [
   { page: "home", href: "/", label: "Home" },
-  { page: "projects", href: "/projects", label: "Work" },
+  { page: "work", href: "/work", label: "Work" },
   { page: "services", href: "/services", label: "Services" },
   { page: "contact", href: "/contact", label: "Contact" },
 ];
@@ -11,7 +11,7 @@ function NavBar({ expanded = false }) {
   return (
     <div className="nav-bar">
       <a href="/" className="nav-brand" aria-label="Yadunand Pavithran, home">
-        <img src="/images/profile/iamyadunand-favicon.png" width="32" height="32" alt="" />
+        <img src="/images/profile/navbar-portrait.png" width="32" height="32" alt="" />
         <span>Yadunand Pavithran</span>
       </a>
       <button className={expanded ? "menu-close" : "nav-toggle"} type="button" data-menu-toggle=""
@@ -26,7 +26,7 @@ function NavBar({ expanded = false }) {
 export function SiteHeader({ page }) {
   return (
     <>
-      <header data-header="" data-nav-theme={page === "contact" ? "light" : undefined}>
+      <header data-header="">
         <NavBar />
       </header>
 

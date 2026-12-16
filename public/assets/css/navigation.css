@@ -6,8 +6,8 @@ header[data-header], #site-menu {
   --menu-width: min(60em, 100vw - 2rem);
   --nav-radius: calc(.95 * var(--unit));
   --nav-ease: cubic-bezier(.22, 1, .36, 1);
-  --nav-surface: #fff;
-  --nav-ink: #111;
+  --nav-surface: rgb(188 188 188 / 10%);
+  --nav-ink: #020202;
   --nav-line: #0000001a;
   --nav-hover: #0000000d;
   position: fixed;
@@ -28,15 +28,6 @@ header[data-header], #site-menu {
   }
 }
 
-/* A fixed light theme takes precedence over the scroll position. */
-header[data-header][data-on-dark]:not([data-nav-theme="light"]),
-header[data-on-dark]:not([data-nav-theme="light"]) + #site-menu {
-  --nav-surface: #171717;
-  --nav-ink: #fbfbf4;
-  --nav-line: #ffffff29;
-  --nav-hover: #ffffff14;
-}
-
 header[data-header] {
   z-index: 50;
   width: var(--bar-width);
@@ -48,10 +39,21 @@ header[data-header][data-hidden]:has(:focus-visible) { transform: none; }
 header[data-header]:has(+ #site-menu[open]) { opacity: 0; }
 
 header[data-header] .nav-bar, #site-menu {
-  background: var(--nav-surface);
+  background: #f8f8f8;
   color: var(--nav-ink);
   border-radius: var(--nav-radius);
-  box-shadow: inset 0 0 0 1px var(--nav-line), 0 2px 6px #00000004;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  header[data-header] .nav-bar, #site-menu {
+    /* Keep dark lettering legible over photos without switching themes. */
+    --nav-glass: blur(calc(1.2 * var(--unit))) contrast(.36) brightness(1.47);
+    background: var(--nav-surface);
+    -webkit-backdrop-filter: var(--nav-glass);
+    backdrop-filter: var(--nav-glass);
+    box-shadow: inset 0 0 calc(.8 * var(--unit)) #ffffff05,
+      inset 0 0 calc(.2 * var(--unit)) #fff3;
+  }
 }
 
 .nav-bar {
@@ -100,8 +102,10 @@ header[data-header] .nav-bar, #site-menu {
   transition: background-color .2s;
 }
 
-.nav-bar button:is(:hover, :focus-visible)::before { background: var(--nav-hover); }
-.nav-bar :focus-visible { outline-offset: -3px; border-radius: var(--nav-radius); }
+.nav-bar button:hover::before { background: var(--nav-hover); }
+.nav-bar :focus-visible { outline-color: transparent; outline-offset: -3px; border-radius: var(--nav-radius); }
+.nav-bar .nav-brand:focus-visible,
+.nav-bar button:focus-visible::before { background: color-mix(in srgb, currentColor 14%, transparent); }
 
 .nav-icon {
   display: grid;
@@ -268,7 +272,7 @@ header[data-header] .nav-bar, #site-menu {
   align-items: center;
   gap: 1em;
   font-size: .875rem;
-  color: color-mix(in srgb, var(--nav-ink) 68%, var(--nav-surface));
+  color: var(--nav-ink);
 }
 
 .menu-grid a:not(.menu-profile) { transition: color 180ms; }

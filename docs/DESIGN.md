@@ -43,7 +43,7 @@ claimed.
 
 ## Footer scroll reveal
 
-Home, Projects, Services, and Privacy use the shared scroll reveal. The closing
+Home, Work, Services, and Privacy use the shared scroll reveal. The closing
 headline zooms into the period in “what’s next.” and the footer rises into view.
 Contact uses the standard footer in document flow. Reduced motion uses the
 headline and footer in document flow on every page.
@@ -55,10 +55,10 @@ row. On wider screens, the panel beside the name shows the four links at
 the top of the page. After 100px of scrolling, it shrinks into the three-dot
 button unless a link has keyboard focus.
 
-Work opens `/projects` and About targets `/#about`. The full-screen menu uses a
+Work opens `/work` and About targets `/#about`. The full-screen menu uses a
 native dialog for focus management. The shared runtime manages scrolling,
 Escape and the menu buttons. Reduced motion disables transitions.
-The bar and menu use the portfolio’s Inter Tight Variable.
+The bar and menu use the portfolio’s PP Neue Montreal typeface.
 
 Loading screens and titles use Yadunand Pavithran. The menu uses a still
 from the profile video. Project notes describe existing work. Contact opens
@@ -91,7 +91,7 @@ The reference portrait is published at
 `https://cdn.prod.website-files.com/6978dadfad803d74561d3cfc/6979ead3b10a3cca85c1cf7e_foioter-img.avif`;
 the implementation uses the existing local `images/profile/iamyadunandhero.webp` instead.
 
-Portfolio adaptation: retain Inter Tight, personal copy and contact details,
+The portfolio uses PP Neue Montreal, personal copy and contact details,
 white text, and the orange interaction accent. The existing black ASCII
 background files, horizon placement, palette, opacity, and animation settings
 are unchanged. New layout styles live separately in `assets/css/contact-layout.css`.

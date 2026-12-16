@@ -5,19 +5,15 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../public/assets/js/navigation.js', import.meta.url), 'utf8');
 
-function setupNavigation({ introHeight = 1700, darkIntro = true, navTheme } = {}) {
-  const attributes = new Set(navTheme === 'light' ? [] : ['data-on-dark']);
+function setupNavigation() {
+  const attributes = new Set();
   const rootAttributes = new Set(['data-preloader-active']);
   const header = Object.assign(new EventTarget(), {
-    dataset: { navTheme },
     toggleAttribute(name, enabled) { if (enabled) attributes.add(name); else attributes.delete(name); },
   });
-  const rect = { top: 400, bottom: 400, height: 0 };
-  const intro = { dataset: { dark: '0:0.32' }, getBoundingClientRect: () => rect };
   const document = Object.assign(new EventTarget(), {
     documentElement: { hasAttribute: name => rootAttributes.has(name) },
     querySelector: selector => selector === '[data-header]' ? header : null,
-    querySelectorAll: () => darkIntro ? [intro] : [],
   });
   const window = Object.assign(new EventTarget(), {
     scrollY: 0, innerHeight: 1000,
@@ -29,64 +25,35 @@ function setupNavigation({ introHeight = 1700, darkIntro = true, navTheme } = {}
   vm.runInContext(source.replace('export ', '') + '\ninitNavigation(signal);', context);
   function scrollTo(top) {
     window.scrollY = top;
-    Object.assign(rect, { top: -top, bottom: introHeight - top, height: introHeight });
     window.dispatchEvent(new Event('scroll'));
   }
-  return { attributes, rootAttributes, header, rect, document, window, controller, scrollTo };
+  return { attributes, rootAttributes, document, window, controller, scrollTo };
 }
 
-test('the header follows the section theme and hides on downward scroll past 100 pixels', () => {
-  const { attributes, rootAttributes, rect, document, window, controller, scrollTo } = setupNavigation();
-  assert(attributes.has('data-on-dark'), 'collapsed loader geometry must not turn the header black');
-  window.dispatchEvent(new Event('resize'));
-  assert(attributes.has('data-on-dark'));
-
+test('scrolling hides and reveals the bar without changing its theme', () => {
+  const { attributes, rootAttributes, document, controller, scrollTo } = setupNavigation();
   rootAttributes.delete('data-preloader-active');
-  Object.assign(rect, { top: 0, bottom: 1700, height: 1700 });
   document.dispatchEvent(new Event('portfolio:preloader-complete'));
-  assert(attributes.has('data-on-dark'), 'a dark intro uses white text');
-
-  scrollTo(100);
-  assert(!attributes.has('data-hidden'));
-  scrollTo(110);
-  assert(attributes.has('data-hidden'));
-  scrollTo(1700);
-  assert(!attributes.has('data-on-dark'), 'light sections use dark text');
-  assert(attributes.has('data-hidden'));
-  scrollTo(1650);
-  assert(!attributes.has('data-hidden'), 'scrolling back up reveals the bar');
-  scrollTo(100);
-  assert(!attributes.has('data-hidden'));
-  scrollTo(1700);
-
-  controller.abort();
-  Object.assign(rect, { top: 0, bottom: 1700, height: 1700 });
-  document.dispatchEvent(new Event('portfolio:preloader-complete'));
-  assert.equal(attributes.has('data-on-dark'), false, 'cleanup removes the reveal listener');
-});
-
-test('the light navigation stays light over dark sections on Contact', () => {
-  const { attributes, rootAttributes, scrollTo } = setupNavigation({ navTheme: 'light' });
-  rootAttributes.delete('data-preloader-active');
-  for (const y of [0, 180, 90, 800, 0]) {
+  for (const [y, hidden] of [[100, false], [110, true], [1700, true], [1650, false], [100, false]]) {
     scrollTo(y);
+    assert.equal(attributes.has('data-hidden'), hidden);
     assert(!attributes.has('data-on-dark'));
   }
+  controller.abort();
+  scrollTo(1700);
+  assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('page arrival keeps the initial header theme while the intro is offscreen', () => {
-  const { attributes, rootAttributes, window, scrollTo } = setupNavigation();
-  rootAttributes.delete('data-preloader-active');
-  rootAttributes.add('data-site-enter');
-  window.dispatchEvent(new Event('pageshow'));
-  assert(attributes.has('data-on-dark'));
-  rootAttributes.delete('data-site-enter');
-  scrollTo(1700);
-  assert(!attributes.has('data-on-dark'));
+test('the navbar and expanded menu share a single frosted glass palette', () => {
+  const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
+  assert.deepEqual(css.match(/--nav-surface:[^;]+/g), ['--nav-surface: rgb(188 188 188 / 10%)']);
+  assert.deepEqual(css.match(/--nav-ink:[^;]+/g), ['--nav-ink: #020202']);
+  assert.match(css, /backdrop-filter: var\(--nav-glass\)/);
+  assert.doesNotMatch(css, /data-on-dark|data-nav-theme/);
 });
 
 test('restored scroll positions keep the compact brand and menu available', () => {
-  const { attributes, rootAttributes, document, window, scrollTo } = setupNavigation({ darkIntro: false });
+  const { attributes, rootAttributes, document, window, scrollTo } = setupNavigation();
   scrollTo(640);
   assert(!attributes.has('data-hidden'), 'wait for the loader to finish');
   rootAttributes.delete('data-preloader-active');
@@ -200,7 +167,7 @@ test('menu previews follow pointer and keyboard navigation and reset on close', 
 
 test('all pages use the same desktop and mobile navigation with a local intro', () => {
   const read = file => readFileSync(new URL('../out/' + file, import.meta.url), 'utf8');
-  const normalize = markup => markup.replace(/ aria-current="page"| data-nav-theme="light"/g, '')
+  const normalize = markup => markup.replace(/ aria-current="page"/g, '')
     .replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
   const home = read('index.html');
   const homeHeader = normalize(home.match(/<header\b[\s\S]*?<\/header>/)[0]);
@@ -215,14 +182,14 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
   assert.match(homeMenu, /href="\/contact#brief">Start a project/);
   assert(homeMenu.includes('<img src="/images/profile/menu-portrait.webp"'));
   const previews = [...homeMenu.matchAll(/<img src="\/images\/menu-previews\/(\w+)\.webp"/g)];
-  assert.deepEqual(previews.map(match => match[1]), ['home', 'projects', 'services', 'contact']);
+  assert.deepEqual(previews.map(match => match[1]), ['home', 'work', 'services', 'contact']);
   assert.doesNotMatch(homeMenu, /<video\b/);
   assert.match(homeHeader, /class="nav-brand"/);
   const nav = homeMenu.match(/<nav\b[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
-    ['/', '/projects', '/services', '/contact']);
+    ['/', '/work', '/services', '/contact']);
 
-  for (const file of ['index.html', 'projects.html', 'services.html', 'contact.html', 'privacy.html']) {
+  for (const file of ['index.html', 'work.html', 'services.html', 'contact.html', 'privacy.html']) {
     const html = read(file);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
     const menu = html.match(/<dialog id="site-menu"[\s\S]*?<\/dialog>/)[0];
@@ -230,7 +197,6 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
     assert.equal(normalize(menu), homeMenu, file);
     assert.equal((html.match(/<[a-z][^>]*\sdata-nav-intro\b/g) || []).length, 1, file);
     assert(!header.includes('data-on-dark'), file);
-    assert.equal(header.includes('data-nav-theme="light"'), file === 'contact.html', file);
-    if (file === 'contact.html') assert.doesNotMatch(html, /<main\b[^>]*\bdata-dark\b/);
+    assert(!header.includes('data-nav-theme'), file);
   }
 });

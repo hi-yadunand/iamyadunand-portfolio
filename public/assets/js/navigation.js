@@ -4,7 +4,6 @@ export function initNavigation(signal) {
   if (!header) return;
 
   const root = document.documentElement;
-  const darkSections = header.dataset.navTheme === 'light' ? [] : [...document.querySelectorAll('[data-dark]')];
   const menu = document.querySelector('#site-menu');
   if (menu) {
     bindMenu(menu, root, signal);
@@ -13,24 +12,12 @@ export function initNavigation(signal) {
   let previousY = window.scrollY;
 
   function update(event) {
-    // Section geometry is scaled during the preloader's page reveal.
     if (root.hasAttribute('data-preloader-active')) return;
     const y = Math.max(0, window.scrollY);
     if (event?.type !== 'scroll' || Math.abs(y - previousY) >= 5 || y <= 100) {
       header.toggleAttribute('data-hidden', event?.type === 'scroll' && y > 100 && y > previousY);
       previousY = y;
     }
-    // At the top, keep the server-rendered theme while the body slides into view.
-    if (root.hasAttribute('data-site-enter') && window.scrollY === 0) return;
-    const viewportHeight = window.innerHeight;
-    const onDark = darkSections.some(section => {
-      const rect = section.getBoundingClientRect();
-      if (rect.top > 40 || rect.bottom < 40) return false;
-      const [start, end] = (section.dataset.dark || '0:1').split(':').map(Number);
-      const progress = -rect.top / Math.max(1, rect.height - viewportHeight);
-      return progress >= start && progress <= end;
-    });
-    header.toggleAttribute('data-on-dark', onDark);
   }
 
   window.addEventListener('scroll', update, { passive: true, signal });

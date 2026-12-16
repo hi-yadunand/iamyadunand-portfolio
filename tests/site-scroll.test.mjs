@@ -528,7 +528,7 @@ test('homepage head disables saved-scroll restoration before a reload paints', (
 });
 
 test('every rendered page replays its loader on reload after a previous visit', () => {
-  const routes = ['projects', 'services', 'contact', 'privacy'];
+  const routes = ['work', 'projects', 'services', 'contact', 'privacy'];
   const pages = ['index.html', ...routes.flatMap(route => [`${route}.html`, `${route}/index.html`])];
   for (const page of pages) {
     const script = boot;
@@ -582,16 +582,18 @@ test('legacy page URLs normalize before arrival animation without losing URL or 
   const script = boot;
   for (const [original, expected] of [
     ['/index.html?from=home#top', '/?from=home#top'],
-    ['/projects.html?filter=web#all-projects', '/projects?filter=web#all-projects'],
+    ['/projects.html?filter=web#all-projects', '/work?filter=web#all-projects'],
     ['/services.html#faq', '/services#faq'],
     ['/contact.html?project=Robot#brief', '/contact?project=Robot#brief'],
-    ['/projects.html', '/projects'], ['/privacy.html', '/privacy'],
-    ['/projects', '/projects'], ['/', '/'],
-    ['/projects/index.html', '/projects'],
+    ['/projects.html', '/work'], ['/privacy.html', '/privacy'],
+    ['/projects', '/work'], ['/', '/'],
+    ['/projects/index.html', '/work'],
+    ['/projects?project=swarp#all-projects', '/work?project=swarp#all-projects'],
+    ['/work/index.html', '/work'],
     ['/services/?from=nav#faq', '/services?from=nav#faq'],
     ['/contact/?project=Robot#brief', '/contact?project=Robot#brief'],
     ['/contact/index.html?project=Robot#brief', '/contact?project=Robot#brief'],
-    ['/projects/', '/projects'], ['/privacy/', '/privacy'],
+    ['/projects/', '/work'], ['/privacy/', '/privacy'],
   ]) {
     const f = fixture({ url: `https://portfolio.test${original}` });
     f.context.matchMedia = () => ({ matches: false });

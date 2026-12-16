@@ -2,24 +2,23 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { RobotConcept } from "../site/robot-concept";
 import { showcase } from "./showcase";
 import styles from "./showcase.module.css";
 
 function Cover({ project, priority }) {
-  const screenshot = project.cover === project.image;
-  const image = (
-    <img className={screenshot ? undefined : styles.cover} src={project.cover} alt={screenshot ? project.alt : project.coverAlt ?? ""}
+  if (project.device === "robot") return <RobotConcept />;
+  return (
+    <img className={styles.cover} src={project.cover} alt={project.coverAlt ?? ""}
       data-device={project.device}
       style={{ "--backdrop": project.backdrop }}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
       draggable="false" />
   );
-  return screenshot ? <span className={styles.siteCover}>{image}</span> : image;
 }
 
 function ProjectDetails({ index, onClose }) {
   const project = showcase[index];
-  const hasMoreImages = project.image !== project.cover || project.gallery?.length > 0;
   const dialog = useRef(null);
   const [progress, setProgress] = useState(0);
   const lastScroll = useRef(0);
@@ -32,27 +31,27 @@ function ProjectDetails({ index, onClose }) {
     return () => element.close();
   }, []);
 
-  // Require a fresh gesture at an edge so momentum from the gallery
-  // doesn't immediately close the project.
+  // Only a fresh downward gesture past the last image closes the gallery.
   function overscroll(delta) {
     const el = dialog.current;
-    const atEdge = delta < 0 ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
     const now = performance.now();
     const fresh = now - lastScroll.current > 180;
     if (fresh && Math.abs(delta) <= 4) return;
     lastScroll.current = now;
-    if (atEdge && fresh) onClose();
+    if (atEnd && fresh && delta > 0) onClose();
   }
 
   return (
     <dialog
       ref={dialog}
       className={styles.details}
+      data-lenis-prevent=""
       data-reverse={index % 2 === 1}
       aria-labelledby="project-title"
       onCancel={event => { event.preventDefault(); onClose(); }}
       onKeyDown={event => {
-        if (event.key === "ArrowLeft" || event.key === " ") {
+        if (event.key === "ArrowLeft" && !event.altKey && !event.metaKey) {
           event.preventDefault();
           onClose();
         }
@@ -61,7 +60,9 @@ function ProjectDetails({ index, onClose }) {
         const distance = el.scrollHeight - el.clientHeight;
         setProgress(distance ? Math.max(0, Math.min(100, Math.round(el.scrollTop / distance * 100))) : 0);
       }}
-      onWheel={event => { if (!event.ctrlKey) overscroll(event.deltaY); }}
+      onWheel={event => {
+        if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) overscroll(event.deltaY);
+      }}
       onTouchStart={({ touches }) => {
         const el = dialog.current;
         touch.current = touches.length === 1 ? { y: touches[0].clientY, top: el.scrollTop } : null;
@@ -73,13 +74,13 @@ function ProjectDetails({ index, onClose }) {
         touch.current = null;
       }}
     >
+      <div className={styles.breadcrumb}>
+        <button type="button" onClick={onClose}>Work</button>
+        <span>/</span>
+        <span>{project.title}</span>
+      </div>
       <div className={styles.detailLayout}>
         <div className={styles.copy}>
-          <div className={styles.breadcrumb}>
-            <button type="button" onClick={onClose}>Index</button>
-            <span>/</span>
-            <span>{project.title}</span>
-          </div>
           <dl className={styles.description}>
             <dt>About</dt>
             <dd>{project.summary}</dd>
@@ -94,23 +95,21 @@ function ProjectDetails({ index, onClose }) {
             </a>
           </div>
         </div>
-        <div className={styles.gallery}>
+        <div className={styles.gallery} role="group" aria-label={`${project.title} images`}>
           <div className={styles.hero}><Cover project={project} priority /></div>
-          {project.image !== project.cover && (
-            <div className={styles.capture}>
-              <img src={project.image} alt={project.alt || project.title + " preview"} />
-            </div>
-          )}
-          {project.gallery?.map(src => <img key={src} src={src} alt="" loading="lazy" />)}
+          <div className={styles.capture}>
+            <img src={project.image} alt={project.alt ?? `${project.title} homepage`} />
+          </div>
+          {project.gallery.map(({ src, alt, width, height }) => (
+            <img key={src} src={src} alt={alt} width={width} height={height} loading="lazy" />
+          ))}
         </div>
       </div>
       <button className={styles.close} type="button" onClick={onClose}>Close</button>
-      {hasMoreImages && (
-        <span className={styles.percent} aria-hidden="true">{String(progress).padStart(2, "0")}%</span>
-      )}
-      {hasMoreImages && (progress === 0 || progress === 100) && (
+      <span className={styles.percent} aria-hidden="true">{String(progress).padStart(2, "0")}%</span>
+      {(progress === 0 || progress === 100) && (
         <span className={styles.hint} data-end={progress === 100} aria-hidden="true">
-          Scroll {progress === 0 ? "up" : "down"} to close
+          {progress === 0 ? "Scroll for images ↓" : "Scroll down to close"}
         </span>
       )}
     </dialog>
@@ -186,13 +185,13 @@ export function ProjectShowcase() {
             </span>
             <span className={styles.art}>
               <Cover project={project} priority={index === 0} />
-              {index === 0 && <span className={styles.tip} aria-hidden="true">Scroll down <span>↓</span></span>}
+              <span className={styles.tip} aria-hidden="true">Open project <span>↗</span></span>
             </span>
           </a>
         ))}
       </div>
       <span className={styles.cursor} ref={cursor} aria-hidden="true">Open</span>
-      {selected >= 0 && <ProjectDetails index={selected} onClose={close} />}
+      {selected >= 0 && <ProjectDetails key={selected} index={selected} onClose={close} />}
     </div>
   );
 }

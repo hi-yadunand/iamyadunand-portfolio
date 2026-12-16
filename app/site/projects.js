@@ -83,6 +83,7 @@ export const projects = {
   },
   tarsx: {
     title: "TARSX Robot",
+    device: "robot",
     location: "India", label: "Robotics", year: "2024",
     href: "https://github.com/hi-yadunand/TarsX-Website",
     image: "/images/projects/tarsx.png",

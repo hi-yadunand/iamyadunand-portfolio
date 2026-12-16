@@ -59,6 +59,6 @@ API with a CSS fallback.
 `public/assets/js/site-scroll.js` runs Lenis and GSAP ScrollTrigger on the same
 frame clock. Use `onSiteScroll(render)` for animations that follow the page
 position. The shared runtime smooths wheel input, touch momentum and mouse
-drags on page backgrounds. Only the Projects gallery snaps between slides.
+drags on page backgrounds. Only the Work gallery snaps between slides.
 Use `data-lenis-prevent` on controls that need native scrolling, such as the
 contact message field. Reduced motion keeps native wheel and touch scrolling.

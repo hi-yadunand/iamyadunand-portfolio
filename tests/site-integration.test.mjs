@@ -6,10 +6,10 @@ import path from 'node:path';
 import { baseRuntime, scriptsFor } from '../app/site/assets.js';
 import { boot } from '../app/site/boot.js';
 import { projects } from '../app/site/projects.js';
-import { showcase } from '../app/projects/showcase.js';
+import { showcase } from '../app/work/showcase.js';
 
 const root = fileURLToPath(new URL('../out/', import.meta.url));
-const routes = ['projects', 'services', 'contact', 'privacy'];
+const routes = ['work', 'services', 'contact', 'privacy'];
 const htmlFiles = ['index.html', ...routes.flatMap(route => [`${route}.html`, `${route}/index.html`])];
 
 function tags(html) {
@@ -48,7 +48,7 @@ test('device mockups carry through to Recent work and the gallery alongside the 
   const featured = [projects.zappo, projects.codeAndThrive, projects.swarp, projects.smoothInnerwears, projects.startupGrow];
   assert.deepEqual(cards.map(({ attrs }) => attrs.src), featured.map(project => project.cover));
 
-  const gallery = source('projects.html').split('data-project-reel')[1];
+  const gallery = source('work.html').split('data-project-reel')[1];
   const images = tags(gallery).filter(({ tag }) => tag === 'img');
   const websites = Object.values(projects).filter(project => project !== projects.tarsx);
   assert.equal(new Set(websites.map(project => project.cover)).size, websites.length);
@@ -71,16 +71,38 @@ test('every page uses the shared preloader without the Projects cover intro', ()
 });
 
 test('the project index exports a working link for every project before hydration', () => {
-  const html = source('projects.html');
+  const html = source('work.html');
   const slides = tags(html).filter(({ tag, attrs }) => tag === 'a' && attrs['aria-haspopup'] === 'dialog');
   assert.equal(slides.length, Object.keys(projects).length);
   assert.deepEqual(showcase.map(p => p.title).sort(), Object.values(projects).map(p => p.title).sort());
-  for (const { title, href, gallery = [] } of showcase) {
+  for (const { title, href } of showcase) {
     const slide = slides.find(({ attrs }) => attrs.href === href);
     assert(slide, title);
     assert(slide.attrs['aria-label'].includes(title), title);
     assert.equal(slide.attrs.target, '_blank', title);
-    for (const asset of gallery) assert(existsSync(path.join(root, asset)), asset);
+  }
+});
+
+test('every Work entry has a write-up and distinct, scrollable gallery images', () => {
+  for (const { title, summary, cover, coverAlt, image, gallery } of showcase) {
+    assert(summary?.trim() && summary !== coverAlt, title);
+    assert(gallery.length > 0, title);
+    const sources = [cover, image, ...gallery.map(item => item.src)].filter(Boolean);
+    assert.equal(new Set(sources).size, sources.length, title);
+    for (const src of sources) assert(existsSync(path.join(root, src)), src);
+    for (const { alt, width, height } of gallery) {
+      assert(alt.trim() && width > 0 && height > 0, title);
+    }
+  }
+});
+
+test('legacy Projects bookmarks serve the full Work page with its canonical URL', () => {
+  for (const file of ['projects.html', 'projects/index.html', 'work.html']) {
+    const html = source(file);
+    assert(html.includes('<title>Work · Yadunand Pavithran</title>'), file);
+    assert(html.includes('rel="canonical" href="https://iamyadunand.com/work"'), file);
+    assert(html.includes('<script>' + boot + '</script>'), file);
+    assert.equal(tags(html).filter(({ attrs }) => attrs['aria-haspopup'] === 'dialog' && attrs['aria-label']?.startsWith('Open ')).length, showcase.length, file);
   }
 });
 
@@ -191,7 +213,7 @@ test('every footer slides over the call to action or the Contact form', () => {
       assert.match(panels[0], /^<section\b[^>]*\bdata-footer-backdrop\b/, file);
       assert.match(html, /<\/section>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
       assert(panels[0].includes('href="/contact#brief"'), file);
-      assert(panels[0].includes(route === 'projects' ? 'href="#all-projects"' : 'href="/projects"'), file);
+      assert(panels[0].includes(route === 'work' ? 'href="#all-projects"' : 'href="/work"'), file);
     }
   }
 });
