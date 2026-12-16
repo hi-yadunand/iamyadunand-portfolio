@@ -9,6 +9,7 @@ import { SelectedProjects } from "./site/selected-projects";
 import { pageMetadata } from "./site/metadata";
 import { HoverReel } from "../components/ui/hover-reel";
 import { projects } from "./site/projects";
+import about from "./about.module.css";
 
 export const metadata = pageMetadata.home;
 
@@ -93,28 +94,25 @@ export default function HomePage() {
           </section>
         </div>
         <div>
-          <section id="about" className="mt-24 md:mt-40">
-            <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
-                <p className="flex gap-4">
-                  <span className="text-signal">A–02</span>
-                  <span>About me</span>
-                </p>
-              </Reveal>
-              <BlurReveal scrollDriven waitForPreloader className="mt-12 text-display-lg leading-[1] font-[450] tracking-[-0.04em] md:mt-20 md:indent-[16.66%]">
-                I design and develop digital experiences with a focus on simplicity, interaction, and detail creating interfaces that feel as good as they look.
-              </BlurReveal>
-              <div className="mt-12 grid gap-8 md:mt-20 md:grid-cols-12">
-                <div className="md:col-span-6 md:col-start-7">
-                  <p data-reveal="" className="max-w-md text-base leading-[1.35] tracking-[-0.01em] text-graphite">I build end-to-end digital solutions, combining software engineering, AI integration, and problem-solving to turn complex ideas into practical applications.</p>
-                  <div data-reveal="" className="mt-6">
-                    <a href="/projects" className="btn">
-                      <span className="roll">
-                        <span data-text="Explore my work">Explore my work</span>
-                      </span>
-                      <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                    </a>
-                  </div>
+          <section id="about" className={about.section} aria-labelledby="about-label">
+            <div className={about.media}>
+              <img src={projects.zappo.cover} alt={projects.zappo.coverAlt}
+                width="2400" height="1800" loading="lazy" decoding="async" />
+            </div>
+            <div className={about.story}>
+              <div className={about.stage}>
+                <h2 className={about.title}>
+                  I design and build<br />
+                  digital <em>experiences</em>
+                </h2>
+              </div>
+              <div className={about.panels}>
+                <p className={about.label} id="about-label">About me</p>
+                <div className={about.bio}>
+                  <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
+                  <a href="/projects" className={about.work}>
+                    Explore my work <Icon icon={ArrowUpRight01Icon} size={16} />
+                  </a>
                 </div>
               </div>
             </div>

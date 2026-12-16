@@ -56,18 +56,17 @@ header[data-header][data-on-dark] {
   letter-spacing: -.03em;
 }
 
-.nav-links {
-  width: min(32.4em, calc(100vw - 24px));
+/* The links and toggle share a single glass panel as its width changes. */
+.nav-controls {
+  width: 6.3em;
   font-size: var(--unit);
   overflow: hidden;
-  transition: width .5s var(--nav-ease), opacity .5s, visibility 0s, background .4s;
+  transition: width .5s var(--nav-ease), background .4s var(--nav-ease);
 }
 
-.nav-links > div {
-  display: flex;
-  gap: min(2.2em, 5vw);
-  position: absolute;
-  overflow: hidden;
+.nav-links {
+  display: none;
+  gap: 2.2em;
   white-space: nowrap;
 }
 
@@ -77,30 +76,48 @@ header[data-header][data-on-dark] {
   letter-spacing: .015em;
   text-transform: uppercase;
   line-height: 1.2;
-  transition: transform .8s var(--nav-ease), opacity .4s;
 }
 
-.nav-links a:nth-child(2) { transition-delay: .02s; }
-.nav-links a:nth-child(3) { transition-delay: .04s; }
-.nav-links a:nth-child(4) { transition-delay: .06s; }
 .nav-links .roll > span { transition: transform .8s var(--nav-ease); }
-.nav-links a:focus-visible { outline-offset: -2px; }
+.nav-controls :focus-visible { outline-offset: -2px; }
 
-[data-compact] .nav-links:not(:focus-within) {
-  width: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: width .5s var(--nav-ease), opacity .5s, visibility 0s .5s;
+.nav-toggle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
-[data-compact] .nav-links:not(:focus-within) a {
-  opacity: 0;
-  transform: translateY(110%);
-  transition: opacity .1s, transform 0s .5s;
+@media (min-width: 1100px) {
+  .nav-links {
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .1s, visibility 0s .1s;
+  }
+
+  .nav-toggle { transition: opacity .2s .15s; }
+
+  header:is(:not([data-compact]), :has(.nav-links:focus-within)) .nav-controls {
+    width: 32.4em;
+
+    & .nav-links {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity .25s .15s;
+    }
+
+    & .nav-toggle {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .1s, visibility 0s .1s;
+    }
+  }
 }
 
-.nav-toggle { width: calc(6.3 * var(--unit)); }
 .nav-toggle, .menu-close { cursor: pointer; }
 
 .nav-dots {
@@ -135,13 +152,6 @@ header[data-header][data-on-dark] {
 
 @media (max-width: 1099px) {
   header[data-header], #site-menu { --unit: clamp(9.5px, 1.35135vw, 13px); }
-  .nav-links { position: absolute; }
-  header[data-header]:not([data-compact]) :is(.nav-brand, .nav-toggle),
-  header[data-header]:has(.nav-links:focus-within) :is(.nav-brand, .nav-toggle) {
-    transform: translateY(calc(4.4 * var(--unit)));
-    transition-duration: .2s;
-  }
-  :root:has(#site-menu[open]) header[data-header] { transform: translateY(-220%); }
 }
 
 @media (max-width: 499px) {
@@ -150,7 +160,7 @@ header[data-header][data-on-dark] {
 
 /* Fragment arrivals can start with a compact header. Set its layout immediately. */
 html:is([data-site-enter], [data-page-transition-active]) header[data-header],
-html:is([data-site-enter], [data-page-transition-active]) header[data-header] :is(.nav-glass, .nav-links a) {
+html:is([data-site-enter], [data-page-transition-active]) header[data-header] :is(.nav-glass, .nav-links, .nav-toggle) {
   transition: none;
 }
 

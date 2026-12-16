@@ -50,11 +50,10 @@ headline and footer in document flow on every page.
 
 ## Collapsing navigation
 
-The header follows the supplied Estrela Studio navigation. Three frosted
-panels hold the name, four links and a dotted menu button. Below 1100px
-the links sit above the other controls. After 100px of scrolling, the
-links collapse and the name and menu stay centered. Keyboard focus keeps
-the links visible until focus leaves them.
+Below 1100px, the header shows the name and three-dot button in one centered
+row. On wider screens, the panel beside the name shows the four links at
+the top of the page. After 100px of scrolling, it shrinks into the three-dot
+button unless a link has keyboard focus.
 
 Work opens `/projects` and About targets `/#about`. The full-screen menu uses a
 native dialog for focus management. The shared runtime manages scrolling,
