@@ -1,26 +1,29 @@
 .helix-hero {
   --helix-gutter: clamp(1rem, 3vw, 3rem);
-  --helix-bottom-fade: clamp(2.75rem, min(12svh, 16vw), 9rem);
+  --helix-bottom-fade: clamp(5rem, min(24svh, 22vw), 15rem);
   position: relative;
-}
-
-.helix-hero::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  height: var(--helix-bottom-fade);
-  background: linear-gradient(transparent, var(--color-page) 98%);
-  pointer-events: none;
+  width: 100%;
+  height: 100svh;
 }
 
 .helix-hero__stage {
   position: relative;
   isolation: isolate;
-  height: 100svh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: linear-gradient(#fff 65%, var(--color-signal));
   color: var(--color-ink);
+}
+
+.helix-hero__stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: var(--helix-bottom-fade);
+  background: linear-gradient(transparent, #fff 96%);
+  pointer-events: none;
 }
 
 .helix-hero__stage[data-waves-ready] {
@@ -43,18 +46,10 @@
   visibility: visible;
 }
 
-.helix-hero[data-helix-active] {
-  height: 290svh;
-}
-
-.helix-hero[data-helix-active] .helix-hero__stage {
-  position: sticky;
-  top: 0;
-}
-
 .helix-hero__intro {
   position: absolute;
   inset: 4.75rem var(--helix-gutter) 7rem;
+  z-index: 1;
   display: grid;
   place-items: center;
 }
@@ -95,6 +90,7 @@
 .helix-hero__footer {
   position: absolute;
   inset: auto 0 max(1.25rem, env(safe-area-inset-bottom)) 0;
+  z-index: 1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -122,32 +118,6 @@
   height: 1em;
   margin-inline-start: .25em;
   vertical-align: middle;
-}
-
-.helix-hero__view {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.helix-hero__axis,
-.helix-hero__ribbon,
-.helix-hero__face {
-  position: absolute;
-  transform-style: preserve-3d;
-}
-
-.helix-hero__axis {
-  top: 50%;
-  left: 50%;
-}
-
-.helix-hero__face {
-  inset: 0 auto auto 0;
-  background: #242424 no-repeat;
-  backface-visibility: hidden;
-  transform-origin: 0 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

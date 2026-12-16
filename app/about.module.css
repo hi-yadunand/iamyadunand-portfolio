@@ -18,7 +18,7 @@
 }
 
 .section {
-  background: #fbfbf4;
+  background: #ffffff;
   color: #020202;
   font-family: "About Montreal", var(--font-sans);
 }
@@ -130,7 +130,7 @@
   .label { margin-top: 1.7vw; }
   .panels > * {
     border-radius: 2px;
-    background: rgb(251 251 244 / 62%);
+    background: rgb(255 255 255 / 62%);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
   }

@@ -77,15 +77,6 @@ export default function HomePage() {
                   </span>
                 </h1>
               </div>
-              <div className="helix-hero__view" aria-hidden="true">
-                <div className="helix-hero__axis">
-                  <div className="helix-hero__ribbon" data-helix-images="images/case-studies/karuvin.webp
-                images/projects/codeandthrive.webp images/case-studies/lobiatek.webp
-                images/case-studies/zappo.webp images/projects/startupgrow.webp
-                images/case-studies/spakgen.webp images/case-studies/tenorra-labs.webp
-                images/case-studies/zion-piling.webp" />
-                </div>
-              </div>
               <div className="helix-hero__footer shell">
                 <p>Creating experiences through code.</p>
                 <span className="helix-hero__hint" aria-hidden="true">Scroll to explore <span className="icon-slot"><Icon icon={ArrowDown02Icon} size={18} /></span></span>
