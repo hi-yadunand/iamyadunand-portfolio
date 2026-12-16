@@ -459,7 +459,8 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const scrollToAnchor = (target, options) => {
     lenis.scrollTo(target, {
       ...SCROLL_TO_MOTION,
-      offset: target === 0 ? 0 : HEADER_OFFSET,
+      // About sets its own responsive landing position with scroll-margin-top.
+      offset: target === 0 || target.id === "about" ? 0 : HEADER_OFFSET,
       force: true,
       ...options,
     });

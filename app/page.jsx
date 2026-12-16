@@ -91,12 +91,12 @@ export default function HomePage() {
           </section>
         </div>
         <div>
-          <section id="about" className={about.section} aria-labelledby="about-label">
+          <section className={about.section} aria-labelledby="about-label">
             <div className={about.media}>
               <img src={projects.zappo.cover} alt={projects.zappo.coverAlt}
                 width="2400" height="1800" loading="lazy" decoding="async" />
             </div>
-            <div className={about.story}>
+            <div id="about" className={about.story}>
               <div className={about.stage}>
                 <h2 className={about.title}>
                   I design and build<br />

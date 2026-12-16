@@ -284,6 +284,20 @@ test('anchors update history once, use the fixed-header offset and manage focus'
   assert.equal(f.click(f.link('#%ZZ')).defaultPrevented, false);
 });
 
+test('About uses the same CSS landing position for menu clicks and direct links', () => {
+  for (const direct of [false, true]) {
+    const f = fixture({ url: direct ? 'https://portfolio.test/#about' : 'https://portfolio.test/' });
+    f.target.id = 'about';
+    f.doc.getElementById = id => id === 'about' ? f.target : null;
+    if (direct) f.refresh();
+    else f.click(f.link('/#about'));
+    const call = f.lenis.calls.at(-1);
+    assert.equal(call.value, f.target);
+    assert.equal(call.options.offset, 0);
+    assert.equal(call.options.immediate, direct);
+  }
+});
+
 test('an in-document route change resets the shared scroll engine immediately', () => {
   const f = fixture();
   f.win.scrollY = 600;

@@ -12,6 +12,7 @@
 }
 
 .section {
+  --about-gap: clamp(6rem, 10vw, 9rem);
   background: #ffffff;
   color: #020202;
   font-family: var(--font-sans);
@@ -20,7 +21,7 @@
 .media {
   display: grid;
   place-items: center;
-  padding: clamp(4rem, 10vw, 9rem) 5vw;
+  padding: clamp(4rem, 10vw, 9rem) 5vw var(--about-gap);
   overflow: hidden;
 }
 
@@ -33,6 +34,7 @@
 }
 
 .story {
+  scroll-margin-top: var(--about-gap);
   padding-bottom: clamp(5rem, 10vw, 10rem);
 }
 
@@ -110,7 +112,11 @@
 
 /* Let the panels scroll past the headline in normal document flow. */
 @media (min-width: 1100px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
-  .story { padding-bottom: 0; }
+  .story {
+    /* Enter the sticky stage with the bio already below the centered title. */
+    scroll-margin-top: -23svh;
+    padding-bottom: 0;
+  }
 
   .stage {
     position: sticky;
