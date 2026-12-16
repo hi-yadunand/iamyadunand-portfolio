@@ -21,16 +21,6 @@ export const boot = String.raw`(function () {
           history.scrollRestoration = "manual";
           window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         }
-        // A gallery visit has its own intro, including arrivals from the site menu.
-        // History restores and direct detail links should open where requested.
-        if (pagePath === "/projects" && hasMotion) {
-          if (initialNavigation?.type === "back_forward" || pageURL.searchParams.has("project") || location.hash) {
-            h.classList.add("loaded");
-          } else {
-            sessionStorage.removeItem("portfolio-page-entry");
-            return;
-          }
-        }
         if ((!initialNavigation || initialNavigation.type !== "reload") &&
             sessionStorage.getItem("yadunand-loaded")) h.classList.add("loaded");
       } catch (e) { }

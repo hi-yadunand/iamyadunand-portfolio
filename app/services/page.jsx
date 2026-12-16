@@ -32,7 +32,7 @@ export default function ServicesPage() {
         <div>
           <section className="mt-24 md:mt-40" aria-labelledby="services-title">
             <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3">
+              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
                   <span className="text-signal">A–02</span>
                   <span id="services-title">Five services</span>
@@ -166,7 +166,7 @@ export default function ServicesPage() {
         <div>
           <section data-process="" className="mt-24 md:mt-40">
             <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
+              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
                 <p className="flex gap-4">
                   <span className="text-signal">A–03</span>
                   <span>Stages</span>
@@ -231,7 +231,7 @@ export default function ServicesPage() {
         <div>
           <section className="mt-24 md:mt-40">
             <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
+              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
                 <p className="flex gap-4">
                   <span className="text-signal">A–04</span>
                   <span>Questions</span>

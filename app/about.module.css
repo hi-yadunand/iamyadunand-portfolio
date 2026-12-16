@@ -20,7 +20,7 @@
 .section {
   background: #ffffff;
   color: #020202;
-  font-family: "About Montreal", var(--font-sans);
+  font-family: var(--font-sans);
 }
 
 .media {
@@ -43,15 +43,18 @@
 }
 
 .title {
+  max-width: 100%;
+  padding-inline: 4vw;
   text-align: center;
-  font: 400 min(11.8vw, 8rem)/1.1 "About Migra", Georgia, serif;
+  font: 400 min(7.4vw, 8rem)/1.1 var(--font-sans);
+  overflow-wrap: anywhere;
 }
 
 .title em {
-  color: #ed792e;
-  background: linear-gradient(45deg, #f4803a, #fbcb6e);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-style: italic;
+  color: #f4803a;
+  -webkit-text-fill-color: #f4803a;
+  background: none;
 }
 
 .panels {
@@ -63,7 +66,7 @@
 }
 
 .label {
-  font: italic 400 clamp(1.25rem, 3vw, 1.75rem)/1.2 "About Migra", Georgia, serif;
+  font: italic 400 clamp(1.25rem, 3vw, 1.75rem)/1.2 "Geist Mono Variable", var(--font-mono);
 }
 
 .bio {
@@ -91,7 +94,7 @@
   }
 
   .media img { width: min(62.7vw, 116svh); }
-  .title { font-size: min(8.65vw, 17svh); }
+  .title { font-size: min(7.4vw, 15svh); }
 
   .panels {
     width: min(69.5vw, 90rem);

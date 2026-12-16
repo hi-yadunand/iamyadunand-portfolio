@@ -7,7 +7,7 @@ header[data-header], #site-menu {
 }
 
 header[data-header] {
-  --nav-glass: rgb(246 247 249 / 46%);
+  --nav-glass: rgb(228 228 226 / 62%);
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
@@ -20,7 +20,7 @@ header[data-header] {
 }
 
 header[data-header][data-on-dark] {
-  --nav-glass: rgb(16 17 20 / 56%);
+  --nav-glass: rgb(16 17 20 / 62%);
   color: #fbfbf4;
 }
 
@@ -37,8 +37,8 @@ header[data-header][data-on-dark] {
   pointer-events: auto;
   /* Keep the text legible across both halves of a split image. */
   background: var(--nav-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(150%) contrast(80%);
-  backdrop-filter: blur(18px) saturate(150%) contrast(80%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition: background .4s var(--nav-ease), transform .6s var(--nav-ease);
 }
 

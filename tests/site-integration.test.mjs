@@ -59,15 +59,11 @@ test('device mockups carry through to Recent work and the gallery alongside the 
   }
 });
 
-test('only Projects preloads the six covers in order ending on the first slide', () => {
+test('every page uses the shared preloader without the Projects cover intro', () => {
   for (const file of htmlFiles) {
     const html = source(file);
-    const isGallery = routeFor(file) === 'projects';
-    assert.equal(html.includes('data-preloader="projects"'), isGallery, file);
-    if (!isGallery) continue;
-    const intro = html.slice(html.indexOf('data-preloader="projects"'), html.indexOf('data-preloader-count'));
-    const covers = tags(intro).filter(({ tag }) => tag === 'img').map(({ attrs }) => attrs.src);
-    assert.deepEqual(covers, showcase.slice(0, 6).reverse().map(project => project.cover));
+    assert.equal(html.includes('data-preloader="projects"'), false, file);
+    assert(html.includes('class="preloader__stack"'), file);
   }
 });
 

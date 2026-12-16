@@ -50,35 +50,6 @@ function animationFixture({ projects = false, wide = true } = {}) {
     complete: () => completed(), get refreshed() { return refreshed; }, get killed() { return killed; }, get played() { return played; } };
 }
 
-test('Projects moves the covers into place without transforming the gallery or header', async () => {
-  for (const wide of [true, false]) {
-    const f = animationFixture({ projects: true, wide });
-    assert.equal(f.played, 0);
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(f.played, 1);
-    assert.equal(f.page.value, 'color: red');
-    assert.equal(f.header.value, null);
-    const start = f.setup.find(set => set.target[0] === f.cards[0]);
-    const move = f.tweens.find(tween => typeof tween.vars.yPercent === 'function');
-    assert.equal(start.vars.yPercent(0), wide ? 100 : -200);
-    assert.equal(move.vars.yPercent(0), wide ? -500 : 500);
-    assert(move.vars.yPercent(5) === 0);
-    assert.equal(f.tweens.find(tween => tween.vars.clipPath).at, wide ? 2.3 : 2.5);
-    const count = f.tweens.find(tween => tween.vars.onUpdate);
-    assert.equal(Boolean(count), wide);
-    if (wide) {
-      count.target.value = 7;
-      count.vars.onUpdate();
-      assert.equal(f.counter.textContent, '07%');
-      assert.equal(f.tweens.find(tween => tween.target === f.counter.parentElement).vars.y(), -708);
-    }
-    f.complete();
-    assert.equal(f.timers.size, 0);
-    assert.equal(f.events.length, 1);
-    assert.equal(f.loader.style.display, 'none');
-  }
-});
-
 test('loader counter reaches 100% and completion restores authored page styles', () => {
   const f = animationFixture();
   const progress = f.tweens.find(tween => tween.vars.onUpdate);

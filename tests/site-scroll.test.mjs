@@ -510,21 +510,28 @@ test('every rendered page replays its loader on reload after a previous visit', 
       f.storage.set('portfolio-page-entry', JSON.stringify({ to: f.location.href, from: 'https://portfolio.test/', at: Date.now() }));
       f.context.matchMedia = query => ({ matches: query.includes('no-preference') ? !reduced : reduced });
       vm.runInContext(script, f.context);
-      const galleryIntro = page.startsWith('projects') && !reduced;
-      assert.equal(f.root.hasAttribute('class:loaded'), kind !== 'reload' && !galleryIntro, page);
+      assert.equal(f.root.hasAttribute('class:loaded'), kind !== 'reload', page);
       assert.equal(f.root.hasAttribute('class:motion'), !reduced, page);
-      assert.equal(f.root.hasAttribute('data-site-enter'), kind === 'navigate' && !reduced && !galleryIntro, page);
+      assert.equal(f.root.hasAttribute('data-site-enter'), kind === 'navigate' && !reduced, page);
       assert.equal(f.storage.has('portfolio-page-entry'), false, page);
     }
   }
 });
 
-test('restoring the gallery or opening a project directly skips the cover sequence', () => {
-  for (const [type, path] of [['back_forward', '/projects'], ['navigate', '/projects/?project=zappo'], ['reload', '/projects.html?project=swarp'], ['navigate', '/projects#all-projects']]) {
-    const f = fixture({ type, url: 'https://portfolio.test' + path });
-    f.context.matchMedia = query => ({ matches: query.includes('no-preference') });
-    vm.runInContext(boot, f.context);
-    assert(f.root.hasAttribute('class:loaded'), path);
+test('the gallery uses the same arrival transition as other pages', () => {
+  const f = fixture({ type: 'navigate', url: 'https://portfolio.test/projects' });
+  f.context.matchMedia = query => ({ matches: query.includes('no-preference') });
+  f.storage.set('portfolio-page-entry', JSON.stringify({ to: f.location.href, from: 'https://portfolio.test/', at: Date.now() }));
+  vm.runInContext(boot, f.context);
+  assert(f.root.hasAttribute('class:loaded'));
+  assert(f.root.hasAttribute('data-site-enter'));
+  for (const type of ['reload', 'back_forward']) {
+    const g = fixture({ type, url: 'https://portfolio.test/projects' });
+    g.context.matchMedia = query => ({ matches: query.includes('no-preference') });
+    g.storage.set('portfolio-page-entry', JSON.stringify({ to: g.location.href, from: 'https://portfolio.test/', at: Date.now() }));
+    vm.runInContext(boot, g.context);
+    assert.equal(g.root.hasAttribute('class:loaded'), false, type);
+    assert.equal(g.root.hasAttribute('data-site-enter'), false, type);
   }
 });
 

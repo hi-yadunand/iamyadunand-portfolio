@@ -12,6 +12,11 @@
 }
 
 :root {
+  --color-page: #fff;
+  --color-paper: #f4f4f4;
+  --color-ink: #111;
+  --color-line: #1111111f;
+  --color-signal: #D73F1B;
   --corner-control: 0.25rem / 0.1875rem;
   --corner-panel-x: clamp(0.3125rem, 0.9vmin, 0.5rem);
   --corner-panel-y: calc(var(--corner-panel-x) * 0.75);

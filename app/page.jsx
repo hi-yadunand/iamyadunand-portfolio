@@ -144,7 +144,7 @@ export default function HomePage() {
         <div data-record-transition="">
           <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3">
+              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
                   <span className="text-signal">A–05</span>
                   <span>Code and Thrive</span>
@@ -223,7 +223,7 @@ export default function HomePage() {
         <div>
           <section id="all-projects" className="mt-20 scroll-mt-24 md:mt-32" aria-labelledby="all-projects-title">
             <div className="shell">
-              <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 border-t border-current/20 pt-3">
+              <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 pt-3">
                 <span className="text-signal" aria-hidden="true">A–08</span>
                 <span>All projects</span>
               </Reveal>
@@ -234,7 +234,7 @@ export default function HomePage() {
         <div>
           <section aria-labelledby="workflow-title" className="mt-24 md:mt-40">
             <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
+              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
                 <p className="flex gap-4">
                   <span className="text-signal">A–07</span>
                   <span>How I work</span>
@@ -281,7 +281,7 @@ export default function HomePage() {
         <div>
           <section data-testimonial-marquee="" aria-labelledby="project-notes-heading" className="mt-24 md:mt-40">
             <div className="shell">
-              <Reveal delay={0.1} className="label border-t border-current/20 pt-3">
+              <Reveal delay={0.1} className="label pt-3">
                 <h2 id="project-notes-heading" className="flex gap-4">
                   <span className="text-signal">A–09</span>
                   <span>Project notes</span>
