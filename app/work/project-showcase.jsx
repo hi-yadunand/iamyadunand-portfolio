@@ -7,6 +7,15 @@ import { projectSlug } from "../site/projects";
 import { showcase } from "./showcase";
 import styles from "./showcase.module.css";
 
+const CLOSE_DISTANCE = 360;
+const WHEEL_GESTURE_GAP = 180;
+const CLOSE_RELEASE_DELAY = 240;
+
+function isAtGalleryEnd(element) {
+  const distance = element.scrollHeight - element.clientHeight;
+  return distance <= 0 || Math.round(element.scrollTop / distance * 100) === 100;
+}
+
 function Cover({ project, priority }) {
   if (project.device === "robot") return <RobotConcept />;
   return (
@@ -22,7 +31,13 @@ function ProjectDetails({ index, onClose }) {
   const project = showcase[index];
   const dialog = useRef(null);
   const [progress, setProgress] = useState(0);
-  const lastScroll = useRef(0);
+  const [closing, setClosing] = useState(false);
+  const [closeProgress, setCloseProgress] = useState(0);
+  const closingRef = useRef(false);
+  const closeTimer = useRef(null);
+  const closeProgressTimer = useRef(null);
+  const closeDistance = useRef(0);
+  const wheelGesture = useRef({ last: 0, startedAtEnd: false });
   const touch = useRef(null);
 
   useLayoutEffect(() => {
@@ -32,24 +47,76 @@ function ProjectDetails({ index, onClose }) {
     return () => element.close();
   }, []);
 
-  // Only a fresh downward gesture past the last image closes the gallery.
-  function overscroll(delta) {
+  useEffect(() => () => {
+    window.clearTimeout(closeTimer.current);
+    window.clearTimeout(closeProgressTimer.current);
+  }, []);
+
+  function closeWithAnimation() {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    window.clearTimeout(closeProgressTimer.current);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    closeTimer.current = window.setTimeout(onClose, 560);
+  }
+
+  function resetCloseProgress() {
+    closeDistance.current = 0;
+    setCloseProgress(0);
+  }
+
+  function registerCloseIntent(delta) {
+    closeDistance.current = Math.max(0, Math.min(closeDistance.current + delta, CLOSE_DISTANCE));
+    setCloseProgress(closeDistance.current / CLOSE_DISTANCE * 100);
+    if (closeDistance.current >= CLOSE_DISTANCE) {
+      closeWithAnimation();
+      return;
+    }
+    window.clearTimeout(closeProgressTimer.current);
+    closeProgressTimer.current = window.setTimeout(resetCloseProgress, CLOSE_RELEASE_DELAY);
+  }
+
+  function handleWheel(event) {
+    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || closingRef.current) return;
     const el = dialog.current;
-    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+    const atEnd = isAtGalleryEnd(el);
     const now = performance.now();
-    const fresh = now - lastScroll.current > 180;
-    if (fresh && Math.abs(delta) <= 4) return;
-    lastScroll.current = now;
-    if (atEnd && fresh && delta > 0) onClose();
+    const gesture = wheelGesture.current;
+    if (now - gesture.last > WHEEL_GESTURE_GAP) gesture.startedAtEnd = atEnd;
+    gesture.last = now;
+    if (!atEnd) {
+      gesture.startedAtEnd = false;
+      registerCloseIntent(0);
+      return;
+    }
+    if (event.deltaY < 0) {
+      gesture.startedAtEnd = false;
+      registerCloseIntent(event.deltaY);
+      return;
+    }
+    if (!gesture.startedAtEnd) return;
+    registerCloseIntent(event.deltaY);
+  }
+
+  function finishClose(event) {
+    if (!closingRef.current || event.target !== event.currentTarget) return;
+    window.clearTimeout(closeTimer.current);
+    onClose();
   }
 
   return (
     <dialog
       ref={dialog}
       className={styles.details}
+      data-closing={closing ? "" : undefined}
       data-lenis-prevent=""
       data-reverse={index % 2 === 1}
       aria-labelledby="project-title"
+      onAnimationEnd={finishClose}
       onCancel={event => { event.preventDefault(); onClose(); }}
       onKeyDown={event => {
         if (event.key === "ArrowLeft" && !event.altKey && !event.metaKey) {
@@ -61,17 +128,18 @@ function ProjectDetails({ index, onClose }) {
         const distance = el.scrollHeight - el.clientHeight;
         setProgress(distance ? Math.max(0, Math.min(100, Math.round(el.scrollTop / distance * 100))) : 0);
       }}
-      onWheel={event => {
-        if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) overscroll(event.deltaY);
-      }}
+      onWheel={handleWheel}
       onTouchStart={({ touches }) => {
         const el = dialog.current;
-        touch.current = touches.length === 1 ? { y: touches[0].clientY, top: el.scrollTop } : null;
+        touch.current = !closingRef.current && touches.length === 1 ? { y: touches[0].clientY, top: el.scrollTop } : null;
       }}
       onTouchEnd={({ changedTouches }) => {
         if (!touch.current) return;
         const delta = touch.current.y - changedTouches[0].clientY;
-        if (Math.abs(delta) > 65 && Math.abs(dialog.current.scrollTop - touch.current.top) < 5) overscroll(delta);
+        const el = dialog.current;
+        const atEnd = isAtGalleryEnd(el);
+        if (atEnd && Math.abs(el.scrollTop - touch.current.top) < 5) registerCloseIntent(delta);
+        else resetCloseProgress();
         touch.current = null;
       }}
     >
@@ -109,9 +177,12 @@ function ProjectDetails({ index, onClose }) {
       <button className={styles.close} type="button" onClick={onClose}>Close</button>
       <span className={styles.percent} aria-hidden="true">{String(progress).padStart(2, "0")}%</span>
       {(progress === 0 || progress === 100) && (
-        <span className={styles.hint} data-end={progress === 100} aria-hidden="true">
-          {progress === 0 ? "Scroll for images ↓" : "Scroll down to close"}
-        </span>
+        progress === 0
+          ? <span className={styles.hint} aria-hidden="true">Scroll for images ↓</span>
+          : <span className={styles.hint} data-end="true" style={{ "--close-progress": `${closeProgress}%` }} aria-hidden="true">
+            <span className={styles.hintText}>Scroll down to close</span>
+            <span className={styles.hintFill}>Scroll down to close</span>
+          </span>
       )}
     </dialog>
   );
