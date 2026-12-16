@@ -162,12 +162,12 @@ blurs behind the incoming page. The incoming page rises from that same scale
 and expands to fill the viewport. The overlapping motion lasts 1.38 seconds
 against a `#111` backdrop.
 
-Controls, panels and moving page edges use curvature-continuous corners where
-supported. Controls and panels use CSS squircles, and animated clips use cubic
-Bézier corners that join straight edges at zero curvature. The horizontal
-radius is 4 px for controls, 5–8 px for panels and 6–10 px for page
-edges at the default font size. Panel and page radii follow the shorter viewport
-dimension, and the vertical radius is 75% of the horizontal radius.
+The corner sizes in `app/globals.css` follow the scale used on
+[Sunday](https://www.sunday.ai/). At the default font size, inset images use
+4 px, thumbnails 6 px, controls 8 px, cards and navigation 12 px, and page
+transitions 16 px. Recent work and gallery images use the width of their
+own column to vary the radius between 8 and 16 px. Large sections use
+12–24 px depending on viewport width.
 
 Native cross-document View Transitions preserve overlapping viewport snapshots
 without transforming the actual document layout. The early shared head script
@@ -176,24 +176,13 @@ fallback animates each document separately. Reloads replay the starter loader,
 and reduced motion skips both effects. See `NAVIGATION.md` for behavior and
 validation details.
 
-## Homepage transition into The record
+## Homepage section transitions
 
-The supplied screenshot of the [Marginalia portfolio template](https://kedhar-components.pages.dev/#marginalia-portfolio-template)
-shows the dark Projects section entering with an inset, rounded top edge below
-the light Skills section. The live page capture confirms the section order.
-The supplied image informs the edge treatment, and the scroll timing is a
-portfolio implementation choice.
-
-On the homepage, The record rises over Code and Thrive while the latter holds
-its position, size, and brightness. A CSS clip widens the incoming section and
-flattens its top corners as it moves from the bottom of the viewport to 30% from
-the top. The content keeps its full layout width. Reduced motion displays both
-sections in normal flow.
-
-The footer uses the same edge animation over the pinned “Let's create what's
-next.” section. On shorter footers, the edges reach full width at the end of
-the page. The links settle into their original positions without changing
-the footer height. Reduced motion skips the edge animation and parallax.
+The record slides over Code and Thrive at full width. All Projects enters at
+70% width with rounded top corners. When its top edge reaches 16% of the
+viewport height, it expands over the next 48% of a viewport of scroll travel.
+Its corners flatten as it reaches full width. Reduced motion keeps both sections
+at full width in normal flow.
 
 ## Home project notes
 

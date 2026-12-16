@@ -1,11 +1,11 @@
 .code-thrive-highlight__frame {
   aspect-ratio: 3 / 4;
   border-radius: var(--corner-panel);
-  corner-shape: squircle;
   background: #e9e7e2;
 }
 
 .code-thrive-highlight__image {
+  border-radius: var(--corner-inset);
   position: absolute;
   top: 50%;
   left: 8%;

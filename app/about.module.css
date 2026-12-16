@@ -19,6 +19,7 @@
 }
 
 .media {
+  container-type: inline-size;
   display: grid;
   place-items: center;
   padding: clamp(4rem, 10vw, 9rem) 5vw var(--about-gap);
@@ -30,7 +31,7 @@
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: var(--corner-panel);
+  border-radius: var(--corner-media);
 }
 
 .story {
@@ -132,7 +133,7 @@
   }
   .label { margin-top: 1.7vw; }
   .panels > * {
-    border-radius: 2px;
+    border-radius: var(--corner-panel);
     background: rgb(255 255 255 / 62%);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);

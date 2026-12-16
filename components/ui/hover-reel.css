@@ -1,16 +1,13 @@
 .project-index {
   --project-inset: 0;
-  --project-corner-x: calc(var(--corner-panel-x) * var(--project-inset));
-  --project-corner-y: calc(var(--corner-panel-y) * var(--project-inset));
+  --project-corner: calc(var(--corner-section) * var(--project-inset));
   min-height: 100dvh;
   padding-top: 5rem;
   background: var(--color-page);
   /* Extend the scaled white panel to the viewport bottom on tall screens. */
   box-shadow: 0 calc(20dvh * var(--project-inset)) var(--color-page);
   transform-origin: top center;
-  border-radius: var(--project-corner-x) var(--project-corner-x) 0 0 /
-    var(--project-corner-y) var(--project-corner-y) 0 0;
-  corner-shape: squircle;
+  border-radius: var(--project-corner) var(--project-corner) 0 0;
 }
 
 @media (min-width: 48rem) {
@@ -68,6 +65,7 @@
     display: block;
     width: calc(24.5 * var(--reel-unit));
     aspect-ratio: 1;
+    border-radius: var(--corner-control);
     overflow: hidden;
     clip-path: inset(0 0 100%);
     pointer-events: none;

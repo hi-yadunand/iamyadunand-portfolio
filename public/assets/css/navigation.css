@@ -4,7 +4,7 @@ header[data-header], #site-menu {
   --nav-top: max(env(safe-area-inset-top), 2 * var(--unit));
   --bar-width: clamp(18rem, 35em, 25rem);
   --menu-width: min(60em, 100vw - 2rem);
-  --nav-radius: calc(.95 * var(--unit));
+  --nav-radius: var(--corner-panel);
   --nav-ease: cubic-bezier(.22, 1, .36, 1);
   --nav-surface: rgb(188 188 188 / 10%);
   --nav-ink: #020202;
@@ -104,7 +104,7 @@ header[data-header] .nav-bar, #site-menu {
   content: "";
   position: absolute;
   inset: .55em;
-  border-radius: .6em;
+  border-radius: var(--corner-control);
   transition: background-color .2s;
 }
 
@@ -205,7 +205,7 @@ header[data-header] .nav-bar, #site-menu {
 .menu-preview {
   position: relative;
   aspect-ratio: 16/9;
-  border-radius: .65em;
+  border-radius: var(--corner-thumbnail);
   overflow: clip;
   background: #333;
 }

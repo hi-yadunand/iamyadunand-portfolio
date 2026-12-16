@@ -25,15 +25,16 @@
   --color-ink: #111;
   --color-line: #1111111f;
   --color-signal: #D73F1B;
-  --corner-control: 0.25rem / 0.1875rem;
-  --corner-panel-x: clamp(0.3125rem, 0.9vmin, 0.5rem);
-  --corner-panel-y: calc(var(--corner-panel-x) * 0.75);
-  --corner-panel: var(--corner-panel-x) / var(--corner-panel-y);
-  --corner-page-x: clamp(0.375rem, 1.2vmin, 0.625rem);
-  --corner-page-y: calc(var(--corner-page-x) * 0.75);
+  --corner-inset: 0.25rem;
+  --corner-thumbnail: 0.375rem;
+  --corner-control: 0.5rem;
+  --corner-panel: 0.75rem;
+  --corner-page: 1rem;
+  --corner-section: clamp(var(--corner-panel), 2vw, 1.5rem);
+  /* Media frames follow their own column, even in mixed-width grids. */
+  --corner-media: clamp(var(--corner-control), var(--corner-thumbnail) + 1cqi, var(--corner-page));
 }
 
 .btn {
   border-radius: var(--corner-control);
-  corner-shape: squircle;
 }

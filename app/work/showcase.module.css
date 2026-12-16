@@ -52,13 +52,17 @@
 .preview {
   width: min(25%, 26vh);
   aspect-ratio: 5 / 6;
+  border-radius: var(--corner-thumbnail);
   background: black;
   overflow: hidden;
 }
 
 .preview img {
   width: 90%;
+  border-radius: var(--corner-inset);
 }
+
+.art { border-radius: 0; }
 
 .art, .hero {
   position: relative;
@@ -105,6 +109,10 @@
 }
 
 @media (min-width: 1024px) {
+  /* Only round the side facing the project caption. */
+  .art { border-radius: var(--corner-panel) 0 0 var(--corner-panel); }
+  .slide:nth-child(even) .art { border-radius: 0 var(--corner-panel) var(--corner-panel) 0; }
+
   .slide:nth-child(even), .slide:nth-child(even) .caption,
   .details[data-reverse="true"] :is(.detailLayout, .caption) {
     flex-direction: row-reverse;
@@ -265,6 +273,7 @@
 .visit:hover span { transform: translateX(calc(100% - 1em)); }
 
 .gallery {
+  container-type: inline-size;
   padding: 12.5dvh 6.25%;
   display: grid;
   gap: var(--inset);
@@ -282,7 +291,7 @@
   overflow: hidden;
 }
 
-.capture img { width: 90%; max-height: 100%; object-fit: contain; }
+.capture img { width: 90%; max-height: 100%; object-fit: contain; border-radius: var(--corner-inset); }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

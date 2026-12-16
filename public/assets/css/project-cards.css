@@ -1,6 +1,9 @@
-[data-project-preview] {
-  border-radius: var(--corner-panel);
-  corner-shape: squircle;
+[data-project-entrance] {
+  container-type: inline-size;
+}
+
+:where([data-project-preview]) {
+  border-radius: var(--corner-media);
 }
 
 .project-mockup {

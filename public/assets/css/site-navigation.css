@@ -140,47 +140,12 @@
 }
 
 :where(html[data-site-enter] body, html[data-site-leaving] body) {
-  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--site-transition-rounding, 0));
-  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--site-transition-rounding, 0));
-  clip-path: var(--corner-clip, inset(var(--corner-inset-top, 0px) 0 var(--corner-inset-bottom, 0px) round
-    var(--corner-clip-radius-x) / var(--corner-clip-radius-y)));
+  clip-path: inset(var(--corner-inset-top, 0px) 0 var(--corner-inset-bottom, 0px)
+    round calc(var(--corner-page) * var(--site-transition-rounding, 0)));
 }
 
 ::view-transition-old(root), ::view-transition-new(root) {
-  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--site-transition-rounding, 0));
-  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--site-transition-rounding, 0));
-  clip-path: var(--corner-clip, inset(0 round var(--corner-clip-radius-x) / var(--corner-clip-radius-y)));
-}
-
-@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
-  :where(html[data-site-enter] body, html[data-site-leaving] body),
-  ::view-transition-old(root), ::view-transition-new(root) {
-    --clip-left: var(--corner-inset-x, 0px);
-    --clip-right: calc(100% - var(--clip-left));
-    --clip-top: var(--corner-inset-top, 0px);
-    --clip-bottom: calc(100% - var(--corner-inset-bottom, var(--clip-top)));
-    --clip-radius-x: var(--corner-clip-radius-x, 0px);
-    --clip-radius-y: var(--corner-clip-radius-y, 0px);
-    --clip-bottom-radius-x: var(--corner-clip-bottom-radius-x, var(--clip-radius-x));
-    --clip-bottom-radius-y: var(--corner-clip-bottom-radius-y, var(--clip-radius-y));
-    /* Both cubic handles sit at the corner, so each join has the edge's tangent and zero curvature. */
-    --corner-clip: shape(
-      from calc(var(--clip-left) + var(--clip-radius-x)) var(--clip-top),
-      hline to calc(var(--clip-right) - var(--clip-radius-x)),
-      curve to var(--clip-right) calc(var(--clip-top) + var(--clip-radius-y))
-        with var(--clip-right) var(--clip-top) / var(--clip-right) var(--clip-top),
-      vline to calc(var(--clip-bottom) - var(--clip-bottom-radius-y)),
-      curve to calc(var(--clip-right) - var(--clip-bottom-radius-x)) var(--clip-bottom)
-        with var(--clip-right) var(--clip-bottom) / var(--clip-right) var(--clip-bottom),
-      hline to calc(var(--clip-left) + var(--clip-bottom-radius-x)),
-      curve to var(--clip-left) calc(var(--clip-bottom) - var(--clip-bottom-radius-y))
-        with var(--clip-left) var(--clip-bottom) / var(--clip-left) var(--clip-bottom),
-      vline to calc(var(--clip-top) + var(--clip-radius-y)),
-      curve to calc(var(--clip-left) + var(--clip-radius-x)) var(--clip-top)
-        with var(--clip-left) var(--clip-top) / var(--clip-left) var(--clip-top),
-      close
-    );
-  }
+  clip-path: inset(0 round calc(var(--corner-page) * var(--site-transition-rounding, 0)));
 }
 
 .lenis.lenis-smooth {

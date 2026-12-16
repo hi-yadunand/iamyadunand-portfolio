@@ -1,3 +1,12 @@
+[data-nav-intro] [data-clip] {
+  border-radius: var(--corner-section);
+}
+
+[data-process] .stack,
+[data-process-step] > .overflow-hidden {
+  border-radius: var(--corner-panel);
+}
+
 .service-cards {
   --service-card-padding: clamp(0.875rem, 2vw, 1.75rem);
   --service-card-surface: #f7f7f7;
@@ -8,7 +17,6 @@
 
 .service-card {
   border-radius: var(--corner-panel);
-  corner-shape: squircle;
   background: var(--service-card-surface);
   transition: filter var(--motion-quick) var(--motion-ease);
 }
@@ -46,7 +54,6 @@
   aspect-ratio: 1;
   place-items: center;
   border-radius: var(--corner-control);
-  corner-shape: squircle;
   background: var(--service-card-muted);
   transition: background-color var(--motion-quick) var(--motion-ease), color var(--motion-quick) var(--motion-ease);
 }
@@ -91,8 +98,7 @@
 
 .service-card__features li {
   padding: 0.5rem 0.65rem;
-  border-radius: var(--corner-control);
-  corner-shape: squircle;
+  border-radius: var(--corner-inset);
   background: var(--service-card-muted);
   font-family: var(--font-mono);
   font-size: 0.75rem;
