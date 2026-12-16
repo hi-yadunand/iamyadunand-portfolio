@@ -3,7 +3,6 @@ import { socials } from "./footer";
 const home = { page: "home", href: "/", label: "Home" };
 const links = [
   { page: "projects", href: "/projects", label: "Work" },
-  { href: "/#about", label: "About" },
   { page: "services", href: "/services", label: "Services" },
   { page: "contact", href: "/contact", label: "Contact" },
 ];
@@ -11,7 +10,7 @@ const links = [
 function Dots() {
   return (
     <span className="nav-dots" aria-hidden="true">
-      <i /><i /><i />
+      <i /><i /><i /><i /><i /><i /><i /><i /><i />
     </span>
   );
 }
@@ -23,15 +22,15 @@ export function SiteHeader({ page }) {
         <a href="/" className="nav-glass nav-brand" aria-label="Yadunand Pavithran, home">
           <span>Yadunand Pavithran</span>
         </a>
-        <nav className="nav-glass nav-controls" aria-label="Main">
-          <div className="nav-links">
+        <nav className="nav-controls" aria-label="Main">
+          <div className="nav-glass nav-links">
             {links.map(link => (
               <a key={link.href} href={link.href} aria-current={page === link.page ? "page" : undefined}>
                 <span className="roll"><span data-text={link.label}>{link.label}</span></span>
               </a>
             ))}
           </div>
-          <button className="nav-toggle" type="button" data-menu-toggle=""
+          <button className="nav-glass nav-toggle" type="button" data-menu-toggle=""
             aria-label="Open menu" aria-expanded="false" aria-controls="site-menu" aria-haspopup="dialog">
             <Dots />
           </button>

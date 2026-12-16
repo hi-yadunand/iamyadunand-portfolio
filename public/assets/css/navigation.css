@@ -26,6 +26,13 @@ header[data-header][data-on-dark] {
 
 :root:has(#site-menu[open]) header[data-header] { transform: translateY(-160%); }
 
+/* Link navigation closes the menu without its own animation. */
+:root[data-menu-instant] #site-menu,
+:root[data-menu-instant] header[data-header] {
+  transition: none !important;
+  animation: none !important;
+}
+
 .nav-glass {
   display: flex;
   justify-content: center;
@@ -56,34 +63,37 @@ header[data-header][data-on-dark] {
   letter-spacing: -.03em;
 }
 
-/* The links and toggle share a single glass panel as its width changes. */
+/* Brand, links and menu toggle are separate glass panels. */
 .nav-controls {
-  width: 6.3em;
+  display: flex;
+  align-items: center;
   font-size: var(--unit);
-  overflow: hidden;
-  transition: width .5s var(--nav-ease), background .4s var(--nav-ease);
+  pointer-events: none;
 }
+
+.nav-controls > * { pointer-events: auto; }
 
 .nav-links {
   display: none;
+  align-items: center;
+  justify-content: center;
   gap: 2.2em;
   white-space: nowrap;
+  overflow: hidden;
 }
 
 .nav-links a {
-  padding: .3em .15em;
-  font-size: .75rem;
-  letter-spacing: .015em;
-  text-transform: uppercase;
+  padding: .4em;
+  font-size: 1.4em;
   line-height: 1.2;
+  flex: none;
 }
 
 .nav-links .roll > span { transition: transform .8s var(--nav-ease); }
 .nav-controls :focus-visible { outline-offset: -2px; }
 
 .nav-toggle {
-  position: absolute;
-  inset: 0;
+  width: 6.3em;
   display: grid;
   place-items: center;
 }
@@ -91,56 +101,95 @@ header[data-header][data-on-dark] {
 @media (min-width: 1100px) {
   .nav-links {
     display: flex;
+    width: 26.7em;
+    visibility: visible;
+    transition: width .5s var(--nav-ease), opacity .2s;
+  }
+
+  header[data-compact]:not(:has(.nav-links:focus-within)) .nav-links {
+    width: 0;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity .1s, visibility 0s .1s;
-  }
-
-  .nav-toggle { transition: opacity .2s .15s; }
-
-  header:is(:not([data-compact]), :has(.nav-links:focus-within)) .nav-controls {
-    width: 32.4em;
-
-    & .nav-links {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transition: opacity .25s .15s;
-    }
-
-    & .nav-toggle {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity .1s, visibility 0s .1s;
-    }
+    transition: width .5s var(--nav-ease), opacity .15s, visibility 0s .5s;
   }
 }
 
 .nav-toggle, .menu-close { cursor: pointer; }
 
-.nav-dots {
+.menu-close .nav-dots {
   display: grid;
   grid-template: 3px / repeat(3, 3px);
   gap: 4px;
 }
+
+.menu-close .nav-dots i:nth-child(n+4) { display: none; }
 
 .nav-dots i {
   border-radius: 1px;
   background: currentColor;
 }
 
-:is(.nav-toggle, .menu-close):is(:hover, :focus-visible) .nav-dots i {
+.nav-toggle .nav-dots {
+  position: relative;
+  width: 1.9em;
+  height: 1.9em;
+  transition: transform .6s var(--nav-ease);
+}
+
+.nav-toggle .nav-dots i {
+  position: absolute;
+  display: block;
+  width: .3em;
+  height: .3em;
+  max-width: 3.5px;
+  max-height: 3.5px;
+  border-radius: .1em;
+  transition: transform .6s var(--nav-ease), opacity .4s var(--nav-ease), background-color 160ms;
+}
+
+.nav-toggle .nav-dots i:nth-child(1),
+.nav-toggle .nav-dots i:nth-child(2),
+.nav-toggle .nav-dots i:nth-child(3),
+.nav-toggle .nav-dots i:nth-child(4),
+.nav-toggle .nav-dots i:nth-child(5) { top: calc(50% - .15em); }
+
+.nav-toggle .nav-dots i:nth-child(1) { left: 0; transform: translateX(-.6em); opacity: 0; }
+.nav-toggle .nav-dots i:nth-child(2) { left: .4em; transform: translateX(-.3em); }
+.nav-toggle .nav-dots i:nth-child(3) { left: calc(50% - .15em); }
+.nav-toggle .nav-dots i:nth-child(4) { left: 1.2em; transform: translateX(.3em); }
+.nav-toggle .nav-dots i:nth-child(5) { left: calc(100% - .3em); transform: translateX(.6em); opacity: 0; }
+
+.nav-toggle .nav-dots i:nth-child(6),
+.nav-toggle .nav-dots i:nth-child(7),
+.nav-toggle .nav-dots i:nth-child(8),
+.nav-toggle .nav-dots i:nth-child(9) {
+  left: calc(50% - .15em);
+  opacity: 0;
+}
+
+.nav-toggle .nav-dots i:nth-child(6) { top: 0; transform: translateY(-.6em); }
+.nav-toggle .nav-dots i:nth-child(7) { top: .4em; transform: translateY(-.3em); }
+.nav-toggle .nav-dots i:nth-child(8) { top: 1.2em; transform: translateY(.3em); }
+.nav-toggle .nav-dots i:nth-child(9) { top: calc(100% - .3em); transform: translateY(.6em); }
+
+.nav-toggle:is(:hover, :focus-visible) .nav-dots { transform: rotate(90deg); }
+.nav-toggle:is(:hover, :focus-visible) .nav-dots i {
+  transform: none;
+  opacity: 1;
+  background-color: var(--color-signal);
+}
+
+.menu-close:is(:hover, :focus-visible) .nav-dots i {
   background-color: var(--color-signal);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nav-dots i { transition: background-color 160ms; }
-  .nav-dots i:nth-child(2) { --dot-delay: 80ms; }
-  .nav-dots i:nth-child(3) { --dot-delay: 160ms; }
+  .menu-close .nav-dots i { transition: background-color 160ms; }
+  .menu-close .nav-dots i:nth-child(2) { --dot-delay: 80ms; }
+  .menu-close .nav-dots i:nth-child(3) { --dot-delay: 160ms; }
 
-  :is(.nav-toggle, .menu-close):is(:hover, :focus-visible) .nav-dots i {
+  .menu-close:is(:hover, :focus-visible) .nav-dots i {
     transition-delay: var(--dot-delay, 0ms);
     animation: nav-dot-pulse 360ms ease-in-out var(--dot-delay, 0ms);
   }

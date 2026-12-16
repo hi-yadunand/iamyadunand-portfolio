@@ -10,7 +10,7 @@ export const socials = [
 export function FooterCallToAction({ projectsHref }) {
   return (
     <section className="portfolio-cta mt-24 md:mt-40" aria-labelledby="footer-cta-title">
-      <div className="portfolio-cta__scene shell border-t border-line py-14 text-center md:py-24">
+      <div className="portfolio-cta__scene shell py-14 text-center md:py-24">
         <p className="label mb-8 text-signal">HAVE AN IDEA?</p>
         <h2 id="footer-cta-title" aria-label="Let's create what's next." className="display text-display-xl">
           Let's create{" "}

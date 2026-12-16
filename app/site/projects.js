@@ -99,7 +99,7 @@ export const projects = {
   },
   swarp: {
     title: "Swarp",
-    label: "Photography portfolio",
+    location: "India", label: "Photography portfolio", year: "2026",
     href: "https://swarup.mov/",
     image: "/images/projects/swarup.webp",
     cover: "/images/mockups/swarp.webp",
@@ -109,7 +109,7 @@ export const projects = {
   },
   smoothInnerwears: {
     title: "Smooth Innerwears",
-    location: "India", label: "Product catalogue",
+    location: "India", label: "Product catalogue", year: "2026",
     href: "https://smoothinnerwears.com/",
     image: "/images/projects/smooth-innerwears.webp",
     cover: "/images/mockups/smooth.webp",

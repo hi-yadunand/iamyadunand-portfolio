@@ -41,7 +41,7 @@
   position: sticky;
   top: var(--record-transition-pin-top, 0px);
   min-height: 100dvh;
-  padding-bottom: clamp(1.5rem, 4svh, 2.5rem);
+  padding-bottom: clamp(4.5rem, 10svh, 8rem);
   background: var(--color-page);
 }
 

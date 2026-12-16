@@ -29,16 +29,25 @@
   backface-visibility: hidden;
 }
 
+/* Match the reference studio: the old page dims while the new page wipes down. */
 ::view-transition-old(root) {
   z-index: 1;
-  animation:
-    site-page-recede 850ms var(--motion-ease) both,
-    site-page-soften 700ms var(--motion-ease) 320ms both;
+  animation: site-page-dim 1000ms linear both;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: site-page-arrive var(--site-arrival-duration) var(--motion-ease) 230ms both;
+  animation: site-page-wipe 1000ms cubic-bezier(0.496, 0.004, 0, 1) both;
+}
+
+@keyframes site-page-dim {
+  from { filter: brightness(1); }
+  to { filter: brightness(0.3); }
+}
+
+@keyframes site-page-wipe {
+  from { clip-path: polygon(0 0, 100% 0, 100% 0, 0 -50%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 }
 
 @keyframes site-page-recede {

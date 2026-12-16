@@ -107,7 +107,12 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
     observe() {}
     disconnect() { sync = null; }
   }
-  const root = { hasAttribute: key => key === 'data-menu-open' && open };
+  const rootAttributes = new Set();
+  const root = {
+    hasAttribute: key => key === 'data-menu-open' ? open : rootAttributes.has(key),
+    setAttribute: key => rootAttributes.add(key),
+    removeAttribute: key => rootAttributes.delete(key),
+  };
   const location = new URL('https://portfolio.test/contact');
   const document = {};
   const motion = Object.assign(new EventTarget(), { matches: false });
@@ -127,9 +132,11 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
   open = false;
   sync();
   assert(!menu.open);
+  assert(rootAttributes.has('data-menu-instant'), 'page links disable the menu close animation');
   assert.deepEqual(finished, ['menu', 'header'], 'page links settle the navigation before the page changes');
   open = true;
   sync();
+  assert.equal(rootAttributes.has('data-menu-instant'), false, 'opening the menu restores its animation');
   menu.dispatchEvent(new Event('cancel', { cancelable: true }));
   assert(!open && !menu.open);
   assert.equal(finished.length, 2, 'manual dismissal still animates');
@@ -196,7 +203,7 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
   assert(homeMenu.includes('<img src="/images/profile/menu-portrait.webp"'));
   assert.doesNotMatch(homeMenu, /<video\b/);
   assert.deepEqual([...homeHeader.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
-    ['/', '/projects', '/#about', '/services', '/contact']);
+    ['/', '/projects', '/services', '/contact']);
 
   for (const file of ['index.html', 'projects.html', 'services.html', 'contact.html', 'privacy.html']) {
     const html = read(file);

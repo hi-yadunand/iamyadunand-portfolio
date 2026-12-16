@@ -44,28 +44,32 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
-function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false }) {
+function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, edge = true }) {
   const content = panel.firstElementChild;
   const distance = () => Math.min(
     window.innerHeight * 0.085,
     Number.parseFloat(window.getComputedStyle(atPageEnd ? content : panel).paddingTop) * 0.75,
   );
   const scroll = { trigger, start: "top bottom", scrub: true, invalidateOnRefresh: true };
-  panel.setAttribute("data-panel-entry", "");
-  gsap.fromTo(panel, { "--panel-edge-progress": 1 }, {
-    "--panel-edge-progress": 0,
-    ease: "none",
-    scrollTrigger: {
-      ...scroll,
-      end: () => atPageEnd && panel.offsetHeight < window.innerHeight * 0.7 ? "max" : "top 30%",
-    },
-  });
+  if (edge) {
+    panel.setAttribute("data-panel-entry", "");
+    gsap.fromTo(panel, { "--panel-edge-progress": 1 }, {
+      "--panel-edge-progress": 0,
+      ease: "none",
+      scrollTrigger: {
+        ...scroll,
+        end: () => atPageEnd && panel.offsetHeight < window.innerHeight * 0.7 ? "max" : "top 30%",
+      },
+    });
+  }
   gsap.fromTo(content, { y: distance }, {
     y: atPageEnd ? 0 : () => -distance(),
     ease: "none",
     scrollTrigger: { ...scroll, end: atPageEnd ? "max" : "bottom top" },
   });
-  return () => panel.removeAttribute("data-panel-entry");
+  return () => {
+    if (edge) panel.removeAttribute("data-panel-entry");
+  };
 }
 
 // Match the reference's exponential response (per second). Lenis multiplies
@@ -433,7 +437,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (footer) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () =>
-      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true })
+      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true, edge: false })
     );
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }

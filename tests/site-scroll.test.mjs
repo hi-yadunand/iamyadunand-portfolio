@@ -202,6 +202,16 @@ test('the compact footer finishes the Record entrance within the available scrol
   assert.equal(edge.to.scrollTrigger.end(), 'top 30%');
   clear();
   assert.equal(panel.hasAttribute('data-panel-entry'), false);
+
+  tweens.length = 0;
+  const clearFooter = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true, edge: false });
+  assert.equal(tweens.length, 1, 'the footer keeps only the content slide');
+  assert.equal(tweens[0].target, panel.firstElementChild);
+  assert.equal(tweens[0].from.y(), 21);
+  assert.equal(tweens[0].to.y, 0);
+  assert.equal(tweens[0].to.scrollTrigger.end, 'max');
+  assert.equal(panel.hasAttribute('data-panel-entry'), false, 'the footer is never clipped or inset');
+  clearFooter();
 });
 
 test('the homepage passes large wheel gestures through to Lenis without limiting travel', () => {

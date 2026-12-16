@@ -41,6 +41,7 @@ function bindMenu(menu, header, root, signal) {
   function showMenu() {
     // A second click or Escape can arrive before the snapshot is ready.
     if (signal.aborted || !root.hasAttribute('data-menu-open') || menu.open) return;
+    root.removeAttribute('data-menu-instant');
     menu.showModal();
     menu.scrollTop = 0;
   }
@@ -62,6 +63,8 @@ function bindMenu(menu, header, root, signal) {
 
   function closeMenu(settle) {
     if (signal.aborted || root.hasAttribute('data-menu-open') || !menu.open) return;
+    // Link clicks settle instantly so only the page transition plays.
+    if (settle) root.setAttribute('data-menu-instant', '');
     menu.close();
     if (!settle) return;
     // Capture the revealed page without a second dialog wipe or header slide.

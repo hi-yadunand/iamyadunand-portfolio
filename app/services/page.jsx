@@ -15,7 +15,7 @@ export default function ServicesPage() {
           <section data-nav-intro="" className="pt-28 md:pt-36">
             <div className="shell">
               <BlurReveal as="h1" waitForPreloader className="display text-display-2xl">What I do</BlurReveal>
-              <div data-load="" className="mt-8 grid gap-4 border-t border-line pt-3 md:mt-12 md:grid-cols-12">
+              <div data-load="" className="mt-8 grid gap-4 pt-3 md:mt-12 md:grid-cols-12">
                 <p className="label md:col-span-6">Services</p>
                 <p className="max-w-xl text-lg leading-[1.25] tracking-[-0.02em] md:col-span-6 md:text-xl">I help bring ideas to life through product and UI/UX design, web development, frontend engineering, branding, and SEO.</p>
               </div>
