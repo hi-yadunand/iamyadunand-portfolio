@@ -24,7 +24,7 @@ header[data-header][data-on-dark] {
   color: #fbfbf4;
 }
 
-[data-menu-open] header[data-header] { transform: translateY(-160%); }
+:root:has(#site-menu[open]) header[data-header] { transform: translateY(-160%); }
 
 .nav-glass {
   display: flex;
@@ -141,11 +141,17 @@ header[data-header][data-on-dark] {
     transform: translateY(calc(4.4 * var(--unit)));
     transition-duration: .2s;
   }
-  [data-menu-open] header[data-header] { transform: translateY(-220%); }
+  :root:has(#site-menu[open]) header[data-header] { transform: translateY(-220%); }
 }
 
 @media (max-width: 499px) {
   header[data-header], #site-menu { --unit: clamp(9.5px, 2.5vw, 11px); }
+}
+
+/* Fragment arrivals can start with a compact header. Set its layout immediately. */
+html:is([data-site-enter], [data-page-transition-active]) header[data-header],
+html:is([data-site-enter], [data-page-transition-active]) header[data-header] :is(.nav-glass, .nav-links a) {
+  transition: none;
 }
 
 /* The menu sits in the top layer so page animations cannot cover it. */
@@ -180,11 +186,13 @@ header[data-header][data-on-dark] {
 #site-menu[open] {
   visibility: visible;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  transition: clip-path 1.2s var(--nav-ease);
+  transition: none;
 }
 
-@starting-style {
-  #site-menu[open] { clip-path: polygon(0 0, 100% 0, 100% 0, 0 -50%); }
+@supports not selector(::view-transition-new(root)) {
+  #site-menu[open] {
+    animation: site-page-arrive var(--site-arrival-duration) var(--motion-ease) backwards;
+  }
 }
 
 .menu-panels {
@@ -297,19 +305,6 @@ header[data-header][data-on-dark] {
 .menu-contact-links a::before { content: ""; display: inline-block; width: .4em; height: .4em; background: var(--color-signal); margin: 0 .7em .15em 0; }
 .menu-socials p { color: #b2b0a6; margin-bottom: .65em; }
 .menu-time span { font-variant-numeric: tabular-nums; margin-left: .4em; }
-
-#site-menu[open] .menu-panels > * { animation: nav-panel 1.5s var(--nav-ease) .28s backwards; }
-#site-menu[open] .menu-panels .menu-close { animation-delay: .2s; }
-#site-menu[open] .menu-links a { animation: nav-link 1.8s var(--nav-ease) calc(.2s + var(--index) * .07s) backwards; }
-#site-menu[open] .menu-info { animation: nav-link .9s var(--nav-ease) .55s backwards; }
-
-@keyframes nav-panel {
-  from { transform: translateY(-125%); }
-}
-
-@keyframes nav-link {
-  from { opacity: 0; transform: translateY(80%); filter: blur(20px); }
-}
 
 @media (max-width: 1099px) {
   #site-menu {

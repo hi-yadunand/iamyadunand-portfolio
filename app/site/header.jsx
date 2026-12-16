@@ -51,9 +51,8 @@ export function SiteHeader({ page }) {
         </div>
         <div className="menu-bottom">
           <nav aria-label="Menu" className="menu-links">
-            {[home, ...links].map((link, index) => (
-              <a key={link.href} href={link.href} aria-current={page === link.page ? "page" : undefined}
-                style={{ "--index": index }}>
+            {[home, ...links].map(link => (
+              <a key={link.href} href={link.href} aria-current={page === link.page ? "page" : undefined}>
                 <span>{link.label}</span>
               </a>
             ))}

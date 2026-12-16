@@ -62,6 +62,17 @@ test('the header follows the section theme and collapses only past 100 pixels', 
   assert.equal(attributes.has('data-on-dark'), false, 'cleanup removes the reveal listener');
 });
 
+test('page arrival keeps the initial header theme while the intro is offscreen', () => {
+  const { attributes, rootAttributes, window, scrollTo } = setupNavigation();
+  rootAttributes.delete('data-preloader-active');
+  rootAttributes.add('data-site-enter');
+  window.dispatchEvent(new Event('pageshow'));
+  assert(attributes.has('data-on-dark'));
+  rootAttributes.delete('data-site-enter');
+  scrollTo(1700);
+  assert(!attributes.has('data-on-dark'));
+});
+
 test('restored scroll positions keep the compact brand and menu available', () => {
   const { attributes, rootAttributes, document, window, scrollTo } = setupNavigation({ darkIntro: false });
   scrollTo(640);
@@ -80,10 +91,15 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
   const controller = new AbortController();
   let sync;
   let open = false;
+  const finished = [];
+  const header = {
+    getAnimations: () => [{ transitionProperty: 'transform', finish: () => finished.push('header') }],
+  };
   const menu = Object.assign(new EventTarget(), {
     open: false,
     showModal() { this.open = true; },
     close() { this.open = false; },
+    getAnimations: () => [{ transitionProperty: 'clip-path', finish: () => finished.push('menu') }],
     querySelector: () => ({ click() { open = false; sync(); } }),
   });
   class MutationObserver {
@@ -92,18 +108,77 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
     disconnect() { sync = null; }
   }
   const root = { hasAttribute: key => key === 'data-menu-open' && open };
-  vm.runInNewContext(source.replace('export ', '') + '\nbindMenu(menu, root, signal);', {
-    menu, root, MutationObserver, signal: controller.signal,
+  const location = new URL('https://portfolio.test/contact');
+  const document = {};
+  const motion = Object.assign(new EventTarget(), { matches: false });
+  vm.runInNewContext(source.replace('export ', '') + '\nbindMenu(menu, header, root, signal);', {
+    menu, header, root, location, document, window: { matchMedia: () => motion },
+    MutationObserver, signal: controller.signal,
   });
   assert(!menu.open);
   open = true;
   sync();
   assert(menu.open);
-  menu.dispatchEvent(new Event('cancel', { cancelable: true }));
-  assert(!open && !menu.open);
+  const click = new Event('click');
+  Object.defineProperty(click, 'target', {
+    value: { closest: selector => selector === 'a[href]' ? new URL('/services', location) : null },
+  });
+  menu.dispatchEvent(click);
+  open = false;
+  sync();
+  assert(!menu.open);
+  assert.deepEqual(finished, ['menu', 'header'], 'page links settle the navigation before the page changes');
   open = true;
   sync();
-  assert(menu.open);
+  menu.dispatchEvent(new Event('cancel', { cancelable: true }));
+  assert(!open && !menu.open);
+  assert.equal(finished.length, 2, 'manual dismissal still animates');
+  let reveal;
+  let skips = 0;
+  document.startViewTransition = update => {
+    reveal = update;
+    return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition() { skips++; } };
+  };
+  open = true;
+  sync();
+  assert(!menu.open, 'the outgoing snapshot still shows the page');
+  reveal();
+  assert(menu.open, 'the incoming snapshot shows the menu');
+  const closeClick = new Event('click');
+  Object.defineProperty(closeClick, 'target', {
+    value: { closest: selector => selector === '.menu-close' ? menu : null },
+  });
+  menu.dispatchEvent(closeClick);
+  open = false;
+  sync();
+  assert.equal(skips, 1, 'dismissal interrupts the opening transition');
+  assert(menu.open, 'the close button captures the menu before dismissing it');
+  reveal();
+  assert(!menu.open, 'the incoming snapshot shows the page');
+  assert.deepEqual(finished, ['menu', 'header', 'menu', 'header']);
+  open = true;
+  sync();
+  reveal();
+  menu.dispatchEvent(click);
+  open = false;
+  sync();
+  assert(!menu.open, 'links close without starting a second transition');
+  open = true;
+  sync();
+  open = false;
+  sync();
+  reveal();
+  assert(!menu.open, 'a late snapshot cannot reopen a dismissed menu');
+  motion.matches = true;
+  open = true;
+  sync();
+  assert(menu.open, 'reduced motion opens immediately');
+  menu.dispatchEvent(closeClick);
+  open = false;
+  sync();
+  assert(!menu.open, 'reduced motion closes immediately');
+  open = true;
+  sync();
   controller.abort();
   assert(!menu.open && !sync);
 });
