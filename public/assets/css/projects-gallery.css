@@ -1,9 +1,0 @@
-.projects-gallery__card {
-  display: block;
-  scroll-margin-block: 7rem 1rem;
-}
-
-.projects-gallery__card:focus-visible {
-  outline: 2px solid var(--color-signal);
-  outline-offset: 0.125rem;
-}

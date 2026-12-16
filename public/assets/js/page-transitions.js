@@ -5,6 +5,14 @@
   root.setAttribute('data-native-page-transitions', '');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  function skip(transition) {
+    // Skipping the snapshot in favor of the loader rejects the ready promise.
+    transition.ready?.catch(error => {
+      if (error.name !== 'AbortError') throw error;
+    });
+    transition.skipTransition();
+  }
+
   // Explicit exceptions and current-page reloads keep their starter loader.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
@@ -28,7 +36,7 @@
 
   window.addEventListener('pageswap', event => {
     if (event.viewTransition && (motion.matches || root.hasAttribute('data-skip-page-transition'))) {
-      event.viewTransition.skipTransition();
+      skip(event.viewTransition);
     }
   });
 
@@ -39,7 +47,7 @@
     const showingLoader = root.classList.contains('motion') &&
       !root.classList.contains('loaded') && loader?.style.display !== 'none';
     if (motion.matches || showingLoader) {
-      transition.skipTransition();
+      skip(transition);
       return;
     }
     // Snapshot animation owns the whole viewport; avoid a second body entrance.
@@ -47,7 +55,7 @@
     root.setAttribute('data-page-transition-active', '');
     const cleanup = () => root.removeAttribute('data-page-transition-active');
     transition.finished.then(cleanup, cleanup);
-    const stop = () => { if (motion.matches) transition.skipTransition(); };
+    const stop = () => { if (motion.matches) skip(transition); };
     motion.addEventListener('change', stop);
     transition.finished.then(
       () => motion.removeEventListener('change', stop),

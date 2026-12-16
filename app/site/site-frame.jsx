@@ -4,11 +4,11 @@ import { SiteHeader } from "./header";
 import { Preloader } from "./preloader";
 import { SiteRuntime } from "./runtime";
 
-export function SiteFrame({ page, children }) {
+export function SiteFrame({ page, children, preloader = <Preloader /> }) {
   return (
     <>
       {stylesFor(page).map(href => <link key={href} rel="stylesheet" href={href} precedence="portfolio" />)}
-      <Preloader />
+      {preloader}
       <SiteHeader page={page} />
       {children}
       {page !== "contact" && <FooterCallToAction projectsHref={page === "projects" ? "#all-projects" : "/projects"} />}

@@ -10,7 +10,8 @@ export const boot = String.raw`(function () {
         }
       } catch (e) {}
       var h = document.documentElement;
-      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) h.classList.add("motion");
+      var hasMotion = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+      if (hasMotion) h.classList.add("motion");
       try {
         // Reloads replay the starter animation from the top of the page.
         var initialNavigation = performance.getEntriesByType("navigation")[0];
@@ -19,6 +20,16 @@ export const boot = String.raw`(function () {
           h.setAttribute("data-reload-top", "");
           history.scrollRestoration = "manual";
           window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+        // A gallery visit has its own intro, including arrivals from the site menu.
+        // History restores and direct detail links should open where requested.
+        if (pagePath === "/projects" && hasMotion) {
+          if (initialNavigation?.type === "back_forward" || pageURL.searchParams.has("project") || location.hash) {
+            h.classList.add("loaded");
+          } else {
+            sessionStorage.removeItem("portfolio-page-entry");
+            return;
+          }
         }
         if ((!initialNavigation || initialNavigation.type !== "reload") &&
             sessionStorage.getItem("yadunand-loaded")) h.classList.add("loaded");

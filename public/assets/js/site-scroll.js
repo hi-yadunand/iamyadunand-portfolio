@@ -44,92 +44,13 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
-function initProjectsTunnel(tunnel, gsap, signal) {
-  const stage = tunnel.querySelector(".projects-tunnel__stage");
-  const copy = tunnel.querySelector(".projects-tunnel__copy");
-  const hint = tunnel.querySelector(".projects-tunnel__hint");
-  const plane = tunnel.querySelector(".projects-tunnel__cards");
-  const cards = [...plane.children];
-  const wide = window.matchMedia("(min-width: 48rem)");
-  const media = gsap.matchMedia();
-
-  media.add("(prefers-reduced-motion: no-preference)", () => {
-    tunnel.setAttribute("data-projects-tunnel-active", "");
-    const timeline = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: tunnel,
-        start: "top top",
-        end: "bottom 45%",
-        scrub: 0.45,
-        invalidateOnRefresh: true,
-      },
-    });
-    const cardDuration = 0.56;
-    const stagger = (1 - cardDuration) / Math.max(1, cards.length - 1);
-    for (const [index, card] of cards.entries()) {
-      const angle = (18 + index * 137.5) * Math.PI / 180;
-      const start = index * stagger;
-      gsap.set(card, {
-        "--project-orbit-x": `${Math.cos(angle) * (28 + (index % 3) * 8)}%`,
-        "--project-orbit-y": `${Math.sin(angle) * (26 + (index % 2) * 9)}%`,
-        xPercent: -50,
-        yPercent: -50,
-        rotation: (index % 2 === 0 ? 1 : -1) * (3 + (index % 5) * 2),
-        opacity: 0,
-      });
-      timeline
-        .fromTo(card, { z: () => wide.matches ? -1700 : -1050 }, {
-          z: () => wide.matches ? 440 : 310,
-          duration: cardDuration,
-        }, start)
-        .fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "sine.inOut" }, start)
-        .to(card, { opacity: 0, duration: 0.17, ease: "sine.inOut" }, start + cardDuration - 0.17);
-    }
-    timeline
-      .fromTo(copy, { scale: 1 }, { scale: 1.08, duration: 0.74 }, 0)
-      .to(copy, { opacity: 0, duration: 0.26, ease: "sine.inOut" }, 0.74);
-    gsap.to(hint, {
-      opacity: 0,
-      ease: "none",
-      scrollTrigger: {
-        trigger: tunnel,
-        start: "top top",
-        end: "top -25%",
-        scrub: 0.32,
-      },
-    });
-
-    const panX = gsap.quickTo(plane, "x", { duration: 0.55, ease: "sine.out" });
-    const panY = gsap.quickTo(plane, "y", { duration: 0.55, ease: "sine.out" });
-    const move = (event) => {
-      if (event.pointerType !== "mouse") return;
-      const { left, top, width, height } = stage.getBoundingClientRect();
-      panX((0.5 - (event.clientX - left) / width) * 44);
-      panY((0.5 - (event.clientY - top) / height) * 44);
-    };
-    const reset = () => {
-      panX(0);
-      panY(0);
-    };
-    stage.addEventListener("pointermove", move, { passive: true });
-    stage.addEventListener("pointerleave", reset);
-    return () => {
-      stage.removeEventListener("pointermove", move);
-      stage.removeEventListener("pointerleave", reset);
-      tunnel.removeAttribute("data-projects-tunnel-active");
-    };
-  });
-  signal.addEventListener("abort", () => media.revert(), { once: true });
-}
-
 function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false }) {
   const content = panel.firstElementChild;
   const distance = () => Math.min(
     window.innerHeight * 0.085,
     Number.parseFloat(window.getComputedStyle(atPageEnd ? content : panel).paddingTop) * 0.75,
   );
-  const scroll = { trigger, start: "top bottom", scrub: 0.32, invalidateOnRefresh: true };
+  const scroll = { trigger, start: "top bottom", scrub: true, invalidateOnRefresh: true };
   panel.setAttribute("data-panel-entry", "");
   gsap.fromTo(panel, { "--panel-edge-progress": 1 }, {
     "--panel-edge-progress": 0,
@@ -147,6 +68,153 @@ function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false }) {
   return () => panel.removeAttribute("data-panel-entry");
 }
 
+// Match the reference's exponential response (per second). Lenis multiplies
+// its lerp by 60 before applying the actual elapsed time for each frame.
+const WHEEL_LERP = 6 / 60;
+const DRAG_LERP = 12 / 60;
+
+function initPageDrag(lenis, motion, signal, reel) {
+  let drag;
+  let moved = false;
+  document.addEventListener("pointerdown", event => {
+    moved = false;
+    if (event.pointerType !== "mouse" || event.button !== 0 || event.defaultPrevented ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        lenis.isStopped || document.documentElement.hasAttribute("data-preloader-active")) return;
+
+    const target = event.target;
+    const inReel = reel?.contains(target);
+    // Preserve text selection, links, form controls and dedicated drag surfaces.
+    if (!inReel && (motion.matches || !target.closest("main, footer, .portfolio-cta") ||
+        target.closest("a, button, label, input, select, textarea, [contenteditable], [role=button], dialog, [data-lenis-prevent], p, li, h1, h2, h3, h4, pre") ||
+        [...target.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()))) return;
+    drag = { id: event.pointerId, target, inReel, top: window.scrollY, y: event.clientY,
+      lastY: event.clientY, time: event.timeStamp, speed: 0 };
+  }, { signal });
+
+  document.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId || lenis.isStopped) return;
+    const distance = drag.y - event.clientY;
+    if (!moved && Math.abs(distance) < 5) return;
+    if (!moved) {
+      moved = true;
+      drag.target.setPointerCapture(event.pointerId);
+      if (drag.inReel) reel.setAttribute("data-dragging", "");
+    }
+    const elapsed = Math.max(1, event.timeStamp - drag.time);
+    const speed = (drag.lastY - event.clientY) / elapsed;
+    drag.speed += (speed - drag.speed) * (1 - Math.exp(-elapsed / 50));
+    drag.lastY = event.clientY;
+    drag.time = event.timeStamp;
+    lenis.scrollTo(drag.top + distance, { programmatic: false, lerp: DRAG_LERP, immediate: motion.matches });
+  }, { signal });
+
+  function release(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const { top, inReel, speed, time } = drag;
+    drag = null;
+    if (!moved) return;
+    if (inReel) reel.removeAttribute("data-dragging");
+    if (lenis.isStopped || motion.matches || event.type !== "pointerup") return;
+    // A pause before release removes momentum. Bound fast flicks on small screens.
+    const limit = window.innerHeight * 0.65;
+    const coast = event.timeStamp - time < 100 ? Math.max(-limit, Math.min(speed * 140, limit)) : 0;
+    lenis.scrollTo(lenis.targetScroll + coast, { programmatic: false, lerp: WHEEL_LERP });
+    if (inReel) reel.dispatchEvent(new CustomEvent("portfolio:drag-end", { detail: top }));
+  }
+  document.addEventListener("pointerup", release, { signal });
+  document.addEventListener("pointercancel", release, { signal });
+  document.addEventListener("lostpointercapture", release, { signal });
+  // A drag from the page background can cross selectable text or an image.
+  for (const type of ["selectstart", "dragstart"]) {
+    document.addEventListener(type, event => {
+      if (drag) event.preventDefault();
+    }, { signal });
+  }
+  reel?.addEventListener("click", event => {
+    if (moved && event.detail) event.preventDefault();
+  }, { capture: true, signal });
+}
+
+// The reel is part of the page. Let Lenis accumulate the entire gesture, then
+// align its projected resting position only while it is inside the gallery.
+function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
+  const slides = [...reel.children];
+  const height = () => slides[0].offsetHeight;
+  const last = () => (slides.length - 1) * height();
+  const selected = () => reel.querySelector('[aria-expanded="true"]');
+  const blocked = () => lenis.isStopped || selected() ||
+    document.documentElement.hasAttribute("data-preloader-active");
+  let timer;
+  let origin;
+
+  function cancel() {
+    clearTimeout(timer);
+    origin = undefined;
+  }
+  function settle() {
+    const start = origin;
+    cancel();
+    if (blocked() || motion.matches || lenis.targetScroll > last()) return;
+    const size = height();
+    const projected = lenis.targetScroll;
+    const nearest = Math.round(projected / size) * size;
+    // A single wheel notch or short swipe from rest should still advance.
+    // Longer gestures and reversals settle at the nearest projected slide.
+    const short = Math.abs(start - nearest) < 2 && Math.abs(projected - nearest) >= 64;
+    const target = short ? nearest + Math.sign(projected - nearest) * size : nearest;
+    lenis.scrollTo(target, { duration: 0.62, easing: SCROLL_TO_MOTION.easing });
+  }
+
+  lenis.on("virtual-scroll", ({ event, deltaY }) => {
+    if (motion.matches || event.ctrlKey || blocked()) return cancel();
+    if (event.type === "touchstart") cancel();
+    origin ??= window.scrollY;
+    if (event.type !== "touchend" && (event.type !== "wheel" || !deltaY)) return;
+    clearTimeout(timer);
+    timer = setTimeout(settle, event.type === "wheel" ? 320 : 100);
+  });
+  signal.addEventListener("abort", cancel, { once: true });
+  window.addEventListener("pagehide", cancel, { signal });
+  window.addEventListener("popstate", cancel, { signal });
+  document.addEventListener("pointerdown", cancel, { signal });
+
+  function alignSelected() {
+    cancel();
+    const slide = selected();
+    if (!slide) return;
+    finishInitialAlignment();
+    lenis.resize();
+    lenis.scrollTo(slide.offsetTop, { immediate: true, force: true });
+  }
+  document.addEventListener("portfolio:project-open", alignSelected, { signal });
+  document.addEventListener("portfolio:preloader-complete", alignSelected, { signal });
+  alignSelected();
+
+  document.addEventListener("keydown", event => {
+    cancel();
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
+        blocked() || window.scrollY > last() + 1 ||
+        (event.target !== document.body && !reel.contains(event.target))) return;
+    const index = Math.round(window.scrollY / height());
+    const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -1, PageDown: 1 }[event.key];
+    if (step && slides[index + step]) {
+      event.preventDefault();
+      const slide = slides[index + step];
+      lenis.scrollTo(slide.offsetTop);
+      if (reel.contains(document.activeElement)) slide.focus({ preventScroll: true });
+    } else if (["ArrowRight", " ", "Enter"].includes(event.key)) {
+      event.preventDefault();
+      slides[index].click();
+    }
+  }, { signal });
+
+  reel.addEventListener("portfolio:drag-end", event => {
+    origin = event.detail;
+    settle();
+  }, { signal });
+}
+
 export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (runtime) return runtime.lenis;
   const controller = new AbortController();
@@ -154,40 +222,21 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const navigationType = performance.getEntriesByType?.("navigation")[0]?.type;
-  const register = document.querySelector(".works-register");
   let multiTouch = false;
   // anchors:false gives the delegated handler exclusive ownership of fragments.
   const lenis = new Lenis({
     // Dampen continuous wheel input without restarting a timed ease on every event.
-    lerp: 0.095,
+    lerp: WHEEL_LERP,
+    syncTouchLerp: WHEEL_LERP,
     smoothWheel: !motion.matches,
     syncTouch: !motion.matches,
     autoRaf: false,
     anchors: false,
-    allowNestedScroll: true,
+    allowNestedScroll: "smooth",
     respectReducedMotion: true,
-    virtualScroll(gesture) {
-      const { event, deltaY } = gesture;
+    virtualScroll({ event }) {
       if (event.type === "touchstart") multiTouch = event.touches.length > 1;
       if (event.type.startsWith("touch") && (multiTouch || window.visualViewport?.scale > 1)) return false;
-      if (motion.matches || event.type !== "wheel" || event.ctrlKey || !deltaY ||
-          !register?.hasAttribute("data-register-scroll")) return;
-      const travel = Number.parseFloat(register.style.getPropertyValue("--register-scroll-distance"));
-      if (!(travel > 0)) return;
-      const current = window.scrollY;
-      const direction = Math.sign(deltaY);
-      const target = lenis.targetScroll;
-      const start = current + register.getBoundingClientRect().top;
-      const end = start + travel;
-      const entry = direction > 0 ? start : end;
-      const exit = direction > 0 ? end : start;
-      if (direction * (exit - current) <= 0 || direction * (target + deltaY - entry) <= 0) return;
-
-      // Limit the queue for the project register.
-      const lead = Math.max(0, direction * (entry - current)) + window.innerHeight * 0.6;
-      const available = lead - direction * (target - current);
-      // A zero delta would let the browser scroll natively while Lenis is still catching up.
-      gesture.deltaY = direction * Math.min(Math.abs(deltaY), Math.max(Number.EPSILON, available));
     },
   });
   let ticking = false;
@@ -226,8 +275,9 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   gsap.ticker.lagSmoothing(0);
   lenis.on("scroll", ScrollTrigger.update);
 
-  const projectsTunnel = document.querySelector("[data-projects-tunnel]");
-  if (projectsTunnel) initProjectsTunnel(projectsTunnel, gsap, signal);
+  const projectReel = document.querySelector("[data-project-reel]");
+  initPageDrag(lenis, motion, signal, projectReel);
+  if (projectReel) initProjectReel(projectReel, lenis, motion, signal, finishInitialAlignment);
 
   const recentWork = document.querySelector("[data-recent-work]");
   if (recentWork) {
@@ -247,7 +297,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
             trigger: card.parentElement,
             start: "top bottom",
             end: () => `top+=${preview.offsetHeight / 2} 57%`,
-            scrub: 0.35,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         })
@@ -316,7 +366,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
           trigger: workflow,
           start: "top 82%",
           end: "bottom 90%",
-          scrub: 0.45,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       });
@@ -330,7 +380,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
             trigger: step,
             start: "top 80%",
             end: "top 53%",
-            scrub: 0.4,
+            scrub: true,
           },
         });
       }
@@ -635,6 +685,12 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     else clearArrival();
   }
   return lenis;
+}
+
+// Render scroll-linked scenes in the same frame as the document moves.
+export function onSiteScroll(render) {
+  if (runtime) runtime.lenis.on("scroll", render);
+  else window.addEventListener("scroll", render, { passive: true });
 }
 
 export function requestSiteRefresh() {

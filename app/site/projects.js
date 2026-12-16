@@ -56,7 +56,9 @@ export const projects = {
   tarsx: {
     title: "TARSX Robot",
     location: "India", label: "Robotics", year: "2024",
-    href: "https://tarsx.space/",
+    href: "https://github.com/hi-yadunand/TarsX-Website",
+    image: "/images/projects/tarsx.png",
+    alt: "TARSX homepage with the project introduction and email signup",
   },
   startupGrow: {
     title: "Startup Grow",

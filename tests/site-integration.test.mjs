@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { baseRuntime, scriptsFor } from '../app/site/assets.js';
 import { boot } from '../app/site/boot.js';
+import { projects } from '../app/site/projects.js';
+import { showcase } from '../app/projects/showcase.js';
 
 const root = fileURLToPath(new URL('../out/', import.meta.url));
 const routes = ['projects', 'services', 'contact', 'privacy'];
@@ -19,6 +21,49 @@ function tags(html) {
 
 const source = name => readFileSync(path.join(root, name), 'utf8');
 const routeFor = file => file.split(/[./]/)[0].replace(/^index$/, 'home');
+
+test('the homepage lists every project with matching inline and hover images', () => {
+  const home = source('index.html');
+  assert.doesNotMatch(home, /works-wheel|works-register/);
+  const list = home.match(/<section id="all-projects"[\s\S]*?<\/section>/)?.[0];
+  assert(list);
+  const entries = tags(list);
+  const rows = entries.filter(({ tag }) => tag === 'a');
+  const images = entries.filter(({ tag }) => tag === 'img').map(({ attrs }) => attrs.src);
+  const all = Object.values(projects);
+  assert.equal(rows.length, all.length);
+  all.forEach((project, index) => {
+    assert.equal(rows[index].attrs.href, project.href);
+    assert.equal(rows[index].attrs['data-reel-index'], String(index));
+  });
+  assert.deepEqual(images, [...all, ...all].map(project => project.image));
+});
+
+test('only Projects preloads the six covers in order ending on the first slide', () => {
+  for (const file of htmlFiles) {
+    const html = source(file);
+    const isGallery = routeFor(file) === 'projects';
+    assert.equal(html.includes('data-preloader="projects"'), isGallery, file);
+    if (!isGallery) continue;
+    const intro = html.slice(html.indexOf('data-preloader="projects"'), html.indexOf('data-preloader-count'));
+    const covers = tags(intro).filter(({ tag }) => tag === 'img').map(({ attrs }) => attrs.src);
+    assert.deepEqual(covers, showcase.slice(0, 6).reverse().map(project => project.cover));
+  }
+});
+
+test('the project index exports a working link for every project before hydration', () => {
+  const html = source('projects.html');
+  const slides = tags(html).filter(({ tag, attrs }) => tag === 'a' && attrs['aria-haspopup'] === 'dialog');
+  assert.equal(slides.length, Object.keys(projects).length);
+  assert.deepEqual(showcase.map(p => p.title).sort(), Object.values(projects).map(p => p.title).sort());
+  for (const { title, href, gallery = [] } of showcase) {
+    const slide = slides.find(({ attrs }) => attrs.href === href);
+    assert(slide, title);
+    assert(slide.attrs['aria-label'].includes(title), title);
+    assert.equal(slide.attrs.target, '_blank', title);
+    for (const asset of gallery) assert(existsSync(path.join(root, asset)), asset);
+  }
+});
 
 test('every exported document loads the navigation stylesheet and schedules one shared behavior module', () => {
   for (const file of htmlFiles) {
@@ -91,7 +136,7 @@ test('shared bundle uses the installed Lenis with one instance and ticker', () =
   assert.equal((scroll.match(/gsap\.ticker\.add\(tick\)/g) || []).length, 1);
   assert(scroll.includes('autoRaf: false'));
   assert(scroll.includes('syncTouch: !motion.matches'));
-  assert(scroll.includes('allowNestedScroll: true'));
+  assert(scroll.includes('allowNestedScroll: "smooth"'));
   assert(!scroll.includes('requestAnimationFrame(tick)'));
   assert(!bundle.includes('window.lenisVersion'));
   assert(bundle.includes('a=()=>requestSiteRefresh();return document.fonts?.ready.then(a)'));

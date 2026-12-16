@@ -29,7 +29,7 @@ class Node extends Events {
   }
   focus(options) { this.focused = options; }
 }
-function fixture({ reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false, register = null } = {}) {
+function fixture({ reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
   const win = new Events(), doc = new Events(), motion = new Events(); motion.matches = reduced;
   const root = new Node(), body = new Node(), main = new Node(), target = new Node();
   if (nativeTransitions) root.setAttribute('data-native-page-transitions', '');
@@ -37,7 +37,7 @@ function fixture({ reduced = false, url = 'https://portfolio.test/index.html', t
   const location = { get href() { return current.href; }, get origin() { return current.origin; }, get pathname() { return current.pathname; }, get search() { return current.search; }, get hash() { return current.hash; }, assign(value) { assigned.push(value); }, set(value) { current = new URL(value, current); } };
   const history = { state: { existing: true }, scrollRestoration: 'auto', pushState(state, _, href) { this.state = state; entries.push(href); location.set(href); }, replaceState(state, _, href) { this.state = state; location.set(href); } };
   if (reloadTop) { root.setAttribute('data-reload-top', ''); history.scrollRestoration = 'manual'; }
-  Object.assign(doc, { documentElement: root, body, readyState: complete ? 'complete' : 'interactive', hidden: false, fonts: { status: 'loaded' }, referrer: '', getElementById: id => id === 'brief' || id === 'space id' ? target : null, getElementsByName: id => id === 'legacy' ? [target] : [], querySelector: selector => selector === 'main' ? main : selector === '.works-register' ? register : selector === '[data-menu-toggle]' ? { click() { root.removeAttribute('data-menu-open'); } } : null });
+  Object.assign(doc, { documentElement: root, body, readyState: complete ? 'complete' : 'interactive', hidden: false, fonts: { status: 'loaded' }, referrer: '', getElementById: id => id === 'brief' || id === 'space id' ? target : null, getElementsByName: id => id === 'legacy' ? [target] : [], querySelector: selector => selector === 'main' ? main : selector === '[data-menu-toggle]' ? { click() { root.removeAttribute('data-menu-open'); } } : null });
   Object.assign(win, { scrollY: 0, innerHeight: 900, scrollTo: options => { win.scrollY = options.top; }, matchMedia: () => motion });
   const requestAnimationFrame = fn => { frames.set(++sequence, fn); return sequence; };
   const cancelAnimationFrame = id => frames.delete(id);
@@ -77,11 +77,107 @@ test('one Lenis ticker handles wheel and touch while nested controls stay native
   const f = fixture();
   assert.equal(f.api.initSiteScroll({ Lenis: f.Lenis, gsap: f.gsap, ScrollTrigger: f.ScrollTrigger }), f.lenis);
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 1);
-  assert.equal(f.lenis.options.lerp, 0.095); assert.equal(f.lenis.options.autoRaf, false);
+  assert.equal(f.lenis.options.lerp, 6 / 60); assert.equal(f.lenis.options.autoRaf, false);
   assert.equal(f.lenis.options.duration, undefined, 'wheel input uses damping');
-  assert.equal(f.lenis.options.syncTouch, true); assert.equal(f.lenis.options.allowNestedScroll, true); assert.equal(f.lenis.options.anchors, false);
+  assert.equal(f.lenis.options.syncTouch, true); assert.equal(f.lenis.options.syncTouchLerp, 6 / 60);
+  assert.equal(f.lenis.options.allowNestedScroll, 'smooth'); assert.equal(f.lenis.options.anchors, false);
   [...f.callbacks][0](2); assert.equal(f.lenis.lastFrame, 2000);
   assert.equal(f.lenis.onEvent.name, 'scroll'); assert.equal(f.lenis.onEvent.fn, f.ScrollTrigger.update);
+});
+
+test('background dragging follows the pointer, bounds flicks and stops coasting after a pause', () => {
+  const f = fixture();
+  const target = {
+    childNodes: [],
+    closest: selector => selector === 'main, footer, .portfolio-cta' ? f.main : null,
+    setPointerCapture: id => assert.equal(id, 1),
+  };
+  const pointer = (type, clientY, timeStamp, extras = {}) => f.doc.fire(type, {
+    type, pointerId: 1, pointerType: 'mouse', button: 0, target, clientY, timeStamp, ...extras,
+  });
+  pointer('pointerdown', 600, 0);
+  pointer('pointermove', 599, 2);
+  assert.equal(f.lenis.calls.length, 0);
+  pointer('pointermove', 200, 30);
+  assert.equal(f.lenis.calls[0].value, 400);
+  assert.equal(f.lenis.calls[0].options.lerp, 12 / 60);
+  assert.equal(f.lenis.calls[0].options.programmatic, false);
+  f.lenis.targetScroll = 400;
+  pointer('pointerup', 200, 32);
+  assert.equal(f.lenis.calls.at(-1).value, 400 + f.win.innerHeight * 0.65);
+  assert.equal(f.lenis.calls.at(-1).options.lerp, 6 / 60);
+
+  pointer('pointerdown', 200, 1000);
+  pointer('pointermove', 500, 1050);
+  f.lenis.targetScroll = f.win.scrollY;
+  pointer('pointerup', 500, 1200);
+  assert.equal(f.lenis.calls.at(-1).value, f.lenis.targetScroll);
+
+  const count = f.lenis.calls.length;
+  for (const extras of [{ target: { closest: () => f.main } }, { shiftKey: true }, { pointerType: 'touch' }, { target: { ...target, childNodes: [{ nodeType: 3, textContent: 'Copy me' }] } }]) {
+    pointer('pointerdown', 500, 1300, extras);
+    pointer('pointermove', 200, 1350);
+    pointer('pointerup', 200, 1360);
+  }
+  f.motion.matches = true;
+  pointer('pointerdown', 500, 1400);
+  pointer('pointermove', 200, 1450);
+  assert.equal(f.lenis.calls.length, count);
+});
+
+test('the gallery follows continuous input and settles only after the final gesture', () => {
+  const f = fixture();
+  const reel = new Node();
+  reel.children = Array.from({ length: 5 }, (_, i) => ({ offsetHeight: 800, offsetTop: 800 * i }));
+  let selected = null;
+  reel.querySelector = () => selected;
+  const controller = new AbortController();
+  f.context.initProjectReel(reel, f.lenis, f.motion, controller.signal, () => {});
+  const gesture = f.lenis.onEvent.fn;
+  const wheel = deltaY => gesture({ event: { type: 'wheel' }, deltaY });
+  function settle() {
+    assert.equal(f.timers.size, 1);
+    f.timers.values().next().value.fn();
+    assert.equal(f.timers.size, 0);
+  }
+
+  wheel(100);
+  wheel(1100);
+  wheel(600);
+  assert.equal(f.lenis.calls.length, 0);
+  f.lenis.targetScroll = 1800;
+  settle();
+  assert.equal(f.lenis.calls.at(-1).value, 1600);
+
+  wheel(-100);
+  f.lenis.targetScroll = 1500;
+  settle();
+  assert.equal(f.lenis.calls.at(-1).value, 800, 'a short deliberate scroll advances from rest');
+
+  gesture({ event: { type: 'touchstart' }, deltaY: 0 });
+  gesture({ event: { type: 'touchmove' }, deltaY: 500 });
+  assert.equal(f.timers.size, 0, 'no snapping while a finger is down');
+  gesture({ event: { type: 'touchend' }, deltaY: 0 });
+  f.lenis.targetScroll = 1440;
+  settle();
+  assert.equal(f.lenis.calls.at(-1).value, 1600);
+
+  wheel(1800);
+  f.lenis.targetScroll = 3400;
+  settle();
+  assert.equal(f.lenis.calls.length, 3, 'scrolling into the footer stays uninterrupted');
+  wheel(-500);
+  selected = reel.children[3];
+  f.doc.fire('portfolio:project-open');
+  assert.equal(f.timers.size, 0);
+  assert.equal(f.lenis.calls.at(-1).value, 2400);
+  wheel(-100);
+  assert.equal(f.timers.size, 0, 'the open dialog owns its scroll');
+  selected = null;
+  f.motion.matches = true;
+  wheel(300);
+  assert.equal(f.timers.size, 0, 'reduced motion keeps native scrolling');
+  controller.abort();
 });
 
 test('the compact footer finishes the Record entrance within the available scroll distance', () => {
@@ -94,6 +190,8 @@ test('the compact footer finishes the Record entrance within the available scrol
   win.getComputedStyle = () => ({ paddingTop: '28px' });
   const clear = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true });
   const [edge, content] = tweens;
+  assert.equal(edge.to.scrollTrigger.scrub, true);
+  assert.equal(content.to.scrollTrigger.scrub, true);
   assert.equal(edge.to.scrollTrigger.end(), 'max');
   assert.equal(edge.to['--panel-edge-progress'], 0);
   assert.equal(content.target, panel.firstElementChild);
@@ -106,40 +204,13 @@ test('the compact footer finishes the Record entrance within the available scrol
   assert.equal(panel.hasAttribute('data-panel-entry'), false);
 });
 
-test('fast wheel gestures respect the project register limit and scroll through the footer', () => {
-  const register = new Node();
-  register.setAttribute('data-register-scroll', '');
-  register.style = { getPropertyValue: () => '3422px' };
-  const f = fixture({ register });
-  const start = 5000;
-  const end = start + 3422;
-  const footerStart = 12000;
-  register.getBoundingClientRect = () => ({ top: start - f.win.scrollY });
-
-  const wheel = (deltaY, { position, target = position, type = 'wheel' }) => {
-    f.win.scrollY = position;
-    f.lenis.targetScroll = target;
-    const gesture = { deltaY, event: { type } };
-    f.lenis.options.virtualScroll(gesture);
-    return gesture.deltaY;
-  };
-
-  assert.equal(wheel(3550, { position: start - 70 }), 610);
-  assert.equal(wheel(3550, { position: start + 60, target: start + 540 }), 60);
-  const saturated = wheel(3550, { position: start + 60, target: start + 600 });
-  assert.ok(saturated > 0 && saturated < 1, 'Lenis still owns a wheel event while its queue is full');
-  assert.equal(wheel(-3550, { position: end + 70 }), -610);
-  assert.equal(wheel(-100, { position: end - 400, target: end - 100 }), -100);
-  assert.equal(wheel(100, { position: end - 50 }), 100, 'the final card releases with ordinary scrolling');
-  assert.equal(wheel(3550, { position: end + 50 }), 3550);
-  assert.equal(wheel(10000, { position: start - 70 }), 610);
-  assert.equal(wheel(3550, { position: footerStart - 70 }), 3550);
-  assert.equal(wheel(-3550, { position: footerStart + 900 }), -3550);
-  assert.equal(wheel(80, { position: footerStart + 260 }), 80);
-  assert.equal(wheel(3550, { position: start - 4000 }), 3550);
-  assert.equal(wheel(3550, { position: start + 60, type: 'touchmove' }), 3550);
-  f.motion.matches = true;
-  assert.equal(wheel(3550, { position: start + 60 }), 3550);
+test('the homepage passes large wheel gestures through to Lenis without limiting travel', () => {
+  const { lenis } = fixture();
+  for (const deltaY of [3550, -3550]) {
+    const gesture = { deltaY, event: { type: 'wheel' } };
+    assert.notEqual(lenis.options.virtualScroll(gesture), false);
+    assert.equal(gesture.deltaY, deltaY);
+  }
 });
 
 test('pinch zoom and panning a zoomed page bypass touch smoothing', () => {
@@ -439,10 +510,21 @@ test('every rendered page replays its loader on reload after a previous visit', 
       f.storage.set('portfolio-page-entry', JSON.stringify({ to: f.location.href, from: 'https://portfolio.test/', at: Date.now() }));
       f.context.matchMedia = query => ({ matches: query.includes('no-preference') ? !reduced : reduced });
       vm.runInContext(script, f.context);
-      assert.equal(f.root.hasAttribute('class:loaded'), kind !== 'reload', page);
+      const galleryIntro = page.startsWith('projects') && !reduced;
+      assert.equal(f.root.hasAttribute('class:loaded'), kind !== 'reload' && !galleryIntro, page);
       assert.equal(f.root.hasAttribute('class:motion'), !reduced, page);
-      assert.equal(f.root.hasAttribute('data-site-enter'), kind === 'navigate' && !reduced, page);
+      assert.equal(f.root.hasAttribute('data-site-enter'), kind === 'navigate' && !reduced && !galleryIntro, page);
+      assert.equal(f.storage.has('portfolio-page-entry'), false, page);
     }
+  }
+});
+
+test('restoring the gallery or opening a project directly skips the cover sequence', () => {
+  for (const [type, path] of [['back_forward', '/projects'], ['navigate', '/projects/?project=zappo'], ['reload', '/projects.html?project=swarp'], ['navigate', '/projects#all-projects']]) {
+    const f = fixture({ type, url: 'https://portfolio.test' + path });
+    f.context.matchMedia = query => ({ matches: query.includes('no-preference') });
+    vm.runInContext(boot, f.context);
+    assert(f.root.hasAttribute('class:loaded'), path);
   }
 });
 

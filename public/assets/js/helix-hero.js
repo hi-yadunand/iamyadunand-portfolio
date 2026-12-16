@@ -1,3 +1,5 @@
+import { onSiteScroll } from "./site-scroll.js";
+
 const hero = document.querySelector('[data-helix-hero]');
 
 if (hero) initHelixHero(hero);
@@ -143,7 +145,7 @@ function initHelixHero(hero) {
     measure();
   }
 
-  window.addEventListener('scroll', queueDraw, { passive: true });
+  onSiteScroll(draw);
   window.addEventListener('pageshow', queueDraw);
   document.addEventListener('portfolio:preloader-complete', playIntro, { once: true });
   motion.addEventListener('change', syncMotion);

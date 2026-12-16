@@ -67,8 +67,32 @@ function initWaves(canvas, gl) {
   let pointerY = 0;
   let presence = 0;
   let hovering = false;
+  // The five-sample wave shader can monopolize a frame on slower GPUs.
+  // Scale only its drawing buffer, leaving the CSS size and other layers alone.
+  const minPixels = 30000;
+  const maxPixels = 2200000;
+  let budget = 300000;
+  let ceiling = maxPixels;
+  let slowFrames = 0;
+  let fastFrames = 0;
+
+  function adaptResolution(ms) {
+    const pixels = canvas.width * canvas.height;
+    slowFrames = ms > 24 ? slowFrames + 1 : 0;
+    fastFrames = ms < 20 ? fastFrames + 1 : 0;
+    if (slowFrames >= 4 && budget > minPixels) {
+      budget = Math.max(minPixels, pixels * Math.min(0.6, 16 / ms));
+      // Leave room to recover after startup without retrying the failed size.
+      ceiling = Math.max(budget, Math.min(ceiling, pixels * 0.75));
+    } else if (fastFrames >= 30 && budget < ceiling && pixels >= budget * 0.99) {
+      budget = Math.min(ceiling, budget * 2);
+    } else return;
+    slowFrames = fastFrames = 0;
+    resizeBuffer();
+  }
 
   function draw(now) {
+    if (previousTime && !motion.matches) adaptResolution(now - previousTime);
     const elapsed = previousTime ? Math.min((now - previousTime) / 1000, 0.1) : 0;
     previousTime = now;
     seconds += elapsed;
@@ -78,18 +102,23 @@ function initWaves(canvas, gl) {
     frame = motion.matches ? 0 : requestAnimationFrame(draw);
   }
 
-  function sync() {
-    cancelAnimationFrame(frame);
-    previousTime = 0;
-    if (!visible || document.hidden || !render) return;
+  function resizeBuffer() {
     const { clientWidth, clientHeight } = canvas;
-    if (!clientWidth || !clientHeight) return;
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2200000 / (clientWidth * clientHeight)));
-    const width = Math.round(clientWidth * ratio);
-    const height = Math.round(clientHeight * ratio);
+    if (!clientWidth || !clientHeight) return false;
+    const pixels = motion.matches ? maxPixels : budget;
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(pixels / (clientWidth * clientHeight)));
+    const width = Math.max(1, Math.round(clientWidth * ratio));
+    const height = Math.max(1, Math.round(clientHeight * ratio));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    return true;
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    previousTime = slowFrames = fastFrames = 0;
+    if (!visible || document.hidden || !render || !resizeBuffer()) return;
     frame = requestAnimationFrame(draw);
   }
 

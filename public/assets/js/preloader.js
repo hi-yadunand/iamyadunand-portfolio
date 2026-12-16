@@ -1,8 +1,42 @@
 // Shares the existing GSAP runtime and first-visit gate with the page reveal.
 const pageRevealEase = value => (1 - Math.cos(Math.PI * value)) / 2;
 
+function projectSequence(timeline, gsap, cards, images, counter, wide, expandAt) {
+  const scale = wide ? 0.75 : 335 / 375;
+  const mask = counter.parentElement;
+  const progress = { value: 0 };
+  gsap.set(images, { scale });
+  gsap.set(cards, {
+    opacity: 1,
+    clipPath: `inset(${(1 - scale) * 50}%)`,
+    yPercent: index => (index + 1) * (wide ? 100 : -200),
+  });
+  timeline.to(cards, {
+    yPercent: index => (cards.length - 1 - index) * (wide ? -100 : 100),
+    duration: 3, ease: 'power3.inOut',
+  }, 0).to(cards, {
+    clipPath: 'inset(0%)', duration: 1.15, ease: 'expo.inOut',
+  }, expandAt).to(images, {
+    scale: 1, duration: 1, ease: 'power4.inOut',
+  }, expandAt);
+
+  if (wide) {
+    timeline.to(mask, {
+      y: () => mask.offsetHeight - mask.parentElement.offsetHeight,
+      duration: 2.5, ease: 'power2.inOut',
+    }, 0).to(progress, {
+      value: 100, duration: 2.5, ease: 'power2.inOut',
+      onUpdate: () => { counter.textContent = String(Math.round(progress.value)).padStart(2, '0') + '%'; },
+    }, 0).to(counter, {
+      yPercent: -100, opacity: 0, duration: 0.4, ease: 'power3.in',
+    }, 2.3);
+  }
+}
+
 export function animatePreloader(loader, gsap, refresh = () => {}) {
   const root = loader.ownerDocument.documentElement;
+  const projects = loader.dataset?.preloader === 'projects';
+  const wide = projects && matchMedia('(min-width: 1024px)').matches;
   root.setAttribute('data-preloader-active', '');
   const cards = [...loader.querySelectorAll('[data-preloader-card]')];
   const images = [...loader.querySelectorAll('[data-preloader-card] img')];
@@ -11,18 +45,20 @@ export function animatePreloader(loader, gsap, refresh = () => {}) {
   const header = loader.ownerDocument.querySelector('[data-header]');
   const rotations = [7, -7, 4, -4];
   const cardMotion = { duration: 0.78, stagger: 0.4, ease: 'sine.inOut' };
-  const revealAt = Math.max(1.55, 0.56 + (cards.length - 1) * cardMotion.stagger);
-  const revealDuration = 0.76;
-  const snapshots = [page, header].filter(Boolean).map(element => ({
+  const revealAt = projects ? (wide ? 2.3 : 2.5) : Math.max(1.55, 0.56 + (cards.length - 1) * cardMotion.stagger);
+  const revealDuration = projects ? 1.15 : 0.76;
+  const snapshots = (projects ? [] : [page, header]).filter(Boolean).map(element => ({
     element, style: element.getAttribute('style'),
   }));
   const progress = { value: 0 };
   let finished = false;
   let timeline;
+  let imageDeadline;
   const finish = () => {
     if (finished) return;
     finished = true;
     clearTimeout(fallback);
+    clearTimeout(imageDeadline);
     timeline?.kill();
     loader.style.display = 'none';
     snapshots.forEach(({ element, style }) => {
@@ -34,8 +70,21 @@ export function animatePreloader(loader, gsap, refresh = () => {}) {
     refresh();
   };
   // Restore the page as well as the overlay if animation execution stops.
-  const fallback = setTimeout(finish, (revealAt + revealDuration + 0.45) * 1000);
-  timeline = gsap.timeline({ onComplete: finish });
+  const imageWait = projects ? 900 : 0;
+  const fallback = setTimeout(finish, imageWait + (revealAt + revealDuration + 0.45) * 1000);
+  timeline = gsap.timeline({ onComplete: finish, paused: projects });
+
+  if (projects) {
+    projectSequence(timeline, gsap, cards, images, counter, wide, revealAt);
+    // Give the covers time to decode without stranding visitors on slow connections.
+    const deadline = new Promise(resolve => { imageDeadline = setTimeout(resolve, imageWait); });
+    const decoded = Promise.allSettled(images.map(image => image.decode()));
+    Promise.race([decoded, deadline]).then(() => {
+      clearTimeout(imageDeadline);
+      if (!finished) timeline.play();
+    });
+    return revealAt;
+  }
 
   gsap.set(cards, { scale: 0, rotation: 0, force3D: true });
   gsap.set(images, { scale: 2, opacity: 0, force3D: true });

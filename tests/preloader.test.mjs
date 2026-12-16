@@ -6,9 +6,10 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../public/assets/js/preloader.js', import.meta.url), 'utf8');
 const bundle = readFileSync(new URL('../public/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js', import.meta.url), 'utf8');
 
-function animationFixture() {
-  const cards = [{}, {}, {}, {}], images = [{}, {}, {}, {}];
-  const counter = { textContent: '0%' };
+function animationFixture({ projects = false, wide = true } = {}) {
+  const cards = Array.from({ length: projects ? 6 : 4 }, () => ({}));
+  const images = cards.map(() => ({ decode: () => Promise.resolve() }));
+  const counter = { textContent: '0%', parentElement: { offsetHeight: 12, parentElement: { offsetHeight: 720 } } };
   const node = (initial = null) => ({
     value: initial,
     getAttribute() { return this.value; },
@@ -17,6 +18,7 @@ function animationFixture() {
   });
   const page = node('color: red'), header = node(), root = node(), events = [];
   const loader = {
+    dataset: { preloader: projects ? 'projects' : '' },
     style: {},
     ownerDocument: { documentElement: root, querySelector: selector => selector === 'main' ? page : header,
       dispatchEvent(event) { events.push({ type: event.type, pageStyle: page.value, active: root.value }); } },
@@ -24,8 +26,9 @@ function animationFixture() {
     querySelector: () => counter,
   };
   const tweens = [], setup = [], timers = new Map();
-  let completed, refreshed = 0, killed = 0;
+  let completed, refreshed = 0, killed = 0, timerId = 0, played = 0;
   const timeline = {
+    play() { played++; },
     to(target, vars, at) { tweens.push({ target, vars, at }); return this; },
     kill() { killed++; },
   };
@@ -38,13 +41,43 @@ function animationFixture() {
   };
   const context = vm.createContext({
     loader, gsap, Event, refresh: () => refreshed++,
-    setTimeout(fn, delay) { timers.set(1, { fn, delay }); return 1; },
+    matchMedia: () => ({ matches: wide }),
+    setTimeout(fn, delay) { timers.set(++timerId, { fn, delay }); return timerId; },
     clearTimeout(id) { timers.delete(id); },
   });
   const delay = vm.runInContext(source.replace('export ', '') + '\nanimatePreloader(loader, gsap, refresh);', context);
   return { cards, images, counter, page, header, root, events, loader, tweens, setup, timers, delay,
-    complete: () => completed(), get refreshed() { return refreshed; }, get killed() { return killed; } };
+    complete: () => completed(), get refreshed() { return refreshed; }, get killed() { return killed; }, get played() { return played; } };
 }
+
+test('Projects moves the covers into place without transforming the gallery or header', async () => {
+  for (const wide of [true, false]) {
+    const f = animationFixture({ projects: true, wide });
+    assert.equal(f.played, 0);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.played, 1);
+    assert.equal(f.page.value, 'color: red');
+    assert.equal(f.header.value, null);
+    const start = f.setup.find(set => set.target[0] === f.cards[0]);
+    const move = f.tweens.find(tween => typeof tween.vars.yPercent === 'function');
+    assert.equal(start.vars.yPercent(0), wide ? 100 : -200);
+    assert.equal(move.vars.yPercent(0), wide ? -500 : 500);
+    assert(move.vars.yPercent(5) === 0);
+    assert.equal(f.tweens.find(tween => tween.vars.clipPath).at, wide ? 2.3 : 2.5);
+    const count = f.tweens.find(tween => tween.vars.onUpdate);
+    assert.equal(Boolean(count), wide);
+    if (wide) {
+      count.target.value = 7;
+      count.vars.onUpdate();
+      assert.equal(f.counter.textContent, '07%');
+      assert.equal(f.tweens.find(tween => tween.target === f.counter.parentElement).vars.y(), -708);
+    }
+    f.complete();
+    assert.equal(f.timers.size, 0);
+    assert.equal(f.events.length, 1);
+    assert.equal(f.loader.style.display, 'none');
+  }
+});
 
 test('loader counter reaches 100% and completion restores authored page styles', () => {
   const f = animationFixture();
