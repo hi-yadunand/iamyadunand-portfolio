@@ -55,10 +55,12 @@
 
 .portfolio-cta__scene {
   padding-block: min(6svh, 5rem);
+  padding-bottom: clamp(7rem, 20svh, 9rem);
 }
 
 .portfolio-cta h2 {
   font-size: min(var(--text-display-xl), 19svh);
+  text-align: center;
 }
 
 @media (max-width: 46rem) and (orientation: portrait) {
@@ -96,6 +98,13 @@
 
   .portfolio-cta__scene > div {
     margin-top: 6svh;
+  }
+}
+
+@media (max-height: 32rem) and (orientation: landscape) {
+  .portfolio-cta__scene {
+    padding-block: clamp(2.5rem, 10svh, 4.5rem);
+    padding-bottom: clamp(6rem, 20svh, 8rem);
   }
 }
 
