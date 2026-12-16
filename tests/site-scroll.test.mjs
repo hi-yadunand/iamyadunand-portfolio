@@ -189,32 +189,54 @@ test('the gallery follows continuous input and settles only after the final gest
   controller.abort();
 });
 
-test('the compact footer finishes the Record entrance within the available scroll distance', () => {
+test('All projects expands over 48% of the viewport and returns to normal flow', () => {
+  const { context, gsap } = fixture();
+  const index = new Node();
+  index.parentElement = new Node();
+  let entry;
+  gsap.set = (target, styles) => {
+    assert.equal(target, index.parentElement);
+    target.style = styles;
+  };
+  gsap.fromTo = (target, from, to) => { entry = { target, from, to }; };
+  context.animateProjectIndex(gsap, index);
+  const { target, from, to } = entry;
+  assert.equal(target, index);
+  assert.equal(index.parentElement.style.paddingTop, '32dvh');
+  assert.equal(from.y, '-32dvh');
+  assert.equal(to.y, '0dvh');
+  assert.equal(from.scale, 0.7);
+  assert.equal(from['--project-inset'], 1);
+  assert.equal(to.scale, 1);
+  assert.equal(to['--project-inset'], 0);
+  assert.equal(to.clearProps, 'transform');
+  assert.equal(to.scrollTrigger.trigger, index.parentElement);
+  assert.equal(to.scrollTrigger.start, 'top 16%');
+  assert.equal(to.scrollTrigger.end, 'top -32%');
+  assert.equal(to.scrollTrigger.scrub, true);
+});
+
+test('the record slides at full width and the footer finishes at the end of the page', () => {
   const { context, gsap, win } = fixture();
   const panel = new Node();
   panel.firstElementChild = new Node();
-  panel.offsetHeight = 350;
   const tweens = [];
   gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
   win.getComputedStyle = () => ({ paddingTop: '28px' });
-  const clear = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true });
-  const [edge, content] = tweens;
-  assert.equal(edge.to.scrollTrigger.scrub, true);
-  assert.equal(content.to.scrollTrigger.scrub, true);
-  assert.equal(edge.to.scrollTrigger.end(), 'max');
-  assert.equal(edge.to['--panel-edge-progress'], 0);
+  const incoming = new Node();
+  context.animatePanelEntry(gsap, panel, { trigger: incoming });
+  assert.equal(tweens.length, 1);
+  const [content] = tweens;
   assert.equal(content.target, panel.firstElementChild);
   assert.equal(content.from.y(), 21);
-  assert.equal(content.to.y, 0);
-  assert.equal(content.to.scrollTrigger.end, 'max');
-  panel.offsetHeight = 700;
-  assert.equal(edge.to.scrollTrigger.end(), 'top 30%');
-  clear();
-  assert.equal(panel.hasAttribute('data-panel-entry'), false);
+  assert.equal(content.to.y(), -21);
+  assert.equal(content.to.scrollTrigger.trigger, incoming);
+  assert.equal(content.to.scrollTrigger.scrub, true);
+  assert.equal(content.to.scrollTrigger.end, 'bottom top');
 
   tweens.length = 0;
   const backdrop = new Node();
-  const clearFooter = context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true, edge: false, backdrop });
+  context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true, backdrop });
   assert.equal(tweens.length, 2);
   assert.equal(tweens[0].target, panel.firstElementChild);
   assert.equal(tweens[0].from.y(), 21);
@@ -228,8 +250,6 @@ test('the compact footer finishes the Record entrance within the available scrol
   assert.equal(glass.to.scrollTrigger.start, 'top bottom');
   assert.equal(glass.to.scrollTrigger.end, 'max');
   assert.equal(glass.to.scrollTrigger.scrub, true);
-  assert.equal(panel.hasAttribute('data-panel-entry'), false, 'the footer is never clipped or inset');
-  clearFooter();
 });
 
 test('the homepage passes large wheel gestures through to Lenis without limiting travel', () => {

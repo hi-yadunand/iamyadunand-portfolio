@@ -66,10 +66,11 @@ test('restored scroll positions keep the compact brand and menu available', () =
   assert(!attributes.has('data-hidden'));
 });
 
-test('the menu follows the shared scroll lock and native cancellation', () => {
+test('the menu follows the shared scroll lock and native cancellation', async () => {
   const controller = new AbortController();
   let sync;
   let open = false;
+  let animations = [];
   const content = { scrollTop: 120 };
   const close = {
     focus() { this.focused = true; },
@@ -79,6 +80,7 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
     open: false,
     showModal() { this.open = true; },
     close() { this.open = false; },
+    getAnimations: () => animations,
     getBoundingClientRect: () => ({ left: 100, right: 600, top: 20, bottom: 300 }),
     querySelector: selector => selector === '.menu-content' ? content : close,
   });
@@ -102,6 +104,16 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
   sync();
   assert(menu.open && close.focused);
   assert.equal(content.scrollTop, 0);
+  let finish;
+  const finished = new Promise(resolve => { finish = resolve; });
+  animations = [{ transitionProperty: 'grid-template-rows', finished }];
+  close.click();
+  assert(menu.open, 'the compact bar stays hidden during the collapse');
+  finish();
+  await finished;
+  assert(!menu.open, 'the modal closes when the collapse finishes');
+  open = true;
+  sync();
   const click = new Event('click');
   Object.defineProperty(click, 'target', {
     value: { closest: selector => selector === 'a[href]' ? new URL('/services', location) : null },
@@ -111,6 +123,7 @@ test('the menu follows the shared scroll lock and native cancellation', () => {
   sync();
   assert(!menu.open);
   assert(rootAttributes.has('data-menu-instant'), 'page links disable the menu close animation');
+  animations = [];
   open = true;
   sync();
   assert.equal(rootAttributes.has('data-menu-instant'), false, 'opening the menu restores its animation');

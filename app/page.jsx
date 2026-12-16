@@ -118,35 +118,6 @@ export default function HomePage() {
         <div>
           <SelectedProjects />
         </div>
-        <div>
-          <section data-band="" data-band-reveal="0.7" className="drone-band relative mt-24 md:mt-40" style={{"--text-display-2xl": "clamp(2.25rem, 10.5vw, 12rem)"}}>
-            <h2 className="sr-only">I fly. I build. I explore.</h2>
-            <div data-drone-services="" data-drone-band="" className="sticky top-0 h-svh overflow-hidden">
-              <div data-drone-headline="" aria-hidden="true" className="display pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-display-2xl text-ink">
-                <span data-band-a="" className="block">I fly. I build.</span>
-                <span data-band-b="" className="block">I explore.</span>
-              </div>
-              <div data-band-window="" className="absolute inset-0 overflow-hidden bg-ink">
-                <div data-band-media="" className="absolute inset-0 drone-band__backdrop">
-                  <div className="drone-band__shadow" aria-hidden="true" />
-                </div>
-                <div data-drone-stage="" className="drone-band__stage" role="img" aria-label="Interactive 3D drone hovering in a charcoal studio, tilting as you move your pointer">
-                  <canvas data-drone-canvas="" aria-hidden="true" />
-                  <p className="drone-band__status" role="status">
-                    <span className="drone-band__loading">Loading 3D drone…</span>
-                    <span className="drone-band__error">3D view unavailable.</span>
-                  </p>
-                </div>
-                <div data-drone-headline="" aria-hidden="true" className="display pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-display-2xl text-white">
-                  <span data-band-a="" className="block">I fly. I build.</span>
-                  <span data-band-b="" className="block">I explore.</span>
-                </div>
-                <p className="drone-band__caption">A different way to experience the sky / <span className="text-signal">AIRVON V1</span></p>
-                <p className="drone-band__description">I build what I’m curious about robots, drones, digital experiences, and everything in between.</p>
-              </div>
-            </div>
-          </section>
-        </div>
         <div data-record-transition="">
           <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
@@ -226,8 +197,8 @@ export default function HomePage() {
             </section>
           </div>
         </div>
-        <div>
-          <section id="all-projects" className="mt-20 scroll-mt-24 md:mt-32" aria-labelledby="all-projects-title">
+        <div className="bg-ink">
+          <section id="all-projects" className="project-index scroll-mt-24" aria-labelledby="all-projects-title">
             <div className="shell">
               <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 pt-3">
                 <span className="text-signal" aria-hidden="true">A–08</span>

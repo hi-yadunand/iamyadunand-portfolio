@@ -70,9 +70,19 @@ function bindMenu(menu, root, signal) {
       menu.showModal();
       menu.querySelector('.menu-content').scrollTop = 0;
       menu.querySelector('.menu-close').focus({ preventScroll: true });
-    } else {
-      menu.close();
+      return;
     }
+
+    // The toggle sets inert first. Keep the modal in the top layer while it
+    // collapses so the compact header never shows through the glass.
+    const exit = !root.hasAttribute('data-menu-instant') && menu.getAnimations()
+      .find(animation => animation.transitionProperty === 'grid-template-rows');
+    if (!exit) return menu.close();
+
+    const finish = () => {
+      if (menu.open && !root.hasAttribute('data-menu-open')) menu.close();
+    };
+    exit.finished.then(finish, finish);
   }
 
   function dismiss() {

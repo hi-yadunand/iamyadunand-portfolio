@@ -3,7 +3,7 @@ export const baseRuntime = "/_astro/BaseLayout.astro_astro_type_script_index_0_l
 
 const commonFooter = ["portfolio-footer", "footer-halftone"];
 const routeModules = {
-  home: ["helix-hero", "hero-waves", ...commonFooter, "testimonial-marquee", "drone-loader"],
+  home: ["helix-hero", "hero-waves", ...commonFooter, "testimonial-marquee"],
   work: commonFooter,
   services: ["service-cards", ...commonFooter],
   contact: [...commonFooter, "contact-gradient-ascii", "contact-form"],
@@ -26,7 +26,7 @@ export function scriptsFor(page) {
 
 const routeStyles = {
   home: [
-    "drone-band", "project-cards",
+    "project-cards",
     "https://fonts.googleapis.com/css2?family=Anton&display=swap",
     "helix-hero", "code-thrive-highlight", "record", "portfolio-footer", "testimonial-marquee", "workflow",
   ],

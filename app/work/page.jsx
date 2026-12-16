@@ -11,7 +11,7 @@ export default function WorkPage() {
     <SiteFrame page="work">
       <main id="all-projects">
         <PageIntro
-          title="Work"
+          title="What I’ve built"
           label={`${showcase.length} projects`}
           description="My work ranges from a photographer’s portfolio to a sports booking app and a robot that talks back."
         >

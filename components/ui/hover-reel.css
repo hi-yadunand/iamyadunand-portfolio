@@ -1,3 +1,22 @@
+.project-index {
+  --project-inset: 0;
+  --project-corner-x: calc(var(--corner-panel-x) * var(--project-inset));
+  --project-corner-y: calc(var(--corner-panel-y) * var(--project-inset));
+  min-height: 100dvh;
+  padding-top: 5rem;
+  background: var(--color-page);
+  /* Extend the scaled white panel to the viewport bottom on tall screens. */
+  box-shadow: 0 calc(20dvh * var(--project-inset)) var(--color-page);
+  transform-origin: top center;
+  border-radius: var(--project-corner-x) var(--project-corner-x) 0 0 /
+    var(--project-corner-y) var(--project-corner-y) 0 0;
+  corner-shape: squircle;
+}
+
+@media (min-width: 48rem) {
+  .project-index { padding-top: 8rem; }
+}
+
 .hover-reel {
   /* Estrela's desktop grid uses 144 units across the viewport. */
   --reel-unit: calc(100vw / 144);

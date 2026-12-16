@@ -44,24 +44,13 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
-function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, edge = true, backdrop }) {
+function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, backdrop }) {
   const content = panel.firstElementChild;
   const distance = () => Math.min(
     window.innerHeight * 0.085,
     Number.parseFloat(window.getComputedStyle(atPageEnd ? content : panel).paddingTop) * 0.75,
   );
   const scroll = { trigger, start: "top bottom", scrub: true, invalidateOnRefresh: true };
-  if (edge) {
-    panel.setAttribute("data-panel-entry", "");
-    gsap.fromTo(panel, { "--panel-edge-progress": 1 }, {
-      "--panel-edge-progress": 0,
-      ease: "none",
-      scrollTrigger: {
-        ...scroll,
-        end: () => atPageEnd && panel.offsetHeight < window.innerHeight * 0.7 ? "max" : "top 30%",
-      },
-    });
-  }
   gsap.fromTo(content, { y: distance }, {
     y: atPageEnd ? 0 : () => -distance(),
     ease: "none",
@@ -74,9 +63,31 @@ function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, edge = tru
       scrollTrigger: { ...scroll, end: "max" },
     });
   }
-  return () => {
-    if (edge) panel.removeAttribute("data-panel-entry");
-  };
+}
+
+function animateProjectIndex(gsap, index) {
+  // Spread the same 16% approach over 48% of the viewport. The offset
+  // cancels the extra space on entry and reaches zero at normal page flow.
+  const extraTravel = 32;
+  gsap.set(index.parentElement, { paddingTop: `${extraTravel}dvh` });
+  gsap.fromTo(index, {
+    y: `-${extraTravel}dvh`,
+    scale: 0.7,
+    "--project-inset": 1,
+  }, {
+    y: "0dvh",
+    scale: 1,
+    "--project-inset": 0,
+    clearProps: "transform",
+    ease: "none",
+    scrollTrigger: {
+      trigger: index.parentElement,
+      start: "top 16%",
+      end: `top -${extraTravel}%`,
+      scrub: true,
+      invalidateOnRefresh: true,
+    },
+  });
 }
 
 // Match the reference's exponential response (per second). Lenis multiplies
@@ -422,7 +433,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       resize?.observe(outgoing);
       window.addEventListener("resize", measure);
 
-      const clearEntry = animatePanelEntry(gsap, record, { trigger: incoming });
+      animatePanelEntry(gsap, record, { trigger: incoming });
 
       const revealFocusedService = (event) => {
         const top = incoming.getBoundingClientRect().top;
@@ -432,7 +443,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       };
       outgoing.addEventListener("focusin", revealFocusedService);
       return () => {
-        clearEntry();
         resize?.disconnect();
         window.removeEventListener("resize", measure);
         outgoing.removeEventListener("focusin", revealFocusedService);
@@ -443,12 +453,19 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
+  const projectIndex = document.querySelector(".project-index");
+  if (projectIndex) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => animateProjectIndex(gsap, projectIndex));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
   const footer = document.querySelector("[data-profile-footer]");
   if (footer) {
     const backdrop = document.querySelector("[data-footer-backdrop]");
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () =>
-      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true, edge: false, backdrop })
+      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true, backdrop })
     );
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }

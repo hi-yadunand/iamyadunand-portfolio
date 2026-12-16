@@ -152,21 +152,8 @@
   clip-path: var(--corner-clip, inset(0 round var(--corner-clip-radius-x) / var(--corner-clip-radius-y)));
 }
 
-[data-panel-entry] {
-  --corner-inset-x: calc(clamp(1rem, 4vw, 5rem) * var(--panel-edge-progress, 0));
-  --corner-inset-top: 0px;
-  --corner-inset-bottom: 0px;
-  --corner-clip-radius-x: calc(var(--corner-page-x) * var(--panel-edge-progress, 0));
-  --corner-clip-radius-y: calc(var(--corner-page-y) * var(--panel-edge-progress, 0));
-  --corner-clip-bottom-radius-x: 0px;
-  --corner-clip-bottom-radius-y: 0px;
-  clip-path: var(--corner-clip, inset(0 var(--corner-inset-x) round
-    var(--corner-clip-radius-x) var(--corner-clip-radius-x) 0 0 /
-    var(--corner-clip-radius-y) var(--corner-clip-radius-y) 0 0));
-}
-
 @supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
-  :where(html[data-site-enter] body, html[data-site-leaving] body, [data-panel-entry]),
+  :where(html[data-site-enter] body, html[data-site-leaving] body),
   ::view-transition-old(root), ::view-transition-new(root) {
     --clip-left: var(--corner-inset-x, 0px);
     --clip-right: calc(100% - var(--clip-left));
