@@ -18,7 +18,7 @@ export function SelectedProjects() {
         <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
           <p className="flex gap-4">
             <span className="text-signal">A–03</span>
-            <span>Selected projects</span>
+            <span>Recent Works</span>
           </p>
         </Reveal>
         <BlurReveal as="h2" id="selected-projects-title" inView waitForPreloader className="display mt-10 text-display-xl md:mt-16">Recent work</BlurReveal>

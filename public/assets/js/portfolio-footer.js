@@ -1,4 +1,13 @@
 const footer = document.querySelector("[data-profile-footer]");
+const backdrop = document.querySelector("[data-footer-backdrop]");
+
+if (backdrop && "ResizeObserver" in window) {
+  // The contact form can grow after load, including when the message field is resized.
+  new ResizeObserver(() => {
+    backdrop.style.setProperty("--backdrop-height", `${backdrop.offsetHeight}px`);
+  }).observe(backdrop, { box: "border-box" });
+}
+
 const video = footer?.querySelector("[data-profile-video]");
 if (video) {
   // Metadata keeps the existing opening frame. Fetch the complete clip before

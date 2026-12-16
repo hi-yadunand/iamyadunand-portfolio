@@ -172,7 +172,7 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('the call to action directly precedes the footer except on Contact', () => {
+test('every footer slides over the call to action or the Contact form', () => {
   for (const file of htmlFiles) {
     const route = routeFor(file);
     const html = source(file);
@@ -180,9 +180,12 @@ test('the call to action directly precedes the footer except on Contact', () => 
     assert.doesNotMatch(html, /data-footer-portal|data-footer-reveal-stage/, file);
     const panels = html.match(/<section class="portfolio-cta\b[^>]*>[\s\S]*?<\/section>/g) ?? [];
     assert.equal(panels.length, route === 'contact' ? 0 : 1, file);
+    assert.equal(html.match(/\sdata-footer-backdrop=""/g)?.length, 1, file);
     if (route === 'contact') {
+      assert.match(html, /<main\b[^>]*\bdata-footer-backdrop\b/, file);
       assert.match(html, /<\/main>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
     } else {
+      assert.match(panels[0], /^<section\b[^>]*\bdata-footer-backdrop\b/, file);
       assert.match(html, /<\/section>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
       assert(panels[0].includes('href="/contact#brief"'), file);
       assert(panels[0].includes(route === 'projects' ? 'href="#all-projects"' : 'href="/projects"'), file);

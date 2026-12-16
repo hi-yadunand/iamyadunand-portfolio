@@ -17,19 +17,25 @@
   object-fit: contain;
 }
 
-.portfolio-cta {
-  position: sticky;
-  top: 0;
-  z-index: 0;
-  display: grid;
-  align-items: center;
+[data-footer-backdrop] {
+  position: relative;
   min-height: 100svh;
-  padding-top: min(14svh, 7rem);
-  background: var(--color-page);
+  z-index: 0;
 }
 
-.portfolio-cta:has(:focus-visible) {
-  position: relative;
+@media (prefers-reduced-motion: no-preference) {
+  [data-footer-backdrop]:not(:has(:focus-visible)) {
+    position: sticky;
+    /* Let tall content scroll to its end before the footer slides over it. */
+    top: min(0px, calc(100dvh - var(--backdrop-height)));
+  }
+}
+
+.portfolio-cta {
+  display: grid;
+  align-items: center;
+  padding-top: min(14svh, 7rem);
+  background: var(--color-page);
 }
 
 .portfolio-cta__scene {
@@ -38,10 +44,6 @@
 
 .portfolio-cta h2 {
   font-size: min(var(--text-display-xl), 19svh);
-}
-
-.portfolio-cta + [data-profile-footer] {
-  z-index: 1;
 }
 
 @media (max-width: 46rem) and (orientation: portrait) {
@@ -84,6 +86,7 @@
 
 [data-profile-footer] {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: clamp(34rem, 76vh, 55rem);

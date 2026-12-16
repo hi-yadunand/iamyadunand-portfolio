@@ -10,7 +10,7 @@ const links = [
 function Dots() {
   return (
     <span className="nav-dots" aria-hidden="true">
-      <i /><i /><i /><i /><i /><i /><i /><i /><i />
+      <i /><i /><i />
     </span>
   );
 }

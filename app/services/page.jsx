@@ -3,6 +3,7 @@ import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "../site/site-frame";
+import { PageIntro } from "../site/page-intro";
 import { pageMetadata } from "../site/metadata";
 
 export const metadata = pageMetadata.services;
@@ -11,24 +12,17 @@ export default function ServicesPage() {
   return (
     <SiteFrame page="services">
       <main>
-        <div>
-          <section data-nav-intro="" className="pt-28 md:pt-36">
-            <div className="shell">
-              <BlurReveal as="h1" waitForPreloader className="display text-display-2xl">What I do</BlurReveal>
-              <div data-load="" className="mt-8 grid gap-4 pt-3 md:mt-12 md:grid-cols-12">
-                <p className="label md:col-span-6">Services</p>
-                <p className="max-w-xl text-lg leading-[1.25] tracking-[-0.02em] md:col-span-6 md:text-xl">I help bring ideas to life through product and UI/UX design, web development, frontend engineering, branding, and SEO.</p>
-              </div>
+        <PageIntro
+          title="What I do"
+          label="Services"
+          description="I help bring ideas to life through product and UI/UX design, web development, frontend engineering, branding, and SEO."
+        >
+          <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:aspect-[21/9]">
+            <div data-parallax="8" className="absolute inset-0">
+              <img src="/images/illustrations/letscode.jpg" sizes="100vw" alt="Person working at a laptop under purple lighting" width="3000" height="1816" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
             </div>
-            <div className="mt-10 md:mt-16">
-              <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:aspect-[21/9]">
-                <div data-parallax="8" className="absolute inset-0">
-                  <img src="/images/illustrations/letscode.jpg" sizes="100vw" alt="Person working at a laptop under purple lighting" width="3000" height="1816" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover " />
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
+          </div>
+        </PageIntro>
         <div>
           <section className="mt-24 md:mt-40" aria-labelledby="services-title">
             <div className="shell">

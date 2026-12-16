@@ -15,7 +15,7 @@ const budgetOptions = [
 export default function ContactPage() {
   return (
     <SiteFrame page="contact">
-      <main data-dark="" className="contact-page">
+      <main data-dark="" data-footer-backdrop="" className="contact-page">
         <div data-gradient-ascii="" className="gradient-ascii-container" aria-hidden="true">
           <canvas className="gradient-ascii-canvas" />
         </div>

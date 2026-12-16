@@ -144,8 +144,8 @@ function initPageDrag(lenis, motion, signal, reel) {
 // align its projected resting position only while it is inside the gallery.
 function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
   const slides = [...reel.children];
-  const height = () => slides[0].offsetHeight;
-  const last = () => (slides.length - 1) * height();
+  // Slide offsets are local to the positioned showcase below the page intro.
+  const topOf = slide => Math.round(window.scrollY + slide.getBoundingClientRect().top);
   const selected = () => reel.querySelector('[aria-expanded="true"]');
   const blocked = () => lenis.isStopped || selected() ||
     document.documentElement.hasAttribute("data-preloader-active");
@@ -159,14 +159,16 @@ function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
   function settle() {
     const start = origin;
     cancel();
-    if (blocked() || motion.matches || lenis.targetScroll > last()) return;
-    const size = height();
+    if (blocked() || motion.matches) return;
     const projected = lenis.targetScroll;
-    const nearest = Math.round(projected / size) * size;
+    const first = topOf(slides[0]);
+    if (projected < first || projected > topOf(slides.at(-1))) return;
+    const index = Math.round((projected - first) / slides[0].offsetHeight);
+    const nearest = topOf(slides[index]);
     // A single wheel notch or short swipe from rest should still advance.
     // Longer gestures and reversals settle at the nearest projected slide.
     const short = Math.abs(start - nearest) < 2 && Math.abs(projected - nearest) >= 64;
-    const target = short ? nearest + Math.sign(projected - nearest) * size : nearest;
+    const target = short ? topOf(slides[index + Math.sign(projected - nearest)]) : nearest;
     lenis.scrollTo(target, { duration: 0.62, easing: SCROLL_TO_MOTION.easing });
   }
 
@@ -189,7 +191,7 @@ function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
     if (!slide) return;
     finishInitialAlignment();
     lenis.resize();
-    lenis.scrollTo(slide.offsetTop, { immediate: true, force: true });
+    lenis.scrollTo(topOf(slide), { immediate: true, force: true });
   }
   document.addEventListener("portfolio:project-open", alignSelected, { signal });
   document.addEventListener("portfolio:preloader-complete", alignSelected, { signal });
@@ -198,16 +200,17 @@ function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
   document.addEventListener("keydown", event => {
     cancel();
     if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
-        blocked() || window.scrollY > last() + 1 ||
+        blocked() || window.scrollY > topOf(slides.at(-1)) + 1 ||
         (event.target !== document.body && !reel.contains(event.target))) return;
-    const index = Math.round(window.scrollY / height());
+    const distance = window.scrollY - topOf(slides[0]);
+    const index = distance < -1 ? -1 : Math.round(distance / slides[0].offsetHeight);
     const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -1, PageDown: 1 }[event.key];
     if (step && slides[index + step]) {
       event.preventDefault();
       const slide = slides[index + step];
-      lenis.scrollTo(slide.offsetTop);
+      lenis.scrollTo(topOf(slide));
       if (reel.contains(document.activeElement)) slide.focus({ preventScroll: true });
-    } else if (["ArrowRight", " ", "Enter"].includes(event.key)) {
+    } else if (index >= 0 && ["ArrowRight", " ", "Enter"].includes(event.key)) {
       event.preventDefault();
       slides[index].click();
     }

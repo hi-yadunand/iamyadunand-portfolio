@@ -128,7 +128,11 @@ test('background dragging follows the pointer, bounds flicks and stops coasting 
 test('the gallery follows continuous input and settles only after the final gesture', () => {
   const f = fixture();
   const reel = new Node();
-  reel.children = Array.from({ length: 5 }, (_, i) => ({ offsetHeight: 800, offsetTop: 800 * i }));
+  const introHeight = 500;
+  reel.children = Array.from({ length: 5 }, (_, i) => ({
+    offsetHeight: 800,
+    getBoundingClientRect: () => ({ top: introHeight + 800 * i - f.win.scrollY }),
+  }));
   let selected = null;
   reel.querySelector = () => selected;
   const controller = new AbortController();
@@ -142,35 +146,40 @@ test('the gallery follows continuous input and settles only after the final gest
   }
 
   wheel(100);
+  f.lenis.targetScroll = 100;
+  settle();
+  assert.equal(f.lenis.calls.length, 0, 'reading the intro does not trigger snapping');
+
+  wheel(100);
   wheel(1100);
   wheel(600);
   assert.equal(f.lenis.calls.length, 0);
-  f.lenis.targetScroll = 1800;
+  f.lenis.targetScroll = introHeight + 1800;
   settle();
-  assert.equal(f.lenis.calls.at(-1).value, 1600);
+  assert.equal(f.lenis.calls.at(-1).value, introHeight + 1600);
 
   wheel(-100);
-  f.lenis.targetScroll = 1500;
+  f.lenis.targetScroll = introHeight + 1500;
   settle();
-  assert.equal(f.lenis.calls.at(-1).value, 800, 'a short deliberate scroll advances from rest');
+  assert.equal(f.lenis.calls.at(-1).value, introHeight + 800, 'a short deliberate scroll advances from rest');
 
   gesture({ event: { type: 'touchstart' }, deltaY: 0 });
   gesture({ event: { type: 'touchmove' }, deltaY: 500 });
   assert.equal(f.timers.size, 0, 'no snapping while a finger is down');
   gesture({ event: { type: 'touchend' }, deltaY: 0 });
-  f.lenis.targetScroll = 1440;
+  f.lenis.targetScroll = introHeight + 1440;
   settle();
-  assert.equal(f.lenis.calls.at(-1).value, 1600);
+  assert.equal(f.lenis.calls.at(-1).value, introHeight + 1600);
 
   wheel(1800);
-  f.lenis.targetScroll = 3400;
+  f.lenis.targetScroll = introHeight + 3400;
   settle();
   assert.equal(f.lenis.calls.length, 3, 'scrolling into the footer stays uninterrupted');
   wheel(-500);
   selected = reel.children[3];
   f.doc.fire('portfolio:project-open');
   assert.equal(f.timers.size, 0);
-  assert.equal(f.lenis.calls.at(-1).value, 2400);
+  assert.equal(f.lenis.calls.at(-1).value, introHeight + 2400);
   wheel(-100);
   assert.equal(f.timers.size, 0, 'the open dialog owns its scroll');
   selected = null;
