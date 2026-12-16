@@ -4,14 +4,22 @@ export function initNavigation(signal) {
   if (!header) return;
 
   const root = document.documentElement;
-  const darkSections = [...document.querySelectorAll('[data-dark]')];
+  const darkSections = header.dataset.navTheme === 'light' ? [] : [...document.querySelectorAll('[data-dark]')];
   const menu = document.querySelector('#site-menu');
-  if (menu) bindMenu(menu, header, root, signal);
+  if (menu) {
+    bindMenu(menu, root, signal);
+    bindMenuPreviews(menu, signal);
+  }
+  let previousY = window.scrollY;
 
-  function update() {
+  function update(event) {
     // Section geometry is scaled during the preloader's page reveal.
     if (root.hasAttribute('data-preloader-active')) return;
-    header.toggleAttribute('data-compact', window.scrollY > 100);
+    const y = Math.max(0, window.scrollY);
+    if (event?.type !== 'scroll' || Math.abs(y - previousY) >= 5 || y <= 100) {
+      header.toggleAttribute('data-hidden', event?.type === 'scroll' && y > 100 && y > previousY);
+      previousY = y;
+    }
     // At the top, keep the server-rendered theme while the body slides into view.
     if (root.hasAttribute('data-site-enter') && window.scrollY === 0) return;
     const viewportHeight = window.innerHeight;
@@ -32,81 +40,80 @@ export function initNavigation(signal) {
   update();
 }
 
+function bindMenuPreviews(menu, signal) {
+  const nav = menu.querySelector('.menu-links');
+  const previews = menu.querySelectorAll('.menu-preview > img');
+  let active;
+
+  // Start loading the offscreen images during the first menu expansion.
+  menu.addEventListener('beforetoggle', () => {
+    for (const image of previews) image.loading = 'eager';
+  }, { once: true, signal });
+
+  function show(image) {
+    if (image === active) return;
+    active?.removeAttribute('data-preview-active');
+    image?.setAttribute('data-preview-active', '');
+    active = image;
+  }
+
+  [...nav.children].forEach((link, index) => {
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') show(previews[index]);
+    }, { signal });
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) show(previews[index]);
+    }, { signal });
+  });
+
+  const reset = () => show(null);
+  nav.addEventListener('pointerleave', reset, { signal });
+  nav.addEventListener('focusout', reset, { signal });
+  menu.addEventListener('close', reset, { signal });
+}
+
 // The base module controls the toggles, Escape, aria-expanded and Lenis.
 // Use a native modal to isolate the page and restore focus on dismissal.
-function bindMenu(menu, header, root, signal) {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let activeTransition;
-
-  function showMenu() {
-    // A second click or Escape can arrive before the snapshot is ready.
-    if (signal.aborted || !root.hasAttribute('data-menu-open') || menu.open) return;
-    root.removeAttribute('data-menu-instant');
-    menu.showModal();
-    menu.scrollTop = 0;
-  }
-
-  function stopTransition() {
-    activeTransition?.skipTransition();
-    activeTransition = undefined;
-  }
-
-  // The base module handles links and buttons before their clicks bubble.
-  let closeAction;
-  menu.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    closeAction = undefined;
-    if (event.target.closest('.menu-close')) closeAction = 'button';
-    else if (link?.origin === location.origin && !event.defaultPrevented &&
-      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeAction = 'link';
-  }, { capture: true, signal });
-
-  function closeMenu(settle) {
-    if (signal.aborted || root.hasAttribute('data-menu-open') || !menu.open) return;
-    // Link clicks settle instantly so only the page transition plays.
-    if (settle) root.setAttribute('data-menu-instant', '');
-    menu.close();
-    if (!settle) return;
-    // Capture the revealed page without a second dialog wipe or header slide.
-    for (const element of [menu, header]) {
-      for (const animation of element.getAnimations()) {
-        if (animation.transitionProperty) animation.finish();
-      }
-    }
-  }
-
+function bindMenu(menu, root, signal) {
   function sync() {
     const open = root.hasAttribute('data-menu-open');
-    const action = closeAction;
-    closeAction = undefined;
-    stopTransition();
     if (open === menu.open) return;
-    // Page links already run their own transition.
-    if (!open && action !== 'button') return closeMenu(action === 'link');
-    if (!document.startViewTransition || motion.matches) {
-      return open ? showMenu() : closeMenu(false);
+    if (open) {
+      root.removeAttribute('data-menu-instant');
+      menu.showModal();
+      menu.querySelector('.menu-content').scrollTop = 0;
+      menu.querySelector('.menu-close').focus({ preventScroll: true });
+    } else {
+      menu.close();
     }
-
-    const transition = document.startViewTransition(open ? showMenu : () => closeMenu(true));
-    activeTransition = transition;
-    transition.ready.catch(error => {
-      if (error.name !== 'AbortError') throw error;
-    });
-    transition.finished.then(() => {
-      if (activeTransition === transition) activeTransition = undefined;
-    });
   }
 
-  const observer = new MutationObserver(sync);
-  observer.observe(root, { attributeFilter: ['data-menu-open'] });
-  motion.addEventListener('change', stopTransition, { signal });
+  function dismiss() {
+    if (root.hasAttribute('data-menu-open')) menu.querySelector('[data-menu-toggle]').click();
+  }
+
+  menu.addEventListener('click', event => {
+    if (event.target === menu) {
+      const { left, top, right, bottom } = menu.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismiss();
+      return;
+    }
+    // Internal navigation already has its own page transition.
+    const link = event.target.closest('a[href]');
+    if (link?.origin === location.origin && !event.defaultPrevented &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      root.setAttribute('data-menu-instant', '');
+    }
+  }, { capture: true, signal });
+
   menu.addEventListener('cancel', event => {
     event.preventDefault();
-    if (root.hasAttribute('data-menu-open')) menu.querySelector('[data-menu-toggle]').click();
+    dismiss();
   }, { signal });
+  const observer = new MutationObserver(sync);
+  observer.observe(root, { attributeFilter: ['data-menu-open'] });
   signal.addEventListener('abort', () => {
     observer.disconnect();
-    stopTransition();
     menu.close();
   }, { once: true });
   sync();

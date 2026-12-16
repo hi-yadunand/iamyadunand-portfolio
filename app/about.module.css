@@ -11,12 +11,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "About Montreal";
-  src: url("/fonts/PPNeueMontreal-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-
 .section {
   background: #ffffff;
   color: #020202;

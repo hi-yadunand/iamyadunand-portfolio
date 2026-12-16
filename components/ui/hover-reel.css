@@ -1,136 +1,123 @@
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("/fonts/PPNeueMontreal-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 .hover-reel {
-  position: relative;
+  /* Estrela's desktop grid uses 144 units across the viewport. */
+  --reel-unit: calc(100vw / 144);
+  --title-width: calc(71.5 * var(--reel-unit));
+  --reel-ease: cubic-bezier(.16, 1, .3, 1);
+  background: #fff;
+  color: #020202;
+  font: 400 calc(5.4 * var(--reel-unit))/1 "PP Neue Montreal", var(--font-sans);
+  letter-spacing: normal;
   isolation: isolate;
 }
 
-.hover-reel__thumb,
-.hover-reel__inline {
-  display: none;
+.hover-reel__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(7.6 * var(--reel-unit));
+  color: inherit;
+}
+
+.hover-reel__row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background-color: rgb(0 0 0 / 15%);
+  clip-path: inset(0 calc(100% - var(--title-width)) 0 0);
+  transition: clip-path .8s var(--reel-ease);
+}
+
+.hover-reel__title {
+  width: var(--title-width);
+  text-align: right;
+  transition: opacity 1.2s var(--reel-ease);
 }
 
 .hover-reel__row:focus-visible {
-  outline: 1px solid currentColor;
+  outline: 2px solid var(--color-signal);
   outline-offset: -2px;
 }
 
-.hover-reel__title > .display {
-  display: block;
-}
+.hover-reel__preview { display: none; }
 
-.hover-reel__window,
-.hover-reel__shot,
-.hover-reel__inline {
-  overflow: hidden;
-}
-
-.hover-reel__shot,
-.hover-reel__inline {
-  position: relative;
-  background: var(--color-line);
-}
-
-.hover-reel__shot > img,
-.hover-reel__inline > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hover-reel__shot > .project-robot,
-.hover-reel__inline > .project-robot {
-  position: absolute;
-  inset: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hover-reel__thumb {
-    position: fixed;
-    z-index: 1;
-    top: 0;
-    left: 0;
+@media (min-width: 1100px) {
+  .hover-reel__preview {
+    position: absolute;
+    top: calc(2 * var(--reel-unit));
+    right: calc(2 * var(--reel-unit));
     display: block;
-    width: clamp(9rem, 36%, 20rem);
-    max-width: calc(100% - 2rem);
-    aspect-ratio: 3 / 2;
+    width: calc(24.5 * var(--reel-unit));
+    aspect-ratio: 1;
+    overflow: hidden;
+    clip-path: inset(0 0 100%);
     pointer-events: none;
-    filter: drop-shadow(0 0.5rem 1rem #1113);
   }
 
-  .hover-reel__window {
-    --corner-inset-x: 22%;
-    --corner-inset-top: var(--corner-inset-x);
-    --corner-inset-bottom: var(--corner-inset-x);
-    --corner-clip-radius-x: var(--corner-panel-x);
-    --corner-clip-radius-y: var(--corner-panel-y);
+  .hover-reel__preview img {
     width: 100%;
     height: 100%;
-    opacity: 0;
-    scale: 0.85;
-    clip-path: var(--corner-clip, inset(var(--corner-inset-x) round var(--corner-panel)));
-    transition:
-      opacity var(--motion-quick) var(--motion-ease),
-      scale var(--motion-medium) var(--motion-ease-out),
-      clip-path var(--motion-medium) var(--motion-ease);
+    object-fit: cover;
+    transform: scale(1.2);
   }
 
-  .hover-reel__thumb[data-open] .hover-reel__window {
-    --corner-inset-x: 0px;
-    opacity: 1;
-    scale: 1;
+  .hover-reel:has(.hover-reel__row:is(:hover, :focus-visible))
+    .hover-reel__row:not(:hover, :focus-visible) .hover-reel__title {
+    opacity: .3;
   }
 
-  .hover-reel__strip,
-  .hover-reel__shot {
-    height: 100%;
+  .hover-reel__row:is(:hover, :focus-visible) { z-index: 1; }
+  .hover-reel__row:is(:hover, :focus-visible)::before {
+    clip-path: inset(0);
+    transition-duration: 1.2s;
   }
 
-  .hover-reel__strip[data-rolling] {
-    transition: translate var(--motion-medium) var(--motion-ease);
+  .hover-reel__row:is(:hover, :focus-visible) .hover-reel__preview {
+    clip-path: inset(0);
+    transition: clip-path 1s var(--reel-ease);
+  }
+
+  .hover-reel__row:is(:hover, :focus-visible) img {
+    transform: scale(1);
+    transition: transform 1s var(--reel-ease);
   }
 }
 
-@media (hover: none), (pointer: coarse) {
-  .hover-reel__title {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .hover-reel__title > .display {
-    translate: none;
-  }
-
-  .hover-reel__inline {
-    display: block;
-    flex: 0 0 auto;
-    width: clamp(2.5rem, 12vw, 4.5rem);
-    aspect-ratio: 3 / 2;
-    border-radius: var(--corner-control);
-    corner-shape: squircle;
-  }
-
-  .hover-reel__inline > .project-robot {
-    padding: 0;
-  }
-
-  .hover-reel__inline .project-robot > .label {
-    display: none;
+@media (min-width: 1100px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hover-reel__row::before {
+    background-image: radial-gradient(circle 100px at var(--reel-pointer, -100px -100px), #d796ff, transparent);
+    background-attachment: fixed;
   }
 }
 
-@media (width < 48rem) and (hover: none), (width < 48rem) and (pointer: coarse) {
-  .hover-reel__row {
-    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-    column-gap: 0.625rem;
-    align-items: center;
+@media (max-width: 1099px) {
+  .hover-reel {
+    --reel-unit: calc(100vw / 74);
+    --title-width: 100%;
+    padding-inline: calc(2 * var(--reel-unit));
+    font-size: calc(3.8 * var(--reel-unit));
   }
+
+  .hover-reel__row { min-height: max(44px, 5.3 * var(--reel-unit)); }
+  .hover-reel__title { text-align: left; }
+}
+
+@media (max-width: 499px) {
+  .hover-reel { --reel-unit: 2.5vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hover-reel__window,
-  .hover-reel__strip[data-rolling] {
+  .hover-reel .hover-reel__row::before,
+  .hover-reel .hover-reel__title,
+  .hover-reel .hover-reel__row .hover-reel__preview,
+  .hover-reel .hover-reel__row img {
     transition: none;
   }
 }

@@ -166,7 +166,7 @@
 }
 
 @supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
-  :where(html[data-site-enter] body, html[data-site-leaving] body, .hover-reel__window, [data-panel-entry]),
+  :where(html[data-site-enter] body, html[data-site-leaving] body, [data-panel-entry]),
   ::view-transition-old(root), ::view-transition-new(root) {
     --clip-left: var(--corner-inset-x, 0px);
     --clip-right: calc(100% - var(--clip-left));

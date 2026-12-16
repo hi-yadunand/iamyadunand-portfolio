@@ -227,8 +227,8 @@ export default function HomePage() {
                 <span className="text-signal" aria-hidden="true">A–08</span>
                 <span>All projects</span>
               </Reveal>
-              <HoverReel projects={Object.values(projects)} className="mt-10 md:mt-16" />
             </div>
+            <HoverReel projects={Object.values(projects)} className="mt-10 md:mt-16" />
           </section>
         </div>
         <div>

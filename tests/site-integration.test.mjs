@@ -22,21 +22,24 @@ function tags(html) {
 const source = name => readFileSync(path.join(root, name), 'utf8');
 const routeFor = file => file.split(/[./]/)[0].replace(/^index$/, 'home');
 
-test('the homepage lists every project with matching inline and hover images', () => {
+test('the homepage project index pairs every project name with its own preview', () => {
   const home = source('index.html');
   assert.doesNotMatch(home, /works-wheel|works-register/);
   const list = home.match(/<section id="all-projects"[\s\S]*?<\/section>/)?.[0];
   assert(list);
   const entries = tags(list);
   const rows = entries.filter(({ tag }) => tag === 'a');
-  const images = entries.filter(({ tag }) => tag === 'img').map(({ attrs }) => attrs.src);
   const all = Object.values(projects);
   assert.equal(rows.length, all.length);
+  const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.equal(items.length, all.length);
   all.forEach((project, index) => {
     assert.equal(rows[index].attrs.href, project.href);
-    assert.equal(rows[index].attrs['data-reel-index'], String(index));
+    const item = items[index][1];
+    assert(item.includes(`>${project.title}</span>`));
+    const images = tags(item).filter(({ tag }) => tag === 'img');
+    assert.deepEqual(images.map(({ attrs }) => attrs.src), [project.cover ?? project.image]);
   });
-  assert.deepEqual(images, [...all, ...all].map(project => project.cover ?? project.image));
 });
 
 test('device mockups carry through to Recent work and the gallery alongside the site captures', () => {
