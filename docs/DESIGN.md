@@ -50,30 +50,20 @@ headline and footer in document flow on every page.
 
 ## Collapsing navigation
 
-The [Lucas Studio reference](https://lucasstudio.framer.website/) was inspected
-on 24 November 2026 through the supplied desktop states and a Firecrawl
-capture of the homepage. The wide hero header places the brand on the left
-and the navigation and call to action on the right. On scroll, the supplied
-capture shows a centered, dark floating bar with a light call to action.
+The header follows the supplied Estrela Studio navigation. Three frosted
+panels hold the name, four links and a dotted menu button. Below 1100px
+the links sit above the other controls. After 100px of scrolling, the
+links collapse and the name and menu stay centered. Keyboard focus keeps
+the links visible until focus leaves them.
 
-The portfolio uses Inter Tight Variable throughout the navigation bar and
-an orange square drawn in CSS. The expanded header has a transparent
-surface. The compact state has a charcoal surface, a subtle light border,
-and a light “Let’s talk” button. The portfolio's chosen width caps are
-112rem and 64rem. The bar takes 740 ms to resize in either direction. The
-header compacts at 64px of scroll and expands again within 24px of the top.
-On every page, the compact bar slides up once the opening content scrolls
-out of view. It returns on upward scroll. The same navigation styles adapt
-the text color for dark backgrounds, including the Contact page.
-The bar stays visible while the mobile menu is open or a keyboard user is
-focused on a navigation control. Reduced motion makes these changes instant.
+Work opens `/projects` and About targets `/#about`. The full-screen menu uses a
+native dialog for focus management. The shared runtime manages scrolling,
+Escape and the menu buttons. Reduced motion disables transitions.
+The bar and menu use the portfolio’s Inter Tight Variable.
 
-Brand and content: loading screens and titles use Yadunand Pavithran. Navigation
-images use local portfolio assets. Project notes describe existing work rather
-than sample endorsements. Contact opens an email app using the portfolio's
-published address; no delivery or response-time claim is made. The portfolio’s
-project register is available at `/projects`.
-
+Loading screens and titles use Yadunand Pavithran. The menu uses a still
+from the profile video. Project notes describe existing work. Contact opens
+an email app using the portfolio's published address.
 
 ## Services accordion
 

@@ -93,7 +93,7 @@ export default function HomePage() {
           </section>
         </div>
         <div>
-          <section className="mt-24 md:mt-40">
+          <section id="about" className="mt-24 md:mt-40">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 border-t border-current/20 pt-3 ">
                 <p className="flex gap-4">

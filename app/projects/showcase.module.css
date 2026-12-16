@@ -1,10 +1,3 @@
-/* Only the right half of the expanded navigation sits on the dark portrait. */
-@media (min-width: 1024px) {
-  :global(body):has(.showcase) header[data-header]:not([data-compact]) :is(nav, :global(.btn)) {
-    color: white;
-  }
-}
-
 .loader[data-preloader] {
   background: white;
   color: black;

@@ -191,19 +191,6 @@
   scroll-behavior: auto !important;
 }
 
-[data-menu] {
-  overflow-y: auto;
-  transition: clip-path var(--motion-long) var(--motion-ease), visibility 0s var(--motion-long);
-}
-
-[data-menu-open] [data-menu] {
-  transition: clip-path var(--motion-long) var(--motion-ease);
-}
-
-[data-menu] > .shell {
-  min-height: 100%;
-}
-
 .btn {
   transition: background-color var(--motion-quick) var(--motion-ease-out),
     color var(--motion-quick) var(--motion-ease-out), border-color var(--motion-quick) var(--motion-ease-out);

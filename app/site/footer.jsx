@@ -1,7 +1,7 @@
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 
-const socials = [
+export const socials = [
   { label: "GitHub", href: "https://github.com/hi-yadunand" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/yadunand-pavithran/" },
   { label: "X", href: "https://x.com/hi_yadunand" },
