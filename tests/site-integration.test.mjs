@@ -36,7 +36,27 @@ test('the homepage lists every project with matching inline and hover images', (
     assert.equal(rows[index].attrs.href, project.href);
     assert.equal(rows[index].attrs['data-reel-index'], String(index));
   });
-  assert.deepEqual(images, [...all, ...all].map(project => project.image));
+  assert.deepEqual(images, [...all, ...all].map(project => project.cover ?? project.image));
+});
+
+test('device mockups carry through to Recent work and the gallery alongside the site captures', () => {
+  const recent = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
+  const cards = tags(recent).filter(({ attrs }) => attrs.class?.includes('project-mockup'));
+  const featured = [projects.zappo, projects.codeAndThrive, projects.swarp, projects.smoothInnerwears, projects.startupGrow];
+  assert.deepEqual(cards.map(({ attrs }) => attrs.src), featured.map(project => project.cover));
+
+  const gallery = source('projects.html').split('data-project-reel')[1];
+  const images = tags(gallery).filter(({ tag }) => tag === 'img');
+  const websites = Object.values(projects).filter(project => project !== projects.tarsx);
+  assert.equal(new Set(websites.map(project => project.cover)).size, websites.length);
+  for (const project of websites) {
+    assert.match(project.cover, /^\/images\/mockups\/.+\.webp$/);
+    const slide = showcase.find(entry => entry.href === project.href);
+    assert.equal(slide.cover, project.cover);
+    assert.notEqual(slide.image, slide.cover);
+    assert(images.some(({ attrs }) => attrs.src === slide.image), project.title);
+    assert(images.some(({ attrs }) => attrs.src === slide.cover && attrs.alt === project.coverAlt), project.title);
+  }
 });
 
 test('only Projects preloads the six covers in order ending on the first slide', () => {

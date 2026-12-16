@@ -7,7 +7,7 @@ import "./hover-reel.css";
 
 function ProjectPreview({ project }) {
   if (project.preview) return project.preview;
-  return <img src={project.image} width="720" height="480" loading="lazy" decoding="async" alt="" />;
+  return <img src={project.cover ?? project.image} width="720" height={project.cover ? 540 : 480} loading="lazy" decoding="async" alt="" />;
 }
 
 export function HoverReel({ projects, className = "" }) {

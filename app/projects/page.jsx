@@ -13,7 +13,8 @@ function ProjectPreloader() {
     <div className={styles.loader} data-preloader="projects" data-lenis-prevent="" aria-hidden="true">
       {covers.map(project => (
         <div key={project.cover} className={styles.loaderFrame} data-preloader-card="">
-          <img src={project.cover} style={{ objectPosition: project.position }} alt="" draggable="false" />
+          <img className={styles.cover} src={project.cover} data-device={project.device}
+            style={{ "--backdrop": project.backdrop }} alt="" draggable="false" />
         </div>
       ))}
       <div className={styles.track}>

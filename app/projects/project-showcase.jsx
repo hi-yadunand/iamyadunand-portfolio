@@ -8,8 +8,9 @@ import styles from "./showcase.module.css";
 function Cover({ project, priority }) {
   const screenshot = project.cover === project.image;
   const image = (
-    <img className={screenshot ? undefined : styles.cover} src={project.cover} alt={screenshot ? project.alt : ""}
-      style={{ objectPosition: project.position }}
+    <img className={screenshot ? undefined : styles.cover} src={project.cover} alt={screenshot ? project.alt : project.coverAlt ?? ""}
+      data-device={project.device}
+      style={{ "--backdrop": project.backdrop }}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
       draggable="false" />
   );

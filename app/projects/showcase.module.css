@@ -22,7 +22,11 @@
   opacity: 0;
 }
 
-.loaderFrame img {
+.loaderFrame, .art, .hero {
+  container-type: size;
+}
+
+.cover {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -102,10 +106,27 @@
   overflow: hidden;
 }
 
-.cover {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* Keep wider devices in frame when the gallery panel is narrow. */
+@container (aspect-ratio < 4/3) {
+  .cover[data-device="laptop"] {
+    object-fit: contain;
+    background: var(--backdrop, #111);
+  }
+}
+
+@container (aspect-ratio < 9/10) {
+  .cover[data-device="tablet"] {
+    object-fit: contain;
+    background: #111;
+  }
+}
+
+/* Half-height slides can be especially wide on landscape tablets. */
+@container (aspect-ratio > 5/3) {
+  .cover[data-device] {
+    object-fit: contain;
+    background: #111;
+  }
 }
 
 .siteCover {
