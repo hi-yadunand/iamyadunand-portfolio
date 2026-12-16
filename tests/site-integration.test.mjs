@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { baseRuntime, scriptsFor } from '../app/site/assets.js';
 import { boot } from '../app/site/boot.js';
-import { projects } from '../app/site/projects.js';
+import { projects, projectSlug } from '../app/site/projects.js';
 import { showcase } from '../app/work/showcase.js';
 
 const root = fileURLToPath(new URL('../out/', import.meta.url));
@@ -22,7 +22,7 @@ function tags(html) {
 const source = name => readFileSync(path.join(root, name), 'utf8');
 const routeFor = file => file.split(/[./]/)[0].replace(/^index$/, 'home');
 
-test('the homepage project index pairs every project name with its own preview', () => {
+test('each homepage index row links to its own Work details in the same tab and shows its preview', () => {
   const home = source('index.html');
   assert.doesNotMatch(home, /works-wheel|works-register/);
   const list = home.match(/<section id="all-projects"[\s\S]*?<\/section>/)?.[0];
@@ -31,10 +31,16 @@ test('the homepage project index pairs every project name with its own preview',
   const rows = entries.filter(({ tag }) => tag === 'a');
   const all = Object.values(projects);
   assert.equal(rows.length, all.length);
+  assert.equal(new Set(rows.map(row => row.attrs.href)).size, all.length);
   const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)];
   assert.equal(items.length, all.length);
   all.forEach((project, index) => {
-    assert.equal(rows[index].attrs.href, project.href);
+    const { href, target } = rows[index].attrs;
+    assert.equal(target, undefined);
+    const url = new URL(href, 'https://iamyadunand.com');
+    assert.equal(url.pathname, '/work');
+    const detail = showcase.find(entry => projectSlug(entry) === url.searchParams.get('project'));
+    assert.equal(detail?.title, project.title);
     const item = items[index][1];
     assert(item.includes(`>${project.title}</span>`));
     const images = tags(item).filter(({ tag }) => tag === 'img');

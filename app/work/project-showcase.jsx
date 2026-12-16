@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { RobotConcept } from "../site/robot-concept";
+import { projectSlug } from "../site/projects";
 import { showcase } from "./showcase";
 import styles from "./showcase.module.css";
 
@@ -96,12 +97,12 @@ function ProjectDetails({ index, onClose }) {
           </div>
         </div>
         <div className={styles.gallery} role="group" aria-label={`${project.title} images`}>
-          <div className={styles.hero}><Cover project={project} priority /></div>
-          <div className={styles.capture}>
+          <div data-project-preview="" className={styles.hero}><Cover project={project} priority /></div>
+          <div data-project-preview="" className={styles.capture}>
             <img src={project.image} alt={project.alt ?? `${project.title} homepage`} />
           </div>
           {project.gallery.map(({ src, alt, width, height }) => (
-            <img key={src} src={src} alt={alt} width={width} height={height} loading="lazy" />
+            <img key={src} data-project-preview="" src={src} alt={alt} width={width} height={height} loading="lazy" />
           ))}
         </div>
       </div>
@@ -114,10 +115,6 @@ function ProjectDetails({ index, onClose }) {
       )}
     </dialog>
   );
-}
-
-function projectSlug(project) {
-  return project.title.toLowerCase().replaceAll(" ", "-");
 }
 
 export function ProjectShowcase() {
@@ -173,7 +170,7 @@ export function ProjectShowcase() {
               open(index);
             }}>
             <span className={styles.panel}>
-              <span className={styles.preview}>
+              <span data-project-preview="" className={styles.preview}>
                 <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} draggable="false" />
               </span>
               <span className={styles.caption}>
@@ -183,7 +180,7 @@ export function ProjectShowcase() {
                 </BlurReveal>
               </span>
             </span>
-            <span className={styles.art}>
+            <span data-project-preview="" className={styles.art}>
               <Cover project={project} priority={index === 0} />
               <span className={styles.tip} aria-hidden="true">Open project <span>↗</span></span>
             </span>

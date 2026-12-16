@@ -16,10 +16,10 @@ export function HoverReel({ projects, className = "" }) {
     >
       {projects.map(project => (
         <li key={project.href}>
-          <a className="hover-reel__row" href={project.href} target="_blank" rel="noopener noreferrer">
+          <a className="hover-reel__row" href={project.href}>
             <span className="hover-reel__title">{project.title}</span>
             <span className="hover-reel__preview">
-              <img src={project.cover ?? project.image} alt="" loading="lazy" decoding="async" />
+              <img src={project.image} alt="" loading="lazy" decoding="async" />
             </span>
           </a>
         </li>

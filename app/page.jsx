@@ -8,10 +8,16 @@ import { SiteFrame } from "./site/site-frame";
 import { SelectedProjects } from "./site/selected-projects";
 import { pageMetadata } from "./site/metadata";
 import { HoverReel } from "../components/ui/hover-reel";
-import { projects } from "./site/projects";
+import { projects, projectSlug } from "./site/projects";
 import about from "./about.module.css";
 
 export const metadata = pageMetadata.home;
+
+const projectIndex = Object.values(projects).map(project => ({
+  title: project.title,
+  image: project.cover ?? project.image,
+  href: `/work?project=${encodeURIComponent(projectSlug(project))}`,
+}));
 
 const studioServices = [
   {
@@ -228,7 +234,7 @@ export default function HomePage() {
                 <span>All projects</span>
               </Reveal>
             </div>
-            <HoverReel projects={Object.values(projects)} className="mt-10 md:mt-16" />
+            <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
           </section>
         </div>
         <div>
