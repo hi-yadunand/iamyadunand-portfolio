@@ -90,15 +90,39 @@ function animateProjectIndex(gsap, index) {
   });
 }
 
-// The first curve extends beyond the widest page gutter. Skip the hidden
-// straight run so the rounded tip enters as soon as scrolling starts.
-function hiddenLeadIn(path) {
+// Each offscreen bend is split at its outermost point. Find where the
+// rounded tip clears the viewport so the hidden turn takes no scroll time.
+function ribbonRange(path) {
+  const length = path.getTotalLength();
   const { a, e } = path.getScreenCTM();
-  const radius = parseFloat(window.getComputedStyle(path).strokeWidth) / 2;
-  return Math.max(0, -e / a - path.getPointAtLength(0).x - radius);
+  const radius = parseFloat(getComputedStyle(path).strokeWidth) / 2;
+  const left = -e / a - radius;
+  const right = (document.documentElement.clientWidth - e) / a + radius;
+
+  function edgeDistance(end) {
+    const x = path.getPointAtLength(end).x;
+    if (x >= left && x <= right) return end;
+
+    let outside = end;
+    let inside = length - end;
+    while (Math.abs(outside - inside) > 0.1) {
+      const mid = (outside + inside) / 2;
+      const point = path.getPointAtLength(mid).x;
+      if (x < left ? point < left : point > right) outside = mid;
+      else inside = mid;
+    }
+    return outside;
+  }
+
+  const start = edgeDistance(0);
+  const end = edgeDistance(length);
+  return { from: start ? 1 - start / length : 1.001, to: 1 - end / length, length: end - start };
 }
 
 function animateWorkflow(gsap, workflow, layout) {
+  const mobile = layout === "side";
+  // Ease through the longer phone bends without stopping at the joins.
+  const sweep = mobile ? t => t - 0.05 * Math.sin(2 * Math.PI * t) : "none";
   const timeline = gsap.timeline({
     scrollTrigger: {
       trigger: workflow,
@@ -113,17 +137,14 @@ function animateWorkflow(gsap, workflow, layout) {
   // length so the tip keeps its speed when it passes onto a new layer.
   workflow.querySelectorAll(".workflow__step").forEach((step, index) => {
     const paths = [...step.querySelectorAll(`.workflow__ribbon--${layout} [data-workflow-path]`)];
-    const lengths = paths.map(path => path.getTotalLength());
-    const lead = index === 0 ? hiddenLeadIn(paths[0]) : 0;
-    const total = lengths.reduce((sum, length) => sum + length, 0) - lead;
+    const ranges = paths.map(ribbonRange);
+    const total = ranges.reduce((sum, range) => sum + range.length, 0);
     let start = index;
     paths.forEach((path, part) => {
-      const duration = (lengths[part] - (part === 0 ? lead : 0)) / total;
-      const offset = index === 0 && part === 0
-        ? () => 1 - hiddenLeadIn(path) / lengths[part]
-        : 1.001;
-      timeline.fromTo(path, { attr: { "stroke-dashoffset": offset } },
-        { attr: { "stroke-dashoffset": 0 }, ease: "none", duration }, start);
+      const duration = ranges[part].length / total;
+      // GSAP invalidates both values on resize, including tablet rotation.
+      timeline.fromTo(path, { attr: { "stroke-dashoffset": () => ribbonRange(path).from } },
+        { attr: { "stroke-dashoffset": () => ribbonRange(path).to }, ease: sweep, duration }, start);
       start += duration;
     });
     timeline.fromTo(step.querySelector(".workflow__copy"),
@@ -134,15 +155,16 @@ function animateWorkflow(gsap, workflow, layout) {
       { scale: 1, y: 0, ease: "sine.inOut", duration: 0.5 }, index + 0.18);
   });
 
+  // On phones the artwork sits below the copy, later along the curve.
   timeline
     .fromTo(workflow.querySelector(".workflow__device--design .workflow__details"),
-      { opacity: 0 }, { opacity: 1, duration: 0.35 }, 1.24)
+      { opacity: 0 }, { opacity: 1, duration: 0.35 }, mobile ? 1.37 : 1.24)
     .fromTo(workflow.querySelector(".workflow__device--develop .workflow__preview"),
       { clipPath: "inset(0 100% 0 0)" },
-      { clipPath: "inset(0 0% 0 0)", ease: "sine.inOut", duration: 0.46 }, 2.17)
+      { clipPath: "inset(0 0% 0 0)", ease: "sine.inOut", duration: 0.46 }, mobile ? 2.31 : 2.17)
     .fromTo(workflow.querySelector(".workflow__phone"),
       { opacity: 0, yPercent: 14 },
-      { opacity: 1, yPercent: 0, ease: "sine.out", duration: 0.35 }, 3.29);
+      { opacity: 1, yPercent: 0, ease: "sine.out", duration: 0.35 }, mobile ? 3.42 : 3.29);
 }
 
 // Match the reference's exponential response (per second). Lenis multiplies

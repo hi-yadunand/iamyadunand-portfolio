@@ -1,5 +1,15 @@
 .workflow {
+  /* Clip at the viewport even when the content reaches its width limit. */
+  max-width: none;
+  overflow-x: clip;
   margin-bottom: clamp(2rem, 5vw, 5rem);
+}
+
+.workflow #workflow-title,
+.workflow__steps,
+.workflow > .label {
+  max-width: 116rem;
+  margin-inline: auto;
 }
 
 .workflow__steps {
@@ -36,14 +46,7 @@
 
 .workflow__ribbon--side { display: none; }
 
-/* Keep the contact shadows local to the crossing and bezel, so no
-   shadow falls across the joins between consecutive strokes. */
 .workflow__ribbon[data-layer="front"] { z-index: 1; }
-.workflow__shadow { mask-image: radial-gradient(ellipse 14% 24% at 56% 46%, black 40%, transparent); }
-.workflow__shadow use { filter: drop-shadow(0 5px 4px #6c250355); }
-[data-layer="front"] .workflow__shadow {
-  mask-image: radial-gradient(ellipse 20% 23% at 79% 73%, black 40%, transparent);
-}
 
 .workflow__art { pointer-events: none; }
 
@@ -111,36 +114,55 @@
 }
 
 @media (width < 56rem) {
-  .workflow__steps { max-width: 36rem; margin-inline: auto; }
+  .workflow #workflow-title,
+  .workflow__steps,
+  .workflow > .label {
+    max-width: 36rem;
+  }
+
+  .workflow #workflow-title {
+    font-size: min(16.6vw, 6.65rem);
+    line-height: .95;
+  }
+
+  .workflow__steps { margin-top: clamp(3rem, 11vw, 5rem); }
+
   .workflow__step,
   .workflow__step:nth-child(even) {
     flex-direction: column;
-    align-items: stretch;
+    align-items: start;
     justify-content: start;
-    padding: 2.5rem 0 2.5rem 15%;
-    min-height: 0;
+    min-height: clamp(37.5rem, 158vw, 56rem);
+    padding: 13% 0 0;
   }
 
-  .workflow__copy {
-    width: 100%;
-    padding-bottom: 2rem;
+  .workflow__step:first-child { padding-top: 21%; }
+  .workflow__step:last-child { padding-top: 11%; }
+
+  .workflow__copy { width: 83%; }
+  .workflow__step:nth-child(even) .workflow__copy { align-self: end; }
+
+  .workflow__copy h3 {
+    font-size: clamp(2.5rem, 12.5vw, 4.75rem);
+    line-height: 1;
   }
 
-  .workflow__copy h3 { font-size: clamp(2rem, 7.5vw, 3rem); }
-  .workflow__copy .text-graphite { font-size: clamp(1rem, 2.75vw, 1.125rem); line-height: 1.4; }
+  .workflow__copy .text-graphite {
+    color: var(--color-ink);
+    font-size: clamp(1rem, 4.15vw, 1.375rem);
+    line-height: 1.4;
+  }
+
   .workflow__ribbon--wide { display: none; }
   .workflow__ribbon--side { display: block; }
 
-  .workflow__shadow { mask-image: radial-gradient(ellipse 16% 15% at 23% 70%, black 35%, transparent); }
-  [data-layer="front"] .workflow__shadow {
-    mask-image: radial-gradient(ellipse 42% 9% at 62% 88%, black 40%, transparent);
-  }
-
   .workflow__art {
-    width: 83%;
-    margin: auto 0 auto 3%;
+    width: 85%;
+    margin: auto auto 22%;
   }
 
-  .workflow__step:first-child .workflow__art { width: 75%; margin-left: 10%; }
-  .workflow__step:last-child .workflow__art { width: 54%; margin-left: 17%; }
+  .workflow__step:first-child .workflow__art { width: 85%; margin-bottom: 13%; }
+  .workflow__step:nth-child(3) .workflow__art { margin-inline: 3% auto; }
+  .workflow__step:nth-child(4) .workflow__art { margin-inline: 5% auto; }
+  .workflow__step:last-child .workflow__art { width: 54%; margin: auto auto 19% 12%; }
 }

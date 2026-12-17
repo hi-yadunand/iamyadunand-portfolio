@@ -58,17 +58,23 @@ test('How I work renders readable steps and continuous static ribbons before scr
 
   for (const layout of ['wide', 'side']) {
     let last;
+    const joins = [];
     for (const [, row] of rows) {
-      const parts = [...row.matchAll(/<svg class="workflow__ribbon workflow__ribbon--(\w+)"[^>]*viewBox="0 0 \d+ (\d+)"[^>]*>\s*<path [^>]* d="([^"]+)"[^>]*stroke-dashoffset="0"/g)]
+      const parts = [...row.matchAll(/<svg class="workflow__ribbon workflow__ribbon--(\w+)"[^>]*viewBox="0 0 (\d+) (\d+)"[^>]*>(?:<use [^>]*><\/use>)?<path [^>]* d="([^"]+)"[^>]*stroke-dashoffset="0"/g)]
         .filter(part => part[1] === layout);
       assert(parts.length > 0);
-      for (const [, , height, curve] of parts) {
+      for (const [, , width, height, curve] of parts) {
         const points = curve.match(/-?\d+(?:\.\d+)?/g).map(Number);
-        if (last) assert.deepEqual(points.slice(0, 2), last, layout + ' ribbon join');
+        if (last) {
+          assert.deepEqual(points.slice(0, 2), last, layout + ' ribbon join');
+          joins.push(last[0] / Number(width));
+        }
         last = points.slice(-2);
         if (last[1] === Number(height)) last[1] = 0;
       }
     }
+    assert(joins.some(x => x < 0), layout + ' returns from the left');
+    assert(joins.some(x => x > 1), layout + ' returns from the right');
   }
 });
 

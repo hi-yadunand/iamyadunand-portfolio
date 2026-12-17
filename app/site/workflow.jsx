@@ -1,65 +1,75 @@
 import { ResearchNotes, Interface, Refinement } from "./workflow-art";
 
+// The outer turns extend past the gutters of the centered layout, even on
+// ultrawide displays. Each pair of paths meets beyond the viewport edge.
 const steps = [
   {
     title: "Discover",
     copy: "I start by understanding your goals, audience, and what your product needs to do. Together, we define the scope, priorities, and experience we want to create.",
     art: <ResearchNotes />,
-    curve: ["M-650 62 H-48 C76 62 137 14 270 14 C520 14 512 302 775 302 C1030 302 983 48 766 48", "M766 48 C537 48 578 296 500 440"],
+    curve: ["M-1700 62 H-48 C76 62 137 14 270 14 C520 14 512 302 775 302 C1080 302 2700 264 2700 158", "M2700 158 C2700 52 1010 45 766 45 C537 45 578 296 500 440"],
   },
   {
     title: "Design",
     copy: "I turn the brief into user flows, wireframes, and prototypes. Layout, typography, and visual identity come together before I move into development.",
     art: <Interface stage="design" />,
-    curve: ["M500 0 C422 144 65 93 69 240 C74 390 314 290 500 440"],
+    curve: ["M500 0 C422 144 206 195 -60 184 C-326 173 -1700 129 -1700 223", "M-1700 223 C-1700 317 -265 263 -58 263 C149 263 314 290 500 440"],
   },
   {
     title: "Develop",
     copy: "I build responsive websites and web applications with reusable interfaces and the integrations they need. Each interaction is shaped around how people will use the product.",
     art: <Interface stage="develop" />,
-    curve: ["M500 0 C686 150 944 54 941 204", "M941 204 C937 393 630 280 500 440"],
+    curve: ["M500 0 C686 150 858 178 1060 150 C1262 122 2700 80 2700 193", "M2700 193 C2700 306 1270 263 1060 274 C850 285 630 280 500 440"],
   },
   {
     title: "Deploy",
     copy: "I test the experience across screen sizes, check the details, and prepare it for launch. Performance, accessibility, and SEO foundations are part of the process.",
     art: <Interface stage="deploy" />,
-    curve: ["M500 0 C370 160 123 546 39 235 C-38 -50 252 -41 318 134 C377 290 303 381 500 440"],
+    curve: ["M500 0 C370 160 210 405 -48 366 C-306 327 -1700 312 -1700 177", "M-1700 177 C-1700 42 213 -56 318 134 C399 281 303 381 500 440"],
   },
   {
     title: "Refine & Repeat",
     copy: "After launch, I use feedback to improve the experience and plan the next iteration. I keep refining the product as new needs and ideas take shape.",
     art: <Refinement />,
-    curve: ["M500 0 C697 59 924 -1 924 172 C924 424 330 308 37 426"],
+    curve: ["M500 0 C697 59 924 -1 924 172 C924 424 414 304 104 408 C44 428 0 436 -48 436 H-1700"],
   },
 ];
 
-// The phone layout keeps the upper bends in the margin, away from the copy.
+// On phones the ribbon crosses behind the artwork, leaving the opposite
+// side open for the next step's heading and copy.
 const mobileCurves = [
-  ["M-120 10 H-30 C12 10 12 52 12 98 C12 164 13 197 28 267 C51 374 222 510 309 398", "M309 398 C385 300 178 251 85 345 C39 391 14 448 14 500"],
-  ["M14 0 C14 190 18 319 117 358 C182 384 312 318 311 397 C310 508 14 395 14 500"],
-  ["M14 0 C14 160 4 326 91 363 C179 400 338 304 338 389", "M338 389 C338 506 14 396 14 500"],
-  ["M14 0 C14 210 0 424 196 461 C372 494 395 278 222 325 C112 355 14 415 14 500"],
-  ["M14 0 C14 218 16 304 101 314 C208 327 327 280 327 367 C327 462 113 432 14 489"],
+  ["M-140 6 H-30 C240 6 500 36 500 163", "M500 163 C500 389 4 312 4 600"],
+  ["M4 0 C4 205 -140 214 -140 315", "M-140 315 C-140 416 356 308 356 600"],
+  ["M356 0 C356 175 500 165 500 341", "M500 341 C500 542 4 445 4 600"],
+  ["M4 0 C4 179 -76 562 153 562 C325 562 500 306 500 600"],
+  ["M500 0 C500 170 359 193 332 358 C310 492 212 574 34 574 H-140"],
 ];
+
+// Shadow centers and radii in the same SVG coordinates as the curves.
+// Only the crossing and screen edge cast shadows, never the stroke ends.
+const contactShadows = {
+  wide: { crossing: "translate(560 202) scale(140 106)", front: "translate(790 306) scale(200 101)" },
+  side: { front: "translate(233 486) scale(116 56)" },
+};
 
 // Curves meet at the same point and tangent on adjacent rows. Where the
 // ribbon changes depth, start a new stroke at the bend, outside the artwork.
 function Ribbon({ index, mobile = false }) {
   const layout = mobile ? "side" : "wide";
   const curves = mobile ? mobileCurves[index] : steps[index].curve;
+  const layer = index === 2 ? "front" : index === 0 && !mobile ? "crossing" : undefined;
   return curves.map((curve, part) => (
     <svg key={part} className={`workflow__ribbon workflow__ribbon--${layout}`}
-      data-layer={part ? (index === 2 ? "front" : "crossing") : undefined}
-      viewBox={mobile ? "0 0 360 500" : "0 0 1000 440"} preserveAspectRatio="none"
-      fill="none" strokeLinecap="round" strokeWidth={mobile ? 11 : 23}
+      data-layer={part ? layer : undefined}
+      viewBox={mobile ? "0 0 360 600" : "0 0 1000 440"} preserveAspectRatio="none"
+      fill="none" strokeLinecap="round" strokeWidth={mobile ? 24 : 23}
       stroke={`url(#workflow-${layout}-light)`} aria-hidden="true" focusable="false">
+      {part > 0 && layer && (
+        <use href={`#workflow-${layout}-${index}-${part}`} y="4"
+          stroke={`url(#workflow-${layout}-${layer}-shadow)`} filter="blur(4px)" />
+      )}
       <path id={`workflow-${layout}-${index}-${part}`} data-workflow-path="" d={curve}
         pathLength="1" strokeDasharray="1 2" strokeDashoffset="0" />
-      {part > 0 && (
-        <g className="workflow__shadow">
-          <use href={`#workflow-${layout}-${index}-${part}`} />
-        </g>
-      )}
     </svg>
   ));
 }
@@ -77,7 +87,20 @@ function RibbonLighting() {
           <stop offset=".82" stopColor="#ff6027" />
           <stop offset=".95" stopColor="#ff8246" />
         </linearGradient>
-        <linearGradient id="workflow-side-light" href="#workflow-wide-light" x2="360" />
+        <linearGradient id="workflow-side-light" gradientUnits="userSpaceOnUse" x2="360">
+          <stop stopColor="#f6571c" />
+          <stop offset=".42" stopColor="#d73f1b" />
+          <stop offset="1" stopColor="#ff6526" />
+        </linearGradient>
+        {Object.entries(contactShadows).map(([layout, layers]) =>
+          Object.entries(layers).map(([layer, transform]) => (
+            <radialGradient key={layer} id={`workflow-${layout}-${layer}-shadow`}
+              gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={transform}>
+              <stop offset=".4" stopColor="#6c2503" stopOpacity=".33" />
+              <stop offset="1" stopColor="#6c2503" stopOpacity="0" />
+            </radialGradient>
+          ))
+        )}
       </defs>
     </svg>
   );
