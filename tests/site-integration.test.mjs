@@ -48,6 +48,14 @@ test('each homepage index row links to its own Work details in the same tab and 
   });
 });
 
+test('The record shows 2+ years and counts every listed project once', () => {
+  const home = source('index.html');
+  const total = Object.keys(projects).length;
+  const values = [...home.matchAll(/<p class="display record-grid__value"[^>]*>(.*?)<\/p>/g)];
+  assert.equal(values[0][1], '<span data-count="2">2</span>+');
+  assert.equal(values[1][1], `<span data-count="${total}">${total}</span>`);
+});
+
 test('How I work renders readable steps and continuous static ribbons before scripts load', () => {
   const home = source('index.html');
   const section = home.match(/<section aria-labelledby="workflow-title"[\s\S]*?<\/section>/)[0];

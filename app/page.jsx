@@ -59,8 +59,8 @@ const studioServices = [
 ];
 
 const recordStats = [
-  { label: "Years building", value: 3, prefix: "0", suffix: "+", icon: Clock01Icon, image: "years-building" },
-  { label: "Projects & builds", value: 10, suffix: "+", icon: CodeSquareIcon, image: "projects-builds" },
+  { label: "Years building", value: 2, suffix: "+", icon: Clock01Icon, image: "years-building" },
+  { label: "Projects & builds", value: projectIndex.length, icon: CodeSquareIcon, image: "projects-builds" },
   { label: "Global clients", value: 5, prefix: "0", suffix: "+", icon: Globe02Icon, image: "global-clients" },
   { label: "Areas of expertise", value: 4, prefix: "0", icon: Layers01Icon, image: "areas-expertise" },
 ];

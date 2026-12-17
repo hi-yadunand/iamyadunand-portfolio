@@ -1,4 +1,7 @@
 .workflow {
+  --step-height: clamp(26rem, 42vw, 51rem);
+  position: relative;
+  padding-bottom: calc(var(--step-height) * var(--extra-rows, 0));
   /* Clip at the viewport even when the content reaches its width limit. */
   max-width: none;
   overflow-x: clip;
@@ -25,7 +28,7 @@
   display: flex;
   align-items: center;
   padding: 5% 6%;
-  min-height: clamp(26rem, 42vw, 51rem);
+  min-height: var(--step-height);
 }
 
 .workflow__step:nth-child(even) { justify-content: end; }
@@ -53,7 +56,7 @@
 @media (width >= 56rem) {
   .workflow__art {
     position: absolute;
-    width: 34%;
+    width: 28%;
     left: 73%;
     top: 50%;
     translate: -50% -50%;
@@ -114,6 +117,8 @@
 }
 
 @media (width < 56rem) {
+  .workflow { --step-height: clamp(37.5rem, 158vw, 56rem); }
+
   .workflow #workflow-title,
   .workflow__steps,
   .workflow > .label {
@@ -132,7 +137,6 @@
     flex-direction: column;
     align-items: start;
     justify-content: start;
-    min-height: clamp(37.5rem, 158vw, 56rem);
     padding: 13% 0 0;
   }
 
@@ -157,12 +161,12 @@
   .workflow__ribbon--side { display: block; }
 
   .workflow__art {
-    width: 85%;
-    margin: auto auto 22%;
+    width: 76%;
+    margin: auto auto 25%;
   }
 
   .workflow__step:first-child .workflow__art { width: 85%; margin-bottom: 13%; }
-  .workflow__step:nth-child(3) .workflow__art { margin-inline: 3% auto; }
-  .workflow__step:nth-child(4) .workflow__art { margin-inline: 5% auto; }
+  .workflow__step:nth-child(3) .workflow__art { margin-inline: 8% auto; }
+  .workflow__step:nth-child(4) .workflow__art { margin-inline: 9% auto; }
   .workflow__step:last-child .workflow__art { width: 54%; margin: auto auto 19% 12%; }
 }

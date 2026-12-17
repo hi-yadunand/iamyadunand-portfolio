@@ -119,23 +119,36 @@ function ribbonRange(path) {
   return { from: start ? 1 - start / length : 1.001, to: 1 - end / length, length: end - start };
 }
 
-function animateWorkflow(gsap, workflow, layout) {
+const WORKFLOW_ANCHOR = 74;
+
+function animateWorkflow(gsap, workflow, layout, onRefresh) {
   const mobile = layout === "side";
+  const section = workflow.closest(".workflow");
+  const steps = workflow.querySelectorAll(".workflow__step");
+  // Reserve extra scroll distance and move the composition through it on
+  // the ribbon timeline. The page keeps its normal wheel and touch behavior.
+  gsap.set(section, { "--extra-rows": steps.length * (mobile ? 0.3 : 0.5) });
   // Ease through the longer phone bends without stopping at the joins.
   const sweep = mobile ? t => t - 0.05 * Math.sin(2 * Math.PI * t) : "none";
   const timeline = gsap.timeline({
     scrollTrigger: {
-      trigger: workflow,
-      start: "top 76%",
-      end: "bottom 72%",
+      trigger: section,
+      start: () => `top+=${workflow.offsetTop} ${WORKFLOW_ANCHOR}%`,
+      end: `bottom ${WORKFLOW_ANCHOR}%`,
       scrub: true,
+      onRefresh,
       invalidateOnRefresh: true,
     },
   });
+  timeline.fromTo(section.querySelectorAll(":scope > :not(svg)"), { y: 0 }, {
+    y: () => parseFloat(getComputedStyle(section).paddingBottom),
+    ease: "none",
+    duration: steps.length,
+  }, 0);
 
   // Give each equal-height row one timeline unit. Split that unit by arc
   // length so the tip keeps its speed when it passes onto a new layer.
-  workflow.querySelectorAll(".workflow__step").forEach((step, index) => {
+  steps.forEach((step, index) => {
     const paths = [...step.querySelectorAll(`.workflow__ribbon--${layout} [data-workflow-path]`)];
     const ranges = paths.map(ribbonRange);
     const total = ranges.reduce((sum, range) => sum + range.length, 0);
@@ -419,20 +432,39 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const workflow = document.querySelector("[data-workflow]");
   if (workflow) {
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference) and (width >= 56rem)", () => animateWorkflow(gsap, workflow, "wide"));
-    media.add("(prefers-reduced-motion: no-preference) and (width < 56rem)", () => animateWorkflow(gsap, workflow, "side"));
+    // ScrollTrigger removes pins above the workflow before matchMediaInit.
+    // Keep the original bounds, including the handoff to Project Notes.
+    let bounds;
+    let scrollY = window.scrollY;
+    const rememberBounds = ({ start, end }) => {
+      const anchor = window.innerHeight * WORKFLOW_ANCHOR / 100;
+      bounds = { top: start + anchor, bottom: end + anchor };
+    };
+    window.addEventListener("scroll", () => {
+      if (!motion.matches) scrollY = window.scrollY;
+    }, { passive: true, signal });
+    media.add("(prefers-reduced-motion: no-preference) and (width >= 56rem)", () => animateWorkflow(gsap, workflow, "wide", rememberBounds));
+    media.add("(prefers-reduced-motion: no-preference) and (width < 56rem)", () => animateWorkflow(gsap, workflow, "side", rememberBounds));
 
-    // Reverting the scroll scenes above this section changes its document
-    // offset. Keep the same step in view when motion preferences change.
+    const section = workflow.closest(".workflow");
+    const track = () => {
+      const { top, bottom } = section.getBoundingClientRect();
+      return { top: top + workflow.offsetTop, bottom };
+    };
     let reduced = motion.matches;
     const keepReadingPosition = () => {
       if (reduced === motion.matches) return;
       reduced = motion.matches;
-      const { top, bottom } = workflow.getBoundingClientRect();
+      const { top, bottom } = reduced && bounds
+        ? { top: bounds.top - scrollY, bottom: bounds.bottom - scrollY }
+        : track();
       if (top >= window.innerHeight || bottom <= 0) return;
       requestAnimationFrame(() => {
         if (signal.aborted) return;
-        const shift = workflow.getBoundingClientRect().top - top;
+        const anchor = window.innerHeight * WORKFLOW_ANCHOR / 100;
+        const progress = Math.max(0, Math.min(1, (anchor - top) / (bottom - top)));
+        const next = track();
+        const shift = next.top - top + progress * ((next.bottom - next.top) - (bottom - top));
         if (shift) lenis.scrollTo(window.scrollY + shift, { immediate: true });
       });
     };

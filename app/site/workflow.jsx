@@ -62,7 +62,7 @@ function Ribbon({ index, mobile = false }) {
     <svg key={part} className={`workflow__ribbon workflow__ribbon--${layout}`}
       data-layer={part ? layer : undefined}
       viewBox={mobile ? "0 0 360 600" : "0 0 1000 440"} preserveAspectRatio="none"
-      fill="none" strokeLinecap="round" strokeWidth={mobile ? 24 : 23}
+      fill="none" strokeLinecap="round" strokeWidth={mobile ? 22 : 17}
       stroke={`url(#workflow-${layout}-light)`} aria-hidden="true" focusable="false">
       {part > 0 && layer && (
         <use href={`#workflow-${layout}-${index}-${part}`} y="4"
