@@ -13,9 +13,8 @@ const ATLAS_CELL_W = 60;
 const ATLAS_CELL_H = 100;
 const ATLAS_COLUMNS = 16;
 const FONT_SCALE = 0.78;
-// Match the reference's light distribution: dark rim, bright top-center sky,
-// then softer outer sky. A steadily brighter ramp lights the sides instead.
-const DEFAULT_COLORS = ['#535353', '#e6e6e6', '#b5b5b5', '#8f8f8f'];
+// The field drives glyph density and opacity, leaving the white page visible.
+const DEFAULT_COLORS = ['#d1d1d1', '#555555', '#888888', '#ababab'];
 const DEFAULT_CHARACTERS = ' =+xX0S8#@';
 const DEFAULT_FONT = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SHAPES = { horizon: 0, pinch: 1, rise: 2, eclipse: 3 };
@@ -251,8 +250,7 @@ vec4 glyphAt(vec2 px) {
     vec3 light = field.rgb * 0.55 + vec3(0.03) * field.a;
     return vec4(light * alpha, 0.6 * field.a * alpha);
   }
-  vec3 ink = visible * 0.8;
-  return vec4(ink * alpha, alpha);
+  return vec4(0.0, 0.0, 0.0, value * alpha);
 }
 `;
 
@@ -426,21 +424,21 @@ function mountGradientASCII(container, {
   cellSize = 18,
   density = 0.8,
   glyphOpacity = 0.85,
-  glow = 0.2,
+  glow = 0,
   depthOfField = 0,
   flicker = 0.1,
   softness = 0.5,
   scale = 1,
   flow = 0.5,
   speed = 0.8,
-  gradientOpacity = 0.9,
-  grain = 0.08,
+  gradientOpacity = 0,
+  grain = 0,
   variation = 0,
   mouseInteraction = true,
   scrambleRadius = 0.1,
   clickEffect = 'wave',
   intro = true,
-  lightMode = false,
+  lightMode = true,
   fontFamily = DEFAULT_FONT,
   dpr = 1
 } = {}) {

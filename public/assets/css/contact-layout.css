@@ -5,6 +5,8 @@
   column-gap: 1.5vw;
   width: 100%;
   max-width: 140rem;
+  transform: scale(var(--footer-scale));
+  transform-origin: center bottom;
   margin-inline: auto;
   padding: clamp(10rem, 11.5vw, 14rem) 2.5vw clamp(6rem, 8vw, 10rem);
 }
@@ -27,11 +29,12 @@
   font-size: clamp(1.0625rem, 1.15vw, 1.375rem);
   line-height: 1.45;
   letter-spacing: -0.025em;
-  color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .contact-intro__person {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   gap: 1.25rem;
   margin-top: clamp(3.5rem, 5vw, 7rem);
@@ -82,7 +85,7 @@
 
 .contact-form__optional {
   font-size: 0.7em;
-  color: #b5b5b5;
+  color: var(--color-graphite);
 }
 
 .contact-form input:not([type="checkbox"]),
@@ -90,11 +93,11 @@
   display: block;
   width: 100%;
   border: 0;
-  border-bottom: 1px solid #ffffff45;
+  border-bottom: 1px solid #11111145;
   border-radius: 0;
   padding: 0.3rem 0 0.65rem;
   background: transparent;
-  color: var(--color-paper);
+  color: var(--color-ink);
   font: inherit;
   letter-spacing: inherit;
   box-shadow: none;
@@ -103,12 +106,12 @@
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
   opacity: 1;
-  color: #b5b5b5;
+  color: var(--color-graphite);
 }
 
 .contact-form input:not([type="checkbox"]):focus,
 .contact-form textarea:focus {
-  border-bottom-color: var(--color-paper);
+  border-bottom-color: var(--color-ink);
   outline: none;
 }
 
@@ -149,9 +152,9 @@
 .contact-form__choice > .btn {
   justify-content: center;
   min-height: 2.75rem;
-  border-color: var(--color-paper);
+  border-color: var(--color-ink);
   background: transparent;
-  color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .contact-form__choice:hover > .btn,
@@ -162,7 +165,7 @@
 }
 
 .contact-form__choice input:focus-visible + .btn {
-  outline: 2px solid var(--color-paper);
+  outline: 2px solid var(--color-ink);
   outline-offset: 4px;
 }
 
@@ -170,11 +173,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-paper);
+  border: 1px solid var(--color-ink);
   border-radius: var(--corner-control);
   padding: 0.9rem 1.5rem;
   background: transparent;
-  color: var(--color-paper);
+  color: var(--color-ink);
   font-size: clamp(1rem, 1.05vw, 1.25rem);
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -183,7 +186,7 @@
 }
 
 .contact-form__send:focus-visible {
-  outline: 2px solid var(--color-paper);
+  outline: 2px solid var(--color-ink);
   outline-offset: 4px;
 }
 
@@ -197,7 +200,7 @@
 .contact-form__status {
   max-width: 34rem;
   margin-top: 0.9rem;
-  color: #b5b5b5;
+  color: var(--color-graphite);
   font-size: 0.9375rem;
   line-height: 1.5;
   letter-spacing: -0.015em;

@@ -525,7 +525,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  const backdrop = document.querySelector(".portfolio-cta[data-footer-backdrop]");
+  const backdrop = document.querySelector("[data-footer-backdrop]");
   if (backdrop) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => animateFooter(gsap, backdrop));

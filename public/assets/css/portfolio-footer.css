@@ -25,16 +25,17 @@
 [data-footer-backdrop] {
   position: relative;
   z-index: 1;
+  --footer-reveal: 1;
+  --footer-scale: calc(1 - .045 * var(--footer-reveal));
+  --edge: calc(24px * var(--footer-reveal));
+  background: var(--color-page);
+  clip-path: inset(0 var(--edge) round 0 0 var(--edge) var(--edge));
 }
 
 .portfolio-cta {
-  --footer-reveal: 1;
-  --edge: calc(24px * var(--footer-reveal));
   display: grid;
   align-items: end;
   min-height: 74lvh;
-  background: var(--color-page);
-  clip-path: inset(0 var(--edge) round 0 0 var(--edge) var(--edge));
 }
 
 .portfolio-cta__scene {
@@ -44,7 +45,7 @@
   min-height: 50dvh;
   padding-block: 5rem 2rem;
   gap: clamp(1rem, 3svh, 2.5rem);
-  transform: scale(calc(1 - .045 * var(--footer-reveal)));
+  transform: scale(var(--footer-scale));
 }
 
 .portfolio-cta h2 {
@@ -170,7 +171,7 @@
 }
 
 @media (max-width: 47.99rem) {
-  .portfolio-cta {
+  [data-footer-backdrop] {
     --edge: calc(12px * var(--footer-reveal));
   }
 
