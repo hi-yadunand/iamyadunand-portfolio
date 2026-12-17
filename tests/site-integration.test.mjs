@@ -241,7 +241,7 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('every footer slides over the call to action or the Contact form', () => {
+test('every footer sits behind the call to action or the Contact form', () => {
   for (const file of htmlFiles) {
     const route = routeFor(file);
     const html = source(file);

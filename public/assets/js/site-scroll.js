@@ -44,25 +44,31 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
-function animatePanelEntry(gsap, panel, { trigger, atPageEnd = false, backdrop }) {
-  const content = panel.firstElementChild;
+function animateRecordEntry(gsap, panel, trigger) {
   const distance = () => Math.min(
     window.innerHeight * 0.085,
-    Number.parseFloat(window.getComputedStyle(atPageEnd ? content : panel).paddingTop) * 0.75,
+    Number.parseFloat(window.getComputedStyle(panel).paddingTop) * 0.75,
   );
-  const scroll = { trigger, start: "top bottom", scrub: true, invalidateOnRefresh: true };
-  gsap.fromTo(content, { y: distance }, {
-    y: atPageEnd ? 0 : () => -distance(),
+  gsap.fromTo(panel.firstElementChild, { y: distance }, {
+    y: () => -distance(),
     ease: "none",
-    scrollTrigger: { ...scroll, end: atPageEnd ? "max" : "bottom top" },
+    scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
   });
-  if (backdrop) {
-    gsap.fromTo(backdrop, { "--footer-glass": 0 }, {
-      "--footer-glass": 1,
-      ease: "none",
-      scrollTrigger: { ...scroll, end: "max" },
-    });
-  }
+}
+
+function animateFooter(gsap, backdrop) {
+  // The footer sticks to the viewport, so measure the moving white edge instead.
+  gsap.fromTo(backdrop, { "--footer-reveal": 0 }, {
+    "--footer-reveal": 1,
+    ease: "sine.inOut",
+    scrollTrigger: {
+      trigger: backdrop,
+      start: "bottom 72%",
+      end: "bottom 53%",
+      scrub: true,
+      invalidateOnRefresh: true,
+    },
+  });
 }
 
 function animateProjectIndex(gsap, index) {
@@ -492,7 +498,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       resize?.observe(outgoing);
       window.addEventListener("resize", measure);
 
-      animatePanelEntry(gsap, record, { trigger: incoming });
+      animateRecordEntry(gsap, record, incoming);
 
       const revealFocusedService = (event) => {
         const top = incoming.getBoundingClientRect().top;
@@ -519,13 +525,10 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  const footer = document.querySelector("[data-profile-footer]");
-  if (footer) {
-    const backdrop = document.querySelector("[data-footer-backdrop]");
+  const backdrop = document.querySelector(".portfolio-cta[data-footer-backdrop]");
+  if (backdrop) {
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () =>
-      animatePanelEntry(gsap, footer, { trigger: footer, atPageEnd: true, backdrop })
-    );
+    media.add("(prefers-reduced-motion: no-preference)", () => animateFooter(gsap, backdrop));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

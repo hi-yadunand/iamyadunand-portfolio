@@ -9,9 +9,9 @@ export const socials = [
 
 export function FooterCallToAction({ projectsHref }) {
   return (
-    <section className="portfolio-cta mt-24 md:mt-40" data-footer-backdrop="" aria-labelledby="footer-cta-title">
-      <div className="portfolio-cta__scene shell py-14 text-center md:py-24">
-        <p className="label mb-8 text-signal">HAVE AN IDEA?</p>
+    <section className="portfolio-cta" data-footer-backdrop="" aria-labelledby="footer-cta-title">
+      <div className="portfolio-cta__scene shell text-center">
+        <p className="label text-signal">HAVE AN IDEA?</p>
         <h2 id="footer-cta-title" aria-label="Let's create what's next." className="display text-display-xl">
           Let's create{" "}
           <span className="portfolio-cta__illustration" aria-hidden="true">
@@ -19,7 +19,7 @@ export function FooterCallToAction({ projectsHref }) {
           </span>
           <span className="block">what's next.</span>
         </h2>
-        <div className="mt-10 flex flex-wrap justify-center gap-3 md:mt-14">
+        <div className="flex flex-wrap justify-center gap-3">
           <a href="/contact#brief" className="btn btn-solid">
             <span className="roll">
               <span data-text="Start a conversation">Start a conversation</span>
@@ -42,10 +42,11 @@ export function PortfolioFooter() {
   return (
     <footer data-profile-footer="" className="overflow-hidden bg-ink text-paper">
       <div className="portfolio-footer__content shell">
-        <div className="portfolio-footer__top">
-          <video data-profile-video="" className="portfolio-footer__profile-video" muted playsInline preload="metadata" width="540" height="540" aria-label="Video profile of Yadunand Pavithran">
-            <source src="/assets/video/howdyiamyadunand.mp4#t=0.001" type="video/mp4" />
-          </video>
+        <div className="portfolio-footer__details">
+          <div className="portfolio-footer__info">
+            <p className="portfolio-footer__label">Portfolio@26</p>
+            <a className="portfolio-footer__contact" href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
+          </div>
           <div>
             <p className="portfolio-footer__label">Explore</p>
             <ul>
@@ -74,17 +75,13 @@ export function PortfolioFooter() {
             </ul>
           </div>
         </div>
-        <div className="portfolio-footer__rule">
-          <a className="portfolio-footer__contact" data-profile-video-trigger="" href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
-          <p>Portfolio@26</p>
-        </div>
+        <p className="portfolio-footer__wordmark">
+          <a href="mailto:yadunandpavithran05@gmail.com" className="portfolio-footer__talk-link">
+            <span className="portfolio-footer__talk-text">Let's talk</span>
+            <canvas className="portfolio-footer__halftone" aria-hidden="true" />
+          </a>
+        </p>
       </div>
-      <p className="portfolio-footer__wordmark">
-        <a data-profile-video-trigger="" href="mailto:yadunandpavithran05@gmail.com" className="portfolio-footer__talk-link">
-          <span className="portfolio-footer__talk-text">Let's talk</span>
-          <canvas className="portfolio-footer__halftone" aria-hidden="true" />
-        </a>
-      </p>
     </footer>
   );
 }

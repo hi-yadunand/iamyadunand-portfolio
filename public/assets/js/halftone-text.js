@@ -30,11 +30,13 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Each cell samples a 3×3 mask. Partial cells form smaller edge dots.
-    const gap = fitWidth
-      ? Math.max(4, Math.min(12, width / 155))
+    const spacing = fitWidth
+      ? Math.max(2.5, Math.min(12, width / 135))
       : Math.max(3, Math.min(9, fontSize / 21));
+    // Fit whole rows of dots above the footer edge at every wordmark size.
+    const rows = fitWidth ? Math.max(1, Math.round(height / spacing)) : Math.ceil(height / spacing);
+    const gap = fitWidth ? height / rows : spacing;
     const columns = Math.ceil(width / gap);
-    const rows = Math.ceil(height / gap);
     mask.width = columns * 3;
     mask.height = rows * 3;
     const scale = 3 / gap;
@@ -67,11 +69,10 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
 
     if (fitWidth) {
       maskContext.font = fontAt(100);
-      const size = 100 * width / maskContext.measureText(label).width;
+      const size = 100 * (width - 6) / maskContext.measureText(label).width;
       maskContext.font = fontAt(size);
       const metrics = maskContext.measureText(label);
-      const crop = (metrics.actualBoundingBoxAscent || size * 0.72) * 0.1;
-      maskContext.fillText(label, (width - metrics.width) / 2, height + crop);
+      maskContext.fillText(label, (width - metrics.width) / 2, height);
       return;
     }
 

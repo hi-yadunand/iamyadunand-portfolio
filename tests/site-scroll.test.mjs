@@ -216,7 +216,7 @@ test('All projects expands over 48% of the viewport and returns to normal flow',
   assert.equal(to.scrollTrigger.scrub, true);
 });
 
-test('the record slides at full width and the footer finishes at the end of the page', () => {
+test('the record slides at full width', () => {
   const { context, gsap, win } = fixture();
   const panel = new Node();
   panel.firstElementChild = new Node();
@@ -224,7 +224,7 @@ test('the record slides at full width and the footer finishes at the end of the 
   gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
   win.getComputedStyle = () => ({ paddingTop: '28px' });
   const incoming = new Node();
-  context.animatePanelEntry(gsap, panel, { trigger: incoming });
+  context.animateRecordEntry(gsap, panel, incoming);
   assert.equal(tweens.length, 1);
   const [content] = tweens;
   assert.equal(content.target, panel.firstElementChild);
@@ -233,23 +233,22 @@ test('the record slides at full width and the footer finishes at the end of the 
   assert.equal(content.to.scrollTrigger.trigger, incoming);
   assert.equal(content.to.scrollTrigger.scrub, true);
   assert.equal(content.to.scrollTrigger.end, 'bottom top');
+});
 
-  tweens.length = 0;
+test('the white panel pulls in as its bottom edge reveals the footer', () => {
+  const { context, gsap } = fixture();
   const backdrop = new Node();
-  context.animatePanelEntry(gsap, panel, { trigger: panel, atPageEnd: true, backdrop });
-  assert.equal(tweens.length, 2);
-  assert.equal(tweens[0].target, panel.firstElementChild);
-  assert.equal(tweens[0].from.y(), 21);
-  assert.equal(tweens[0].to.y, 0);
-  assert.equal(tweens[0].to.scrollTrigger.end, 'max');
-  const glass = tweens[1];
-  assert.equal(glass.target, backdrop);
-  assert.equal(glass.from['--footer-glass'], 0);
-  assert.equal(glass.to['--footer-glass'], 1);
-  assert.equal(glass.to.scrollTrigger.trigger, panel);
-  assert.equal(glass.to.scrollTrigger.start, 'top bottom');
-  assert.equal(glass.to.scrollTrigger.end, 'max');
-  assert.equal(glass.to.scrollTrigger.scrub, true);
+  let tween;
+  gsap.fromTo = (target, from, to) => { tween = { target, from, to }; };
+  context.animateFooter(gsap, backdrop);
+  assert.equal(tween.target, backdrop);
+  assert.equal(tween.from['--footer-reveal'], 0);
+  assert.equal(tween.to['--footer-reveal'], 1);
+  const { scrollTrigger } = tween.to;
+  assert.equal(scrollTrigger.trigger, backdrop);
+  assert.equal(scrollTrigger.start, 'bottom 72%');
+  assert.equal(scrollTrigger.end, 'bottom 53%');
+  assert.equal(scrollTrigger.scrub, true);
 });
 
 test('the homepage passes large wheel gestures through to Lenis without limiting travel', () => {

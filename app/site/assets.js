@@ -1,7 +1,7 @@
 export const baseStylesheet = "/_astro/BaseLayout.B-BnKKTW.css";
 export const baseRuntime = "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js";
 
-const commonFooter = ["portfolio-footer", "footer-halftone"];
+const commonFooter = ["footer-halftone"];
 const routeModules = {
   home: ["helix-hero", "hero-waves", ...commonFooter, "testimonial-marquee"],
   work: commonFooter,

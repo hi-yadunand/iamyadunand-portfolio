@@ -10,9 +10,13 @@ export function SiteFrame({ page, children, preloader = <Preloader /> }) {
       {stylesFor(page).map(href => <link key={href} rel="stylesheet" href={href} precedence="portfolio" />)}
       {preloader}
       <SiteHeader page={page} />
-      {children}
-      {page !== "contact" && <FooterCallToAction projectsHref={page === "work" ? "#all-projects" : "/work"} />}
-      <PortfolioFooter />
+      {page !== "contact" && children}
+      <div className="portfolio-outro">
+        {page === "contact" ? children : (
+          <FooterCallToAction projectsHref={page === "work" ? "#all-projects" : "/work"} />
+        )}
+        <PortfolioFooter />
+      </div>
       <SiteRuntime scripts={scriptsFor(page)} />
     </>
   );
