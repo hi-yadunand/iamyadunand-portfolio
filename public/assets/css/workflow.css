@@ -1,67 +1,146 @@
 .workflow {
-  --workflow-lane: clamp(3rem, 13vw, 11rem);
-  --workflow-gap: clamp(.75rem, 3vw, 3rem);
-  position: relative;
-}
-
-.workflow__stroke {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--workflow-lane);
-  height: 100%;
-  translate: -50% 0;
-  stroke: var(--color-signal);
-  stroke-width: 10;
-  pointer-events: none;
-}
-
-.workflow__stroke[data-workflow-fitted] {
-  stroke-width: 4.5;
+  margin-bottom: clamp(2rem, 5vw, 5rem);
 }
 
 .workflow__steps {
-  display: flex;
-  flex-direction: column;
-  padding-block-start: clamp(4.75rem, 12svh, 6.5rem);
+  display: grid;
+  /* Each row owns exactly one fifth of the scroll timeline. */
+  grid-auto-rows: 1fr;
+  margin-top: clamp(2rem, 4vw, 5rem);
+  isolation: isolate;
 }
 
 .workflow__step {
+  position: relative;
   display: flex;
-  width: min(calc((100% - var(--workflow-lane)) / 2 - var(--workflow-gap)), 30rem);
-  flex-direction: column;
-  align-items: end;
-  align-self: start;
-  justify-content: center;
-  padding-block: 1.5rem;
-  border-top: 1px solid var(--color-line);
-  text-align: right;
+  align-items: center;
+  padding: 5% 6%;
+  min-height: clamp(26rem, 42vw, 51rem);
 }
 
-.workflow__step:nth-child(even) {
-  align-items: start;
-  align-self: end;
-  text-align: left;
+.workflow__step:nth-child(even) { justify-content: end; }
+
+.workflow__copy {
+  width: 38%;
 }
 
-@media (width < 64rem) {
-  .workflow__step h3 {
-    font-size: clamp(1.25rem, 5.4vw, 2.75rem);
-  }
-
-  .workflow__step > .text-graphite {
-    font-size: clamp(.875rem, 2.25vw, 1.125rem);
-    overflow-wrap: anywhere;
-  }
+.workflow__ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: -1;
 }
 
-@media (min-width: 64rem) {
-  .workflow__steps {
-    padding-block-start: clamp(7rem, 19svh, 11rem);
+.workflow__ribbon--side { display: none; }
+
+/* Keep the contact shadows local to the crossing and bezel, so no
+   shadow falls across the joins between consecutive strokes. */
+.workflow__ribbon[data-layer="front"] { z-index: 1; }
+.workflow__shadow { mask-image: radial-gradient(ellipse 14% 24% at 56% 46%, black 40%, transparent); }
+.workflow__shadow use { filter: drop-shadow(0 5px 4px #6c250355); }
+[data-layer="front"] .workflow__shadow {
+  mask-image: radial-gradient(ellipse 20% 23% at 79% 73%, black 40%, transparent);
+}
+
+.workflow__art { pointer-events: none; }
+
+@media (width >= 56rem) {
+  .workflow__art {
+    position: absolute;
+    width: 34%;
+    left: 73%;
+    top: 50%;
+    translate: -50% -50%;
   }
 
-  .workflow__step {
-    min-height: 47svh;
-    border: 0;
+  .workflow__step:nth-child(even) .workflow__art { left: 29%; }
+  .workflow__step:first-child .workflow__art { left: 76%; width: 32%; }
+  .workflow__step:last-child .workflow__art { width: 21%; top: 44%; }
+}
+
+.workflow__art svg,
+.workflow__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.workflow__paper { filter: drop-shadow(0 5px 8px #3526112b); }
+
+.workflow__device {
+  position: relative;
+  padding: 1.2%;
+  background: #fafafa;
+  border: 1px solid #1112;
+  border-radius: clamp(10px, 1.35vw, 26px);
+  box-shadow: inset 0 0 0 2px #fff, 0 2px 4px #1111, 0 18px 45px -12px #17150f33;
+}
+
+.workflow__defs { position: absolute; }
+.workflow__device--design { rotate: -5deg; }
+.workflow__device--develop { rotate: 4deg; }
+.workflow__device--deploy { background: #161616; box-shadow: 0 18px 45px -12px #17150f38; }
+.workflow__screen {
+  aspect-ratio: 480 / 316;
+  border-radius: clamp(6px, .95vw, 18px);
+  position: relative;
+  overflow: hidden;
+}
+
+.workflow__screen .workflow__preview {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+
+.workflow__phone {
+  position: absolute;
+  width: 25%;
+  right: -8%;
+  bottom: -8%;
+  background: white;
+  padding-top: 1.2%;
+  border: clamp(3px, .3vw, 6px) solid #111;
+  border-radius: 15% / 8%;
+  overflow: hidden;
+  box-shadow: 0 7px 16px #1113;
+}
+
+@media (width < 56rem) {
+  .workflow__steps { max-width: 36rem; margin-inline: auto; }
+  .workflow__step,
+  .workflow__step:nth-child(even) {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: start;
+    padding: 2.5rem 0 2.5rem 15%;
+    min-height: 0;
   }
+
+  .workflow__copy {
+    width: 100%;
+    padding-bottom: 2rem;
+  }
+
+  .workflow__copy h3 { font-size: clamp(2rem, 7.5vw, 3rem); }
+  .workflow__copy .text-graphite { font-size: clamp(1rem, 2.75vw, 1.125rem); line-height: 1.4; }
+  .workflow__ribbon--wide { display: none; }
+  .workflow__ribbon--side { display: block; }
+
+  .workflow__shadow { mask-image: radial-gradient(ellipse 16% 15% at 23% 70%, black 35%, transparent); }
+  [data-layer="front"] .workflow__shadow {
+    mask-image: radial-gradient(ellipse 42% 9% at 62% 88%, black 40%, transparent);
+  }
+
+  .workflow__art {
+    width: 83%;
+    margin: auto 0 auto 3%;
+  }
+
+  .workflow__step:first-child .workflow__art { width: 75%; margin-left: 10%; }
+  .workflow__step:last-child .workflow__art { width: 54%; margin-left: 17%; }
 }

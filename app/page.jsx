@@ -5,6 +5,7 @@ import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "./site/site-frame";
+import { Workflow } from "./site/workflow";
 import { SelectedProjects } from "./site/selected-projects";
 import { pageMetadata } from "./site/metadata";
 import { HoverReel } from "../components/ui/hover-reel";
@@ -208,62 +209,14 @@ export default function HomePage() {
             <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
           </section>
         </div>
+        <Workflow />
         <div>
-          <section aria-labelledby="workflow-title" className="mt-24 md:mt-40">
+          <section data-testimonial-marquee="" aria-labelledby="project-notes-heading">
             <div className="shell">
-              <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
-                <p className="flex gap-4">
-                  <span className="text-signal">A–07</span>
-                  <span>How I work</span>
-                </p>
-              </Reveal>
-              <BlurReveal as="h2" id="workflow-title" inView waitForPreloader className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
-                {"From an idea\nto launch."}
-              </BlurReveal>
-              <div className="workflow mt-12 md:mt-20" data-workflow="">
-                <svg className="workflow__stroke" viewBox="0 0 128 1200" width="128" height="1200" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-                  <path data-workflow-path="" pathLength="1" strokeDasharray="1 1" strokeDashoffset="0" strokeLinecap="round" strokeLinejoin="round" d="M55 15 C105 18 106 69 68 70 C25 71 23 30 55 30 C79 30 88 63 86 97 C84 161 43 174 43 242 S85 332 85 406 S43 494 43 568 S85 653 85 730 S43 815 43 892 S85 982 85 1054 S64 1129 64 1185" />
-                </svg>
-                <ol className="workflow__steps">
-                  <li className="workflow__step">
-                    <p className="label text-signal">01</p>
-                    <h3 className="display mt-3 text-display-md">Discover</h3>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I start by understanding your goals, audience, and what your product needs to do. Together, we define the scope, priorities, and experience we want to create.</p>
-                  </li>
-                  <li className="workflow__step">
-                    <p className="label text-signal">02</p>
-                    <h3 className="display mt-3 text-display-md">Design</h3>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I turn the brief into user flows, wireframes, and prototypes. Layout, typography, and visual identity come together before I move into development.</p>
-                  </li>
-                  <li className="workflow__step">
-                    <p className="label text-signal">03</p>
-                    <h3 className="display mt-3 text-display-md">Develop</h3>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I build responsive websites and web applications with reusable interfaces and the integrations they need. Each interaction is shaped around how people will use the product.</p>
-                  </li>
-                  <li className="workflow__step">
-                    <p className="label text-signal">04</p>
-                    <h3 className="display mt-3 text-display-md">Deploy</h3>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I test the experience across screen sizes, check the details, and prepare it for launch. Performance, accessibility, and SEO foundations are part of the process.</p>
-                  </li>
-                  <li className="workflow__step">
-                    <p className="label text-signal">05</p>
-                    <h3 className="display mt-3 text-display-md">Refine &amp; Repeat</h3>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">After launch, I use feedback to improve the experience and plan the next iteration. I keep refining the product as new needs and ideas take shape.</p>
-                  </li>
-                </ol>
-              </div>
-            </div>
-          </section>
-        </div>
-        <div>
-          <section data-testimonial-marquee="" aria-labelledby="project-notes-heading" className="mt-24 md:mt-40">
-            <div className="shell">
-              <Reveal delay={0.1} className="label pt-3">
-                <h2 id="project-notes-heading" className="flex gap-4">
-                  <span className="text-signal">A–09</span>
-                  <span>Project notes</span>
-                </h2>
-              </Reveal>
+              <h2 id="project-notes-heading" className="label flex gap-4 pt-3">
+                <span className="text-signal">A–09</span>
+                <span>Project notes</span>
+              </h2>
               <div className="testimonial-marquee__rows mt-10 md:mt-16">
                 <div className="testimonial-marquee__row">
                   <div className="testimonial-marquee__track">

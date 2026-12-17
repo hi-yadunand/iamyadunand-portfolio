@@ -48,6 +48,30 @@ test('each homepage index row links to its own Work details in the same tab and 
   });
 });
 
+test('How I work renders readable steps and continuous static ribbons before scripts load', () => {
+  const home = source('index.html');
+  const section = home.match(/<section aria-labelledby="workflow-title"[\s\S]*?<\/section>/)[0];
+  const rows = [...section.matchAll(/<li class="workflow__step">([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(rows.map(row => row[1].match(/<h3[^>]*>(.*?)<\/h3>/)[1]),
+    ['Discover', 'Design', 'Develop', 'Deploy', 'Refine &amp; Repeat']);
+  assert.doesNotMatch(section, /opacity:\s*0[;"]|visibility:\s*hidden/);
+
+  for (const layout of ['wide', 'side']) {
+    let last;
+    for (const [, row] of rows) {
+      const parts = [...row.matchAll(/<svg class="workflow__ribbon workflow__ribbon--(\w+)"[^>]*viewBox="0 0 \d+ (\d+)"[^>]*>\s*<path [^>]* d="([^"]+)"[^>]*stroke-dashoffset="0"/g)]
+        .filter(part => part[1] === layout);
+      assert(parts.length > 0);
+      for (const [, , height, curve] of parts) {
+        const points = curve.match(/-?\d+(?:\.\d+)?/g).map(Number);
+        if (last) assert.deepEqual(points.slice(0, 2), last, layout + ' ribbon join');
+        last = points.slice(-2);
+        if (last[1] === Number(height)) last[1] = 0;
+      }
+    }
+  }
+});
+
 test('device mockups carry through to Recent work and the gallery alongside the site captures', () => {
   const recent = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
   const cards = tags(recent).filter(({ attrs }) => attrs.class?.includes('project-mockup'));

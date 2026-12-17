@@ -90,6 +90,61 @@ function animateProjectIndex(gsap, index) {
   });
 }
 
+// The first curve extends beyond the widest page gutter. Skip the hidden
+// straight run so the rounded tip enters as soon as scrolling starts.
+function hiddenLeadIn(path) {
+  const { a, e } = path.getScreenCTM();
+  const radius = parseFloat(window.getComputedStyle(path).strokeWidth) / 2;
+  return Math.max(0, -e / a - path.getPointAtLength(0).x - radius);
+}
+
+function animateWorkflow(gsap, workflow, layout) {
+  const timeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: workflow,
+      start: "top 76%",
+      end: "bottom 72%",
+      scrub: true,
+      invalidateOnRefresh: true,
+    },
+  });
+
+  // Give each equal-height row one timeline unit. Split that unit by arc
+  // length so the tip keeps its speed when it passes onto a new layer.
+  workflow.querySelectorAll(".workflow__step").forEach((step, index) => {
+    const paths = [...step.querySelectorAll(`.workflow__ribbon--${layout} [data-workflow-path]`)];
+    const lengths = paths.map(path => path.getTotalLength());
+    const lead = index === 0 ? hiddenLeadIn(paths[0]) : 0;
+    const total = lengths.reduce((sum, length) => sum + length, 0) - lead;
+    let start = index;
+    paths.forEach((path, part) => {
+      const duration = (lengths[part] - (part === 0 ? lead : 0)) / total;
+      const offset = index === 0 && part === 0
+        ? () => 1 - hiddenLeadIn(path) / lengths[part]
+        : 1.001;
+      timeline.fromTo(path, { attr: { "stroke-dashoffset": offset } },
+        { attr: { "stroke-dashoffset": 0 }, ease: "none", duration }, start);
+      start += duration;
+    });
+    timeline.fromTo(step.querySelector(".workflow__copy"),
+      { opacity: 0.65, y: 10 },
+      { opacity: 1, y: 0, ease: "sine.out", duration: 0.38 }, index + 0.06);
+    timeline.fromTo(step.querySelector(".workflow__visual"),
+      { scale: 0.93, y: 16 },
+      { scale: 1, y: 0, ease: "sine.inOut", duration: 0.5 }, index + 0.18);
+  });
+
+  timeline
+    .fromTo(workflow.querySelector(".workflow__device--design .workflow__details"),
+      { opacity: 0 }, { opacity: 1, duration: 0.35 }, 1.24)
+    .fromTo(workflow.querySelector(".workflow__device--develop .workflow__preview"),
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", ease: "sine.inOut", duration: 0.46 }, 2.17)
+    .fromTo(workflow.querySelector(".workflow__phone"),
+      { opacity: 0, yPercent: 14 },
+      { opacity: 1, yPercent: 0, ease: "sine.out", duration: 0.35 }, 3.29);
+}
+
 // Match the reference's exponential response (per second). Lenis multiplies
 // its lerp by 60 before applying the actual elapsed time for each frame.
 const WHEEL_LERP = 6 / 60;
@@ -341,77 +396,27 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
 
   const workflow = document.querySelector("[data-workflow]");
   if (workflow) {
-    const path = workflow.querySelector("[data-workflow-path]");
-    const svg = path.ownerSVGElement;
-    const mobile = window.matchMedia("(width < 64rem)");
-    const desktopPath = path.getAttribute("d");
-    const desktopViewBox = svg.getAttribute("viewBox");
-    const fitStroke = () => {
-      if (!mobile.matches) {
-        if (svg.hasAttribute("data-workflow-fitted")) {
-          svg.setAttribute("viewBox", desktopViewBox);
-          path.setAttribute("d", desktopPath);
-          svg.removeAttribute("data-workflow-fitted");
-        }
-        return;
-      }
-
-      const width = svg.clientWidth;
-      const height = svg.clientHeight;
-      if (!width || height < 72) return;
-
-      // Draw the mobile curl in CSS pixels and stretch only the spacing between bends.
-      svg.setAttribute("viewBox", `${24 - width / 2} 0 ${width} ${height}`);
-      let curve = "M22 10 C38 10 42 33 26 36 C12 40 8 21 20 20 C31 19 32 40 32 54";
-      const bends = [16, 32, 16, 32, 16, 32, 24];
-      const distance = (height - 66) / bends.length;
-      let x = 32;
-      let y = 54;
-      for (const bend of bends) {
-        const nextY = y + distance;
-        curve += ` C${x} ${y + distance * 0.45} ${bend} ${nextY - distance * 0.45} ${bend} ${nextY}`;
-        x = bend;
-        y = nextY;
-      }
-      path.setAttribute("d", curve);
-      svg.setAttribute("data-workflow-fitted", "");
-    };
-    fitStroke();
-    const strokeResize = "ResizeObserver" in window ? new ResizeObserver(fitStroke) : null;
-    strokeResize?.observe(svg);
-    mobile.addEventListener("change", fitStroke, { signal });
-    window.addEventListener("resize", fitStroke, { signal });
-
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(path, { attr: { "stroke-dashoffset": () => mobile.matches ? 0.97 : 0.9 } }, {
-        attr: { "stroke-dashoffset": 0 },
-        ease: "none",
-        scrollTrigger: {
-          trigger: workflow,
-          start: "top 82%",
-          end: "bottom 90%",
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
+    media.add("(prefers-reduced-motion: no-preference) and (width >= 56rem)", () => animateWorkflow(gsap, workflow, "wide"));
+    media.add("(prefers-reduced-motion: no-preference) and (width < 56rem)", () => animateWorkflow(gsap, workflow, "side"));
+
+    // Reverting the scroll scenes above this section changes its document
+    // offset. Keep the same step in view when motion preferences change.
+    let reduced = motion.matches;
+    const keepReadingPosition = () => {
+      if (reduced === motion.matches) return;
+      reduced = motion.matches;
+      const { top, bottom } = workflow.getBoundingClientRect();
+      if (top >= window.innerHeight || bottom <= 0) return;
+      requestAnimationFrame(() => {
+        if (signal.aborted) return;
+        const shift = workflow.getBoundingClientRect().top - top;
+        if (shift) lenis.scrollTo(window.scrollY + shift, { immediate: true });
       });
-      for (const step of workflow.querySelectorAll(".workflow__step")) {
-        gsap.fromTo(step.children, { opacity: 0, y: 20 }, {
-          opacity: 1,
-          y: 0,
-          ease: "sine.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: step,
-            start: "top 80%",
-            end: "top 53%",
-            scrub: true,
-          },
-        });
-      }
-    });
+    };
+    gsap.addEventListener("matchMediaInit", keepReadingPosition);
     signal.addEventListener("abort", () => {
-      strokeResize?.disconnect();
+      gsap.removeEventListener("matchMediaInit", keepReadingPosition);
       media.revert();
     }, { once: true });
   }
