@@ -2,7 +2,7 @@ import { springValue } from "motion";
 
 const WHEEL_DISTANCE = 360;
 const WHEEL_GESTURE_GAP = 180;
-const RELEASE_DELAY = 240;
+const RELEASE_DELAY = 60;
 
 export function atBottom(element) {
   return element.scrollTop >= element.scrollHeight - element.clientHeight - 1;
@@ -19,7 +19,8 @@ export function attachElasticScroll(dialog = null, onDismiss) {
   const root = document.documentElement;
   const top = document.querySelector("main");
   const bottom = document.querySelector(".portfolio-outro");
-  const pull = springValue(0, { stiffness: 520, damping: 34, mass: 0.65, restDelta: 0.001 });
+  // A soft, near-critical spring glides the surface back without a pause or bounce.
+  const pull = springValue(0, { stiffness: 220, damping: 28, mass: 0.9, restDelta: 0.001 });
   let surface;
   let distance = 0;
   let releaseTimer;

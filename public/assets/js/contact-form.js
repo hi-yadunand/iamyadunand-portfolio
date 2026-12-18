@@ -49,6 +49,18 @@ const form = typeof document !== 'undefined' && document.querySelector('[data-co
 
 if (form) {
   const status = form.querySelector('[data-form-status]');
+  const message = form.querySelector('#contact-message');
+  // Grow the message box with its text so the underline sits under the words.
+  function fitMessage() {
+    if (!message) return;
+    message.style.height = 'auto';
+    message.style.height = `${message.scrollHeight}px`;
+  }
+  if (message) {
+    message.addEventListener('input', fitMessage);
+    window.addEventListener('resize', fitMessage);
+    fitMessage();
+  }
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!form.reportValidity()) return;

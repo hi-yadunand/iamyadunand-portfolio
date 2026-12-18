@@ -13,8 +13,10 @@ function fixture({ valid = true, reduced = false, blocked = false } = {}) {
     append(node) { burst = node; },
     querySelector: () => burst,
   };
+  const message = { style: {}, scrollHeight: 40, addEventListener() {} };
   const form = {
-    querySelector: selector => selector === '[data-form-status]' ? status : button,
+    querySelector: selector => selector === '[data-form-status]' ? status :
+      selector === '#contact-message' ? message : button,
     reportValidity: () => valid,
     addEventListener(_, callback) { submit = () => callback({ preventDefault() {} }); },
   };
@@ -29,6 +31,7 @@ function fixture({ valid = true, reduced = false, blocked = false } = {}) {
     }),
   };
   const window = {
+    addEventListener() {},
     matchMedia: () => ({ matches: reduced }),
     location: { assign(url) {
       if (blocked) throw new Error('Blocked email handoff');

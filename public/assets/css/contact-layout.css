@@ -116,8 +116,11 @@
 }
 
 .contact-form textarea {
-  min-height: 5rem;
-  resize: vertical;
+  min-height: 1lh;
+  max-height: 16rem;
+  field-sizing: content;
+  overflow-y: auto;
+  resize: none;
 }
 
 .contact-form__services {

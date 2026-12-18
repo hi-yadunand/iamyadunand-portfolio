@@ -91,7 +91,7 @@ export default function ContactPage() {
             </Reveal>
             <Reveal delay={6 * 0.08} className="contact-form__field">
               <label htmlFor="contact-message">Tell me a little about your project.</label>
-              <textarea data-lenis-prevent="" id="contact-message" name="message" rows="3" placeholder="Your idea, goals, and anything else I should know…" maxLength="3000" required />
+              <textarea data-lenis-prevent="" id="contact-message" name="message" rows="1" placeholder="Your idea, goals, and anything else I should know…" maxLength="3000" required />
             </Reveal>
             <Reveal delay={7 * 0.08} className="contact-form__actions">
               <button className="contact-form__send" type="submit">

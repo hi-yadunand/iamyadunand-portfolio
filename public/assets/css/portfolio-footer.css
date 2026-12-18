@@ -29,9 +29,11 @@
   background: var(--portfolio-footer-surface);
 }
 
-/* The elastic overscroll below the footer uses the footer surface color. */
+/* The elastic overscroll below the footer uses the footer surface and grain. */
 html[data-elastic-footer] {
   background-color: var(--portfolio-footer-surface);
+  background-image: var(--footer-grain-edge, none);
+  background-repeat: repeat;
 }
 
 [data-footer-backdrop] {
