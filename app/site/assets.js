@@ -18,7 +18,10 @@ const beacon = {
 };
 
 export function scriptsFor(page) {
-  const modules = routeModules[page].map(name => ({ src: `/assets/js/${name}.js` }));
+  const modules = routeModules[page].map(name => ({
+    src: `/assets/js/${name}.js`,
+    afterPreloader: name === "hero-waves" || name === "contact-gradient-ascii",
+  }));
   if (page === "work") return [{ src: baseRuntime }, ...modules];
   if (page === "home") return [{ src: baseRuntime }, ...modules, beacon];
   return [{ src: baseRuntime }, beacon, ...modules];
@@ -40,5 +43,6 @@ export function stylesFor(page) {
   return [
     ...routeStyles[page].map(style => style.startsWith("https:") ? style : `/assets/css/${style}.css`),
     "/assets/css/preloader.css",
+    "/assets/css/image-previews.css",
   ];
 }

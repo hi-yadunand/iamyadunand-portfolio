@@ -58,3 +58,26 @@
   margin-top: 0;
   pointer-events: auto;
 }
+
+[data-theme="dark"] .code-thrive-highlight__frame {
+  background: #2c2b28;
+}
+
+@media (min-width: 64rem) {
+  [data-swap] ul {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-swap] ul::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -.75rem auto;
+    height: var(--selected-height, 0px);
+    translate: 0 var(--selected-top, 0px);
+    border-radius: var(--corner-control);
+    background: color-mix(in srgb, var(--color-signal) 8%, transparent);
+    transition: translate 320ms cubic-bezier(.22, 1, .36, 1), height 320ms ease-out;
+  }
+}

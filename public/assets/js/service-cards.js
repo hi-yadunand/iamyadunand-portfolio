@@ -1,4 +1,37 @@
-import { requestSiteRefresh } from './site-scroll.js';
+import { requestSiteRefresh, scrollToSitePosition } from './site-scroll.js';
+
+// Compensate only for a collapsing panel above the selected heading. A fresh
+// scroll or selection takes control immediately, even midway through the fold.
+let anchor;
+function holdHeading(card) {
+  anchor?.abort();
+  if (!card) return;
+  const previous = card.parentElement.querySelector('[data-open]');
+  if (!previous || !(previous.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+  const top = card.getBoundingClientRect().top;
+  const controller = new AbortController();
+  anchor = controller;
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'pagehide']) {
+    window.addEventListener(type, () => controller.abort(), { passive: true, signal: controller.signal });
+  }
+  const panel = previous.querySelector('.fold');
+  function adjust() {
+    if (controller.signal.aborted) return;
+    const delta = card.getBoundingClientRect().top - top;
+    if (Math.abs(delta) >= .5) scrollToSitePosition(window.scrollY + delta, true);
+    if (panel.getAnimations().some(animation => animation.transitionProperty === 'grid-template-rows')) {
+      requestAnimationFrame(adjust);
+    } else {
+      controller.abort();
+    }
+  }
+  requestAnimationFrame(adjust);
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-accordion-btn]');
+  if (button) holdHeading(button.closest('[data-accordion]'));
+}, { capture: true });
 
 const list = document.querySelector('.service-cards');
 
@@ -7,9 +40,11 @@ if (list) {
   let openCard = list.querySelector('.service-card[data-open]');
   let hovering = false;
 
-  function setOpenCard(card) {
+  function setOpenCard(card, activated = false) {
     if (openCard === card) return;
 
+    // Hover previews should never move the page.
+    holdHeading(activated ? card : null);
     openCard?.removeAttribute('data-open');
     openCard?.querySelector('button').setAttribute('aria-expanded', 'false');
     openCard = card;
@@ -45,7 +80,7 @@ if (list) {
 
     hovering = false;
     const card = button.closest('.service-card');
-    setOpenCard(card === openCard ? null : card);
+    setOpenCard(card === openCard ? null : card, true);
   });
 
   new ResizeObserver(requestSiteRefresh).observe(list);

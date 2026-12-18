@@ -19,7 +19,7 @@ export function HoverReel({ projects, className = "" }) {
           <a className="hover-reel__row" href={project.href}>
             <span className="hover-reel__title">{project.title}</span>
             <span className="hover-reel__preview">
-              <img src={project.image} alt="" loading="lazy" decoding="async" />
+              <img src={project.image} {...project.imageSize} alt="" loading="lazy" decoding="async" />
             </span>
           </a>
         </li>

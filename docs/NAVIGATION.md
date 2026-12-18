@@ -170,6 +170,18 @@ the source page if navigation is cancelled/fails; it starts after the navigation
 attempt and never delays it. Entry CSS ends at its normal transform even if the
 shared module fails. Transition completion or cancellation clears native state.
 
+## Elastic scrolling and project dismissal
+
+`app/site/elastic-scroll.js` moves the page content at the top and the footer
+area at the bottom. Wheel input, touch and background drags share the same
+spring. The page stays still while a project dialog is open.
+
+At the last image, start a fresh downward scroll or swipe up to close the
+project. The gallery and bold text follow the same spring. A short pull
+returns both to rest. Momentum from reaching the last image cannot close
+the project. Arrow Down advances the pull and Page Down completes it.
+Reduced motion keeps the text feedback and skips the movement.
+
 ## Mobile and reduced motion
 
 Pinch zoom and panning while zoomed stay native on phones and tablets.

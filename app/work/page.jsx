@@ -12,7 +12,7 @@ export default function WorkPage() {
       <main id="all-projects">
         <PageIntro
           title="What I’ve built"
-          label={`${showcase.length} projects`}
+          label={<><span data-count={showcase.length}>{showcase.length}</span> projects</>}
           description="My work ranges from a photographer’s portfolio to a sports booking app and a robot that talks back."
         >
           <ProjectShowcase />

@@ -224,13 +224,20 @@ function initPageDrag(lenis, motion, signal, reel) {
     drag.speed += (speed - drag.speed) * (1 - Math.exp(-elapsed / 50));
     drag.lastY = event.clientY;
     drag.time = event.timeStamp;
-    lenis.scrollTo(drag.top + distance, { programmatic: false, lerp: DRAG_LERP, immediate: motion.matches });
+    const target = drag.top + distance;
+    const excess = target < 0 ? target : target > lenis.limit ? target - lenis.limit : 0;
+    if (excess || drag.excess) {
+      document.dispatchEvent(new CustomEvent("portfolio:edge-drag", { detail: excess }));
+      drag.excess = excess;
+    }
+    lenis.scrollTo(target, { programmatic: false, lerp: DRAG_LERP, immediate: motion.matches });
   }, { signal });
 
   function release(event) {
     if (!drag || drag.id !== event.pointerId) return;
-    const { top, inReel, speed, time } = drag;
+    const { top, inReel, speed, time, excess } = drag;
     drag = null;
+    if (excess) document.dispatchEvent(new CustomEvent("portfolio:edge-drag", { detail: 0 }));
     if (!moved) return;
     if (inReel) reel.removeAttribute("data-dragging");
     if (lenis.isStopped || motion.matches || event.type !== "pointerup") return;
@@ -299,13 +306,14 @@ function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
   window.addEventListener("popstate", cancel, { signal });
   document.addEventListener("pointerdown", cancel, { signal });
 
-  function alignSelected() {
+  function alignSelected(event) {
     cancel();
     const slide = selected();
     if (!slide) return;
     finishInitialAlignment();
     lenis.resize();
-    lenis.scrollTo(topOf(slide), { immediate: true, force: true });
+    const position = event?.detail?.preservePosition ? window.scrollY : topOf(slide);
+    lenis.scrollTo(position, { immediate: true, force: true });
   }
   document.addEventListener("portfolio:project-open", alignSelected, { signal });
   document.addEventListener("portfolio:preloader-complete", alignSelected, { signal });

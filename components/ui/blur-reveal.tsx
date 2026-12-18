@@ -49,21 +49,30 @@ export function BlurReveal({
   const Segment = scrollDriven ? "span" : motion.span;
   const scrollTarget = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
-  const [preloaderComplete, setPreloaderComplete] = useState(false);
-  const ready = !waitForPreloader || preloaderComplete;
+  const [revealing, setRevealing] = useState(false);
+  const ready = !waitForPreloader || revealing;
 
   useEffect(() => {
     if (!waitForPreloader) return;
 
     const preloader = document.querySelector("[data-preloader]");
-    if (!preloader || getComputedStyle(preloader).display === "none") {
-      setPreloaderComplete(true);
+    const loaderStyle = preloader && getComputedStyle(preloader);
+    if (!preloader || document.documentElement.hasAttribute("data-preloader-active") ||
+        loaderStyle?.display === "none" || loaderStyle?.visibility === "hidden") {
+      setRevealing(true);
       return;
     }
 
-    const complete = () => setPreloaderComplete(true);
-    document.addEventListener("portfolio:preloader-complete", complete, { once: true });
-    return () => document.removeEventListener("portfolio:preloader-complete", complete);
+    const reveal = () => setRevealing(true);
+    const onFallback = (event: Event) => {
+      if (event.target === preloader) reveal();
+    };
+    document.addEventListener("portfolio:preloader-reveal", reveal, { once: true });
+    preloader.addEventListener("animationstart", onFallback);
+    return () => {
+      document.removeEventListener("portfolio:preloader-reveal", reveal);
+      preloader.removeEventListener("animationstart", onFallback);
+    };
   }, [waitForPreloader]);
 
   useEffect(() => {

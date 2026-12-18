@@ -93,7 +93,7 @@
   display: block;
   width: 100%;
   border: 0;
-  border-bottom: 1px solid #11111145;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 27%, transparent);
   border-radius: 0;
   padding: 0.3rem 0 0.65rem;
   background: transparent;
@@ -170,6 +170,7 @@
 }
 
 .contact-form__send {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -183,6 +184,35 @@
   letter-spacing: -0.01em;
   cursor: pointer;
   transition: background-color var(--motion-quick) var(--motion-ease), color var(--motion-quick) var(--motion-ease), border-color var(--motion-quick) var(--motion-ease);
+}
+
+.contact-form__burst {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  pointer-events: none;
+}
+
+.contact-form__burst > span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-signal);
+}
+
+.contact-form__burst > :nth-child(3n + 1) {
+  width: 3px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--color-ink);
+}
+
+.contact-form__burst > :nth-child(4n + 2) {
+  width: 11px;
+  height: 11px;
+  background: var(--color-signal);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
 }
 
 .contact-form__send:focus-visible {

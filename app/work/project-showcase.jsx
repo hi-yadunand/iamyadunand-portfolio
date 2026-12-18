@@ -1,109 +1,102 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { attachElasticScroll, atBottom } from "../site/elastic-scroll";
 import { RobotConcept } from "../site/robot-concept";
 import { projectSlug } from "../site/projects";
 import { showcase } from "./showcase";
 import styles from "./showcase.module.css";
 
-const CLOSE_DISTANCE = 360;
-const WHEEL_GESTURE_GAP = 180;
-const CLOSE_RELEASE_DELAY = 240;
-
-function isAtGalleryEnd(element) {
-  const distance = element.scrollHeight - element.clientHeight;
-  return distance <= 0 || Math.round(element.scrollTop / distance * 100) === 100;
-}
-
 function Cover({ project, priority }) {
   if (project.device === "robot") return <RobotConcept />;
   return (
     <img className={styles.cover} src={project.cover} alt={project.coverAlt ?? ""}
-      data-device={project.device}
+      width="2400" height="1800" data-device={project.device}
       style={{ "--backdrop": project.backdrop }}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
       draggable="false" />
   );
 }
 
-function ProjectDetails({ index, onClose }) {
+function ScrollPercent({ value }) {
+  const output = useRef(null);
+  const reduced = useReducedMotion();
+  const count = useSpring(0, { stiffness: 650, damping: 46, mass: .55 });
+  useMotionValueEvent(count, "change", current => {
+    if (output.current) output.current.textContent = String(Math.round(current)).padStart(2, "0") + "%";
+  });
+  useLayoutEffect(() => {
+    if (reduced) count.jump(value);
+    else count.set(value);
+  }, [count, reduced, value]);
+  return <span ref={output} className={styles.percent} aria-hidden="true">00%</span>;
+}
+
+function expandProject(element, hero, origin) {
+  if (!origin || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = hero.getBoundingClientRect();
+  const x = origin.left - target.left;
+  const y = origin.top - target.top;
+  const clip = [origin.top, innerWidth - origin.right, innerHeight - origin.bottom, origin.left]
+    .map(distance => Math.max(0, distance) + "px").join(" ");
+  const timing = { duration: 490, easing: "cubic-bezier(.22, 1, .36, 1)" };
+  const reveal = element.animate([
+    { clipPath: `inset(${clip} round 12px)` }, { clipPath: "inset(0 round 0px)" },
+  ], timing);
+  const cover = hero.animate([
+    { transform: `translate(${x}px, ${y}px) scale(${origin.width / target.width}, ${origin.height / target.height})` },
+    { transform: "none" },
+  ], timing);
+  return () => {
+    reveal.cancel();
+    cover.cancel();
+  };
+}
+
+function ProjectDetails({ index, origin, onClose }) {
   const project = showcase[index];
   const dialog = useRef(null);
+  const hero = useRef(null);
   const [progress, setProgress] = useState(0);
   const [closing, setClosing] = useState(false);
-  const [closeProgress, setCloseProgress] = useState(0);
   const closingRef = useRef(false);
   const closeTimer = useRef(null);
-  const closeProgressTimer = useRef(null);
-  const closeDistance = useRef(0);
-  const wheelGesture = useRef({ last: 0, startedAtEnd: false });
-  const touch = useRef(null);
-
   useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
-    document.dispatchEvent(new Event("portfolio:project-open"));
-    return () => element.close();
-  }, []);
-
-  useEffect(() => () => {
-    window.clearTimeout(closeTimer.current);
-    window.clearTimeout(closeProgressTimer.current);
+    document.dispatchEvent(new CustomEvent("portfolio:project-open", { detail: { preservePosition: !!origin } }));
+    const stopExpansion = expandProject(element, hero.current, origin);
+    if (stopExpansion) element.addEventListener("scroll", stopExpansion, { once: true });
+    const detach = attachElasticScroll(element, closeWithAnimation);
+    return () => {
+      if (stopExpansion) element.removeEventListener("scroll", stopExpansion);
+      stopExpansion?.();
+      detach();
+      window.clearTimeout(closeTimer.current);
+      element.close();
+    };
   }, []);
 
   function closeWithAnimation() {
     if (closingRef.current) return;
     closingRef.current = true;
-    window.clearTimeout(closeProgressTimer.current);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onClose();
       return;
     }
     setClosing(true);
-    closeTimer.current = window.setTimeout(onClose, 560);
-  }
-
-  function resetCloseProgress() {
-    closeDistance.current = 0;
-    setCloseProgress(0);
-  }
-
-  function registerCloseIntent(delta) {
-    closeDistance.current = Math.max(0, Math.min(closeDistance.current + delta, CLOSE_DISTANCE));
-    setCloseProgress(closeDistance.current / CLOSE_DISTANCE * 100);
-    if (closeDistance.current >= CLOSE_DISTANCE) {
-      closeWithAnimation();
-      return;
-    }
-    window.clearTimeout(closeProgressTimer.current);
-    closeProgressTimer.current = window.setTimeout(resetCloseProgress, CLOSE_RELEASE_DELAY);
-  }
-
-  function handleWheel(event) {
-    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || closingRef.current) return;
-    const el = dialog.current;
-    const atEnd = isAtGalleryEnd(el);
-    const now = performance.now();
-    const gesture = wheelGesture.current;
-    if (now - gesture.last > WHEEL_GESTURE_GAP) gesture.startedAtEnd = atEnd;
-    gesture.last = now;
-    if (!atEnd) {
-      gesture.startedAtEnd = false;
-      registerCloseIntent(0);
-      return;
-    }
-    if (event.deltaY < 0) {
-      gesture.startedAtEnd = false;
-      registerCloseIntent(event.deltaY);
-      return;
-    }
-    if (!gesture.startedAtEnd) return;
-    registerCloseIntent(event.deltaY);
+    closeTimer.current = window.setTimeout(onClose, 760);
+    return () => {
+      window.clearTimeout(closeTimer.current);
+      closingRef.current = false;
+      setClosing(false);
+    };
   }
 
   function finishClose(event) {
-    if (!closingRef.current || event.target !== event.currentTarget) return;
+    if (!closingRef.current || event.target !== event.currentTarget || event.propertyName !== "clip-path") return;
     window.clearTimeout(closeTimer.current);
     onClose();
   }
@@ -116,7 +109,7 @@ function ProjectDetails({ index, onClose }) {
       data-lenis-prevent=""
       data-reverse={index % 2 === 1}
       aria-labelledby="project-title"
-      onAnimationEnd={finishClose}
+      onTransitionEnd={finishClose}
       onCancel={event => { event.preventDefault(); onClose(); }}
       onKeyDown={event => {
         if (event.key === "ArrowLeft" && !event.altKey && !event.metaKey) {
@@ -126,21 +119,7 @@ function ProjectDetails({ index, onClose }) {
       }}
       onScroll={({ currentTarget: el }) => {
         const distance = el.scrollHeight - el.clientHeight;
-        setProgress(distance ? Math.max(0, Math.min(100, Math.round(el.scrollTop / distance * 100))) : 0);
-      }}
-      onWheel={handleWheel}
-      onTouchStart={({ touches }) => {
-        const el = dialog.current;
-        touch.current = !closingRef.current && touches.length === 1 ? { y: touches[0].clientY, top: el.scrollTop } : null;
-      }}
-      onTouchEnd={({ changedTouches }) => {
-        if (!touch.current) return;
-        const delta = touch.current.y - changedTouches[0].clientY;
-        const el = dialog.current;
-        const atEnd = isAtGalleryEnd(el);
-        if (atEnd && Math.abs(el.scrollTop - touch.current.top) < 5) registerCloseIntent(delta);
-        else resetCloseProgress();
-        touch.current = null;
+        setProgress(atBottom(el) ? 100 : Math.max(0, Math.floor(el.scrollTop / distance * 100)));
       }}
     >
       <div className={styles.breadcrumb}>
@@ -165,9 +144,11 @@ function ProjectDetails({ index, onClose }) {
           </div>
         </div>
         <div className={styles.gallery} role="group" aria-label={`${project.title} images`}>
-          <div data-project-preview="" className={styles.hero}><Cover project={project} priority /></div>
+          <div ref={hero} data-from-card={origin ? "" : undefined} data-project-preview="" className={styles.hero}>
+            <Cover project={project} priority />
+          </div>
           <div data-project-preview="" className={styles.capture}>
-            <img src={project.image} alt={project.alt ?? `${project.title} homepage`} />
+            <img src={project.image} {...project.imageSize} alt={project.alt ?? `${project.title} homepage`} />
           </div>
           {project.gallery.map(({ src, alt, width, height }) => (
             <img key={src} data-project-preview="" src={src} alt={alt} width={width} height={height} loading="lazy" />
@@ -175,11 +156,11 @@ function ProjectDetails({ index, onClose }) {
         </div>
       </div>
       <button className={styles.close} type="button" onClick={onClose}>Close</button>
-      <span className={styles.percent} aria-hidden="true">{String(progress).padStart(2, "0")}%</span>
+      <ScrollPercent value={progress} />
       {(progress === 0 || progress === 100) && (
         progress === 0
           ? <span className={styles.hint} aria-hidden="true">Scroll for images ↓</span>
-          : <span className={styles.hint} data-end="true" style={{ "--close-progress": `${closeProgress}%` }} aria-hidden="true">
+          : <span className={styles.hint} data-end="true" aria-hidden="true">
             <span className={styles.hintText}>Scroll down to close</span>
             <span className={styles.hintFill}>Scroll down to close</span>
           </span>
@@ -191,8 +172,11 @@ function ProjectDetails({ index, onClose }) {
 export function ProjectShowcase() {
   const cursor = useRef(null);
   const [selected, setSelected] = useState(-1);
+  const [origin, setOrigin] = useState(null);
 
-  function open(index) {
+  function open(index, slide) {
+    const art = slide.querySelector(`.${styles.art}`).getBoundingClientRect();
+    setOrigin(art.bottom > 0 && art.top < innerHeight ? art : slide.getBoundingClientRect());
     const url = new URL(location.href);
     url.searchParams.set("project", projectSlug(showcase[index]));
     history.pushState({ fromShowcase: true }, "", url);
@@ -212,6 +196,7 @@ export function ProjectShowcase() {
 
   useEffect(() => {
     function syncProject() {
+      setOrigin(null);
       const slug = new URLSearchParams(location.search).get("project");
       setSelected(showcase.findIndex(project => projectSlug(project) === slug));
     }
@@ -238,11 +223,11 @@ export function ProjectShowcase() {
             onClick={event => {
               if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              open(index);
+              open(index, event.currentTarget);
             }}>
             <span className={styles.panel}>
               <span data-project-preview="" className={styles.preview}>
-                <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} draggable="false" />
+                <img src={project.image} {...project.imageSize} alt="" loading={index === 0 ? "eager" : "lazy"} draggable="false" />
               </span>
               <span className={styles.caption}>
                 <BlurReveal as="span" inView once={false} waitForPreloader>{project.title}</BlurReveal>
@@ -259,7 +244,7 @@ export function ProjectShowcase() {
         ))}
       </div>
       <span className={styles.cursor} ref={cursor} aria-hidden="true">Open</span>
-      {selected >= 0 && <ProjectDetails key={selected} index={selected} onClose={close} />}
+      {selected >= 0 && <ProjectDetails key={selected} index={selected} origin={origin} onClose={close} />}
     </div>
   );
 }

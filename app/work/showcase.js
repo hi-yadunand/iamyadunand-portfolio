@@ -2,6 +2,7 @@ import { projects } from "../site/projects.js";
 
 const details = {
   swarp: {
+    imageSize: { width: 1440, height: 960 },
     summary: "I built Swarp’s photography portfolio around a sequence of black-and-white fashion portraits. The headline sits over the opening shot, and a showreel adds motion between stills. On mobile, I kept the portrait full screen with a single orange button to explore the work.",
     gallery: [
       { src: "/images/showcase/swarp-profile.jpg", alt: "Black-and-white portrait in profile", width: 1920, height: 1080 },
@@ -9,6 +10,7 @@ const details = {
     ],
   },
   zappo: {
+    imageSize: { width: 1600, height: 862 },
     image: "/images/projects/zappoapp.webp",
     alt: "Zappo venue search with sport and city filters",
     galleryAlt: "Two phone screens showing Zappo’s venue listings and a football pitch booking",
@@ -19,6 +21,7 @@ const details = {
     summary: "Karuvin handles mechanical and electrical work for buildings in Singapore. The website separates new installations from ongoing maintenance so visitors can find the right service for their building. A quote request gives them a place to describe the work they need.",
   },
   startupGrow: {
+    imageSize: { width: 1600, height: 862 },
     summary: "I built Startup Grow’s site for founders planning their first launch. The project pages show examples of the studio’s websites, branding and marketing work. From there, founders can pick a service and send the team a brief.",
     gallery: [
       { src: "/images/showcase/startup-grow.webp", alt: "Startup Grow project index featuring website development", width: 1440, height: 960 },
@@ -29,6 +32,7 @@ const details = {
     summary: "Lobiatek supplies technology systems for buildings and vehicles in Dubai. The site groups cameras, access control, networking, fire safety and GPS tracking by service. Visitors can start with a specific need, such as managing building access, and explore related systems from there.",
   },
   codeAndThrive: {
+    imageSize: { width: 1600, height: 862 },
     summary: "I paired each of Code and Thrive’s studio services with a client project. Someone looking for an app developer, for example, can follow the Zappo case study from the original booking problem through to the screens players use to find a game.",
     gallery: [
       { src: "/images/code-thrive/digital-products.webp", alt: "Product dashboard and mobile interface from the studio’s digital products page", width: 1200, height: 800 },
@@ -40,6 +44,7 @@ const details = {
     summary: "Zion Piling’s website and CRM cover both sides of a project enquiry. Clients can review the contractor’s foundation services and submit details about a site. The team can then track that enquiry in the CRM as the conversation turns into a project.",
   },
   smoothInnerwears: {
+    imageSize: { width: 1440, height: 960 },
     summary: "I designed the Smooth Innerwears catalogue for retailers deciding which styles to stock. Large photographs sit alongside links to each collection. On smaller screens, retailers can browse the range and contact the brand about a product without leaving the catalogue.",
     gallery: [
       { src: "/images/showcase/smooth-innerwears.webp", alt: "Product photograph from the pink Smooth Innerwears campaign", width: 1690, height: 931 },
@@ -79,6 +84,7 @@ export const showcase = [...keys].filter(key => Object.hasOwn(projects, key)).ma
   return {
     ...project,
     image: galleryAlt ? project.image.replace("/case-studies/", "/project-gallery/") : project.image,
+    imageSize: galleryAlt ? { width: 1360, height: 820 } : project.imageSize,
     summary: project.coverAlt ?? project.alt,
     gallery: galleryAlt ? [{
       src: project.image.replace("/case-studies/", "/showcase/"),

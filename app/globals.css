@@ -5,6 +5,7 @@
 
 /* The portfolio stylesheet already supplies the reset and page utilities. */
 @source "../components/ui/*.tsx";
+@source "./site/preloader.jsx";
 
 @theme inline {
   --color-background: var(--color-page);
@@ -37,4 +38,18 @@
 
 .btn {
   border-radius: var(--corner-control);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #000000;
+  --color-paper: #212120;
+  --color-ink: #f6f4ee;
+  --color-graphite: #b7b5af;
+  --color-line: #ffffff29;
+  --color-line-light: #11111130;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.lenis { overscroll-behavior-y: none; }
 }

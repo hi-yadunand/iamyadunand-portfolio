@@ -4,7 +4,7 @@ import { SiteHeader } from "./header";
 import { Preloader } from "./preloader";
 import { SiteRuntime } from "./runtime";
 
-export function SiteFrame({ page, children, preloader = <Preloader /> }) {
+export function SiteFrame({ page, children, preloader = <Preloader page={page} /> }) {
   return (
     <>
       {stylesFor(page).map(href => <link key={href} rel="stylesheet" href={href} precedence="portfolio" />)}

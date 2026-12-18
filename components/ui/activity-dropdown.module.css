@@ -11,7 +11,7 @@
   min-height: 2.75rem;
   padding: 0.3rem 0 0.65rem;
   border: 0;
-  border-bottom: 1px solid #11111145;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 27%, transparent);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
@@ -96,11 +96,11 @@
 }
 
 .option[data-selected] {
-  background: #1111110d;
+  background: color-mix(in srgb, currentColor 5%, transparent);
 }
 
 .option[data-highlighted] {
-  background: #11111118;
+  background: var(--color-line);
 }
 
 .indicator {

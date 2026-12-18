@@ -2,6 +2,11 @@
   border-radius: var(--corner-section);
 }
 
+/* On first paint the skeleton already reveals this image. */
+html.motion:not(.loaded) [data-nav-intro] [data-clip] {
+  clip-path: none !important;
+}
+
 [data-process] .stack,
 [data-process-step] > .overflow-hidden {
   border-radius: var(--corner-panel);
@@ -13,6 +18,11 @@
   --service-card-muted: #e9e9e9;
   display: grid;
   gap: clamp(0.625rem, 1vw, 1rem);
+}
+
+[data-theme="dark"] .service-cards {
+  --service-card-surface: #222220;
+  --service-card-muted: #363633;
 }
 
 .service-card {
@@ -69,8 +79,18 @@
   transition: transform var(--motion-quick) var(--motion-ease-out);
 }
 
-.service-cards .fold {
-  transition: grid-template-rows 620ms var(--motion-ease), visibility 620ms;
+:is(.service-card, [data-accordion]) > .fold {
+  transition: grid-template-rows 390ms var(--motion-ease-out), visibility 390ms;
+}
+
+:is(.service-card, [data-accordion]) > .fold > div {
+  transform-origin: top left;
+  transition: scale 390ms var(--motion-ease-out), opacity 230ms ease-out;
+}
+
+:is(.service-card, [data-accordion]):not([data-open]) > .fold > div {
+  scale: .98;
+  opacity: 0;
 }
 
 .service-card:not([data-open]) > .fold {

@@ -106,11 +106,40 @@ test('device mockups carry through to Recent work and the gallery alongside the 
   }
 });
 
-test('every page uses the shared preloader without the Projects cover intro', () => {
-  for (const file of htmlFiles) {
+test('each exported page starts with a decorative skeleton without loader images or a counter', () => {
+  for (const file of [...htmlFiles, 'projects.html', 'projects/index.html']) {
+    const route = file.split(/[./]/)[0];
+    const page = { index: 'home', projects: 'work' }[route] ?? route;
     const html = source(file);
-    assert.equal(html.includes('data-preloader="projects"'), false, file);
-    assert(html.includes('class="preloader__stack"'), file);
+    const loader = html.slice(html.indexOf('<div data-preloader='), html.indexOf('<header'));
+    assert(loader.startsWith(`<div data-preloader="${page}" aria-hidden="true">`), file);
+    assert.match(loader, /class="skeleton-block"/, file);
+    assert.doesNotMatch(loader, /<img|data-preloader-(card|count)|spinner/i, file);
+  }
+});
+
+test('all images reserve space in the exported page before loading', () => {
+  for (const file of htmlFiles) {
+    for (const { tag, attrs } of tags(source(file))) {
+      if (tag !== 'img') continue;
+      assert(Number(attrs.width) > 0 && Number(attrs.height) > 0, `${file} ${attrs.src}`);
+    }
+  }
+});
+
+test('image previews cover every page and the lazy project galleries', () => {
+  const stylesheet = '/assets/css/image-previews.css';
+  const css = source(stylesheet);
+  const images = new Set(showcase.flatMap(project => project.gallery.map(item => item.src)));
+  for (const file of htmlFiles) {
+    const entries = tags(source(file));
+    assert(entries.some(({ tag, attrs }) => tag === 'link' && attrs.href === stylesheet), file);
+    for (const { tag, attrs } of entries) {
+      if (tag === 'img') images.add(attrs.src);
+    }
+  }
+  for (const src of images) {
+    assert(css.includes(`img[src="${src}"]:not([data-image-ready]){background-image:url(data:image/webp;base64,`), src);
   }
 });
 
@@ -239,6 +268,15 @@ test('each clean route has a static directory index, legacy alias, and canonical
   }
   assert.equal(source('CNAME').trim(), 'iamyadunand.com');
   assert(existsSync(path.join(root, '.nojekyll')));
+});
+
+test('every footer offers two icon-only theme choices with accessible names', () => {
+  for (const file of htmlFiles) {
+    const footer = source(file).match(/<footer[^>]*>[\s\S]*?<\/footer>/)?.[0];
+    assert(footer.includes('role="group" aria-label="Color theme"'), file);
+    const choices = [...footer.matchAll(/<button type="button" value="(light|dark)" aria-label="([^"]+)" aria-pressed="(true|false)"><svg\b[^>]*>[\s\S]*?<\/svg><\/button>/g)];
+    assert.deepEqual(choices.map(match => match.slice(1)), [['light', 'Light', 'true'], ['dark', 'Dark', 'false']], file);
+  }
 });
 
 test('every footer sits behind the call to action or the Contact form', () => {

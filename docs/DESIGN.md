@@ -71,7 +71,9 @@ Product & UI/UX Design starts open. Hovering over a card reveals its description
 and feature tags, highlights its toggle in orange, and blurs the other cards. Moving
 outside the list closes the hover preview. Touch and keyboard users can
 activate the buttons to open and close cards. A keyboard-focused card stays
-sharp. Scroll animation positions refresh after the card list changes height.
+sharp. When a tap or keyboard selection closes a panel above the new heading,
+the heading holds its screen position until the fold finishes or the visitor
+scrolls. Hover previews leave the page scroll position alone.
 
 ## Contact page layout
 
@@ -110,35 +112,28 @@ The original shared navigation and footer remain in place. All nine rendered
 contact routes share the same layout and behavior. Local browser visual QA
 remains unavailable without a connected browser.
 
-## Project image loader
+## Page skeletons
 
-The supplied loader screenshot and the live public animation source at
-`https://slater.app/17302/55042.js`, inspected on 11 November 2026, inform this
-implementation. The reference scales four image wrappers from zero to full
-size over 0.8 seconds, staggered by 0.5 seconds, with rotations of 7, -7, 4,
-and -4 degrees. Each inner image simultaneously scales from 2 to 1 and fades
-in, using `power3.out`. The counter runs for 1.9 seconds with `power2.inOut`.
-The page scales up from zero with a five-degree rotation, using the reference's
-`cubic-bezier(0.25, 0.1, 0.1, 0.95)` curve evaluated without another plugin.
+On first visits and reloads, `app/site/preloader.jsx` renders placeholders
+for the navigation and the current page’s opening content. The skeleton
+uses CSS shapes and requests no images. Once the site runtime starts,
+`public/assets/js/preloader.js` starts the heading animations and fades the
+skeleton over 800 ms. The page stays at its normal size. Navigation and
+scroll handlers receive the completion signal after the fade. Home and
+Contact start their WebGL backgrounds at that point and blend them in once
+the first frame is ready.
 
-The portfolio retains the `#111` background and centered stack, using local
-Karuvin, Lobiatek, Zappo, and Spakgen images. Stable card stacking replaces
-the earlier shuffle. Transform and opacity animations run on compositor
-layers, and the counter remains near the bottom. The percentage follows the
-entrance animation timeline.
+Images reserve their space with width and height attributes or a fixed crop.
+The static export creates a stylesheet of tiny blurred WebP previews from
+`public/images`. Each preview fills the image box until the full image loads.
+Images sharpen on first entry into view, including lazy gallery screenshots.
+Reduced motion skips the transition. Keep the dimensions in the project data
+in sync with replacement images.
 
-Shared styles and animation live in `assets/css/preloader.css` and
-`assets/js/preloader.js`. All rendered pages use the same markup. The existing
-session flag skips repeat direct visits, while every browser reload replays
-the loader on any page. Internal links retain their arrival fade, and
-reduced-motion visitors skip the loader. The existing
-four-second CSS fallback stays active if JavaScript fails. A 3.8-second
-JavaScript fallback also restores the page and header styles if animation
-execution stops. Completion restores authored inline styles and refreshes
-scroll measurements after the temporary viewport crop. Mobile uses a smaller
-stack, and the counter respects the bottom safe area. Browser preview was
-unavailable, so the motion was checked against source rather than visually
-verified in a live browser.
+Internal links retain their arrival fade. Repeat visits in the same session
+and reduced-motion visitors skip the skeleton. A 1.5-second timeout releases
+the page if the fade stalls. If the runtime fails to start, CSS fades the
+overlay from 3.2 to 4 seconds.
 
 Homepage reloads without a URL fragment disable browser scroll restoration in
 the head and start at the hero. The scroll controller synchronizes to zero
@@ -148,12 +143,33 @@ Back/forward navigation and explicit fragment URLs retain their existing
 positioning. Regression checks simulate a saved footer position and layout
 changes during the loader; live browser verification remains unavailable.
 
-The homepage header and title use dark ink over the light Waves hero.
+## Color themes
+
+The footer offers Light and Dark on every page. Light is the default. The
+head script reads `portfolio-theme` from local storage before the first paint.
+The new palette expands from the pointer coordinates to the farthest viewport
+corner. Keyboard activation uses the button center. Visitors who prefer
+reduced motion or lack View Transitions support see an immediate change.
+
+The dark page background is `#000000`. Both themes use `#D73F1B` for orange
+accents, the same frosted glass navigation and the `#0f0f0e` footer surface.
+The theme selector slides its highlight independently of the circular reveal.
+
+The homepage title uses the selected palette over the Waves hero.
 The WebGL1 canvas keeps the supplied shader and uniforms. CSS converts its
 blue-to-white output to a luminance mask and screens it over `--color-signal`,
 so the wave follows the site's orange without tinting the white background.
 The renderer pauses offscreen and in hidden tabs, draws a still frame for
 reduced motion, and falls back to a CSS gradient without WebGL.
+
+## Interaction feedback
+
+Buttons compress during a press and spring back on release. The homepage
+service highlight follows pointer and keyboard selection. Project cards
+expand from their artwork and keep the gallery's scroll position. The Work
+total counts up on entry, and the project percentage follows scrolling in
+either direction. Scrolling up during dismissal restores the project.
+Reduced motion keeps state changes immediate.
 
 ## Overlapping page transitions
 

@@ -20,6 +20,31 @@ export function buildProjectEmail(data) {
   return `mailto:yadunandpavithran05@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+function celebrateDraft(button) {
+  if (!button?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      button.querySelector('.contact-form__burst')) return;
+
+  const burst = document.createElement('span');
+  burst.className = 'contact-form__burst';
+  burst.setAttribute('aria-hidden', 'true');
+  button.append(burst);
+
+  // Fan out from the top edge so the label and send instructions stay legible.
+  const flights = Array.from({ length: 12 }, (_, i) => {
+    const particle = document.createElement('span');
+    burst.append(particle);
+    const direction = (i - 5.5) / 5.5;
+    const x = direction * 84;
+    const height = 58 - 32 * direction ** 2 + (i % 3 - 1) * 12;
+    return particle.animate([
+      { transform: `translate(${x * .35}px, 0) scale(0)`, easing: 'cubic-bezier(.12,.7,.3,1)' },
+      { transform: `translate(${x}px, -${height}px) rotate(${x}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${x * 1.12}px, ${12 - height}px) rotate(${x * 2}deg) scale(.35)`, opacity: 0 },
+    ], { duration: 560 + (i % 4) * 35, fill: 'both' }).finished;
+  });
+  Promise.allSettled(flights).then(() => burst.remove());
+}
+
 const form = typeof document !== 'undefined' && document.querySelector('[data-contact-form]');
 
 if (form) {
@@ -33,6 +58,8 @@ if (form) {
       status.textContent = 'Continue in your email app to send your message. If nothing opens, email me directly using the address beside the form.';
     } catch {
       status.textContent = 'Please email me directly at yadunandpavithran05@gmail.com. Your details are still here to copy.';
+      return;
     }
+    celebrateDraft(form.querySelector('[type="submit"]'));
   });
 }

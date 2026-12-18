@@ -44,10 +44,10 @@ test('scrolling hides and reveals the bar without changing its theme', () => {
   assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('the navbar and expanded menu share a single frosted glass palette', () => {
+test('the navbar and expanded menu keep the same frosted glass in both themes', () => {
   const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
-  assert.deepEqual(css.match(/--nav-surface:[^;]+/g), ['--nav-surface: rgb(188 188 188 / 10%)']);
-  assert.deepEqual(css.match(/--nav-ink:[^;]+/g), ['--nav-ink: #020202']);
+  assert.match(css, /header\[data-header\], #site-menu \{[^}]*--nav-surface: rgb\(188 188 188 \/ 10%\)[^}]*--nav-ink: #020202/);
+  assert.doesNotMatch(css, /data-theme/);
   assert.match(css, /backdrop-filter: var\(--nav-glass\)/);
   assert.doesNotMatch(css, /data-on-dark|data-nav-theme/);
 });
@@ -109,9 +109,15 @@ test('the menu follows the shared scroll lock and native cancellation', async ()
   animations = [{ transitionProperty: 'grid-template-rows', finished }];
   close.click();
   assert(menu.open, 'the compact bar stays hidden during the collapse');
+  assert(content.inert && !menu.inert, 'the toggle remains usable during collapse');
+  open = true;
+  sync();
   finish();
   await finished;
-  assert(!menu.open, 'the modal closes when the collapse finishes');
+  assert(menu.open && !content.inert, 'reopening interrupts collapse');
+  close.click();
+  await finished;
+  assert(!menu.open, 'a completed collapse closes the modal');
   open = true;
   sync();
   const click = new Event('click');

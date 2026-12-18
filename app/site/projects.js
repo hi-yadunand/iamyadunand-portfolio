@@ -87,6 +87,7 @@ export const projects = {
     location: "India", label: "Robotics", year: "2024",
     href: "https://github.com/hi-yadunand/TarsX-Website",
     image: "/images/projects/tarsx.png",
+    imageSize: { width: 1919, height: 914 },
     alt: "TARSX homepage with the project introduction and email signup",
   },
   startupGrow: {

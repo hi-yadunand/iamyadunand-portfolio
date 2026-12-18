@@ -62,25 +62,36 @@ function bindMenuPreviews(menu, signal) {
 // The base module controls the toggles, Escape, aria-expanded and Lenis.
 // Use a native modal to isolate the page and restore focus on dismissal.
 function bindMenu(menu, root, signal) {
+  const content = menu.querySelector('.menu-content');
+  const toggle = menu.querySelector('.menu-close');
+  let pendingExit;
   function sync() {
     const open = root.hasAttribute('data-menu-open');
-    if (open === menu.open) return;
     if (open) {
+      pendingExit = null;
       root.removeAttribute('data-menu-instant');
-      menu.showModal();
-      menu.querySelector('.menu-content').scrollTop = 0;
-      menu.querySelector('.menu-close').focus({ preventScroll: true });
+      content.inert = false;
+      toggle.ariaLabel = 'Close menu';
+      if (!menu.open) {
+        menu.showModal();
+        content.scrollTop = 0;
+      }
+      toggle.focus({ preventScroll: true });
       return;
     }
+    if (!menu.open) return;
 
-    // The toggle sets inert first. Keep the modal in the top layer while it
-    // collapses so the compact header never shows through the glass.
+    // Keep the toggle usable during collapse, but disable the fading links.
     const exit = !root.hasAttribute('data-menu-instant') && menu.getAnimations()
       .find(animation => animation.transitionProperty === 'grid-template-rows');
     if (!exit) return menu.close();
 
+    pendingExit = exit;
+    content.inert = true;
+    menu.inert = false;
+    toggle.ariaLabel = 'Open menu';
     const finish = () => {
-      if (menu.open && !root.hasAttribute('data-menu-open')) menu.close();
+      if (pendingExit === exit && menu.open && !root.hasAttribute('data-menu-open')) menu.close();
     };
     exit.finished.then(finish, finish);
   }

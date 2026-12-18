@@ -180,6 +180,9 @@ test('the gallery follows continuous input and settles only after the final gest
   f.doc.fire('portfolio:project-open');
   assert.equal(f.timers.size, 0);
   assert.equal(f.lenis.calls.at(-1).value, introHeight + 2400);
+  f.win.scrollY = 2350;
+  f.doc.fire('portfolio:project-open', { detail: { preservePosition: true } });
+  assert.equal(f.lenis.calls.at(-1).value, 2350, 'expanding a visible card preserves its position');
   wheel(-100);
   assert.equal(f.timers.size, 0, 'the open dialog owns its scroll');
   selected = null;
@@ -544,6 +547,20 @@ test('early entry helper only fades intentional arrivals and never strands a dir
     vm.runInContext(script, f.context);
     assert.equal(f.root.hasAttribute('data-site-enter'), expected);
     assert.equal(f.storage.has('portfolio-page-entry'), false);
+  }
+});
+
+test('the head restores the saved theme before the first paint and tolerates blocked storage', () => {
+  for (const saved of ['dark', 'light', null, 'invalid', 'blocked']) {
+    const f = fixture();
+    f.context.localStorage = { getItem(key) {
+      if (saved === 'blocked') throw new Error('Storage blocked');
+      return key === 'portfolio-theme' ? saved : null;
+    } };
+    f.context.matchMedia = () => ({ matches: true });
+    vm.runInContext(boot, f.context);
+    assert.equal(f.root.getAttribute('data-theme'), saved === 'dark' ? 'dark' : null);
+    assert(f.root.hasAttribute('class:motion'));
   }
 });
 

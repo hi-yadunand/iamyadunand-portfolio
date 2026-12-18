@@ -1,5 +1,6 @@
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
+import { ThemeSwitcher } from "./theme-switcher";
 
 export const socials = [
   { label: "GitHub", href: "https://github.com/hi-yadunand" },
@@ -46,6 +47,7 @@ export function PortfolioFooter() {
           <div className="portfolio-footer__info">
             <p className="portfolio-footer__label">Portfolio@26</p>
             <a className="portfolio-footer__contact" href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
+            <ThemeSwitcher />
           </div>
           <div>
             <p className="portfolio-footer__label">Explore</p>

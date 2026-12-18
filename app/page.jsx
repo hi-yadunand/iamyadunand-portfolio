@@ -17,6 +17,7 @@ export const metadata = pageMetadata.home;
 const projectIndex = Object.values(projects).map(project => ({
   title: project.title,
   image: project.cover ?? project.image,
+  imageSize: project.cover ? { width: 2400, height: 1800 } : project.imageSize,
   href: `/work?project=${encodeURIComponent(projectSlug(project))}`,
 }));
 
@@ -233,7 +234,7 @@ export default function HomePage() {
                       </figure>
                       <figure className="testimonial-marquee__card">
                         <figcaption>
-                          <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive website" width="720" height="480" loading="lazy" decoding="async" />
+                          <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive website" width="1600" height="862" loading="lazy" decoding="async" />
                           <div>
                             <strong>Code and Thrive</strong>
                             <span>Design · Development</span>
@@ -269,7 +270,7 @@ export default function HomePage() {
                     <div className="testimonial-marquee__group">
                       <figure className="testimonial-marquee__card">
                         <figcaption>
-                          <img src="/images/services/frontend-engineering.webp" alt="TARSX robot" width="720" height="480" loading="lazy" decoding="async" />
+                          <img src="/images/services/frontend-engineering.webp" alt="TARSX robot" width="1448" height="1086" loading="lazy" decoding="async" />
                           <div>
                             <strong>TARSX Robot</strong>
                             <span>Raspberry Pi · Python · AI</span>
@@ -279,7 +280,7 @@ export default function HomePage() {
                       </figure>
                       <figure className="testimonial-marquee__card">
                         <figcaption>
-                          <img src="/images/projects/startupgrow-lossless.webp" alt="Startup Grow project" width="720" height="480" loading="lazy" decoding="async" />
+                          <img src="/images/projects/startupgrow-lossless.webp" alt="Startup Grow project" width="2880" height="1552" loading="lazy" decoding="async" />
                           <div>
                             <strong>Startup Grow</strong>
                             <span>Full-stack development</span>
