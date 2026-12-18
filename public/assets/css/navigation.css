@@ -6,6 +6,7 @@ header[data-header], #site-menu {
   --menu-width: min(60em, 100vw - 2rem);
   --nav-radius: var(--corner-panel);
   --nav-ease: cubic-bezier(.22, 1, .36, 1);
+  --nav-bounce: cubic-bezier(.34, 1.56, .64, 1);
   --nav-surface: rgb(188 188 188 / 10%);
   --nav-ink: #020202;
   --nav-line: #0000001a;
@@ -137,7 +138,7 @@ header[data-header] .nav-bar, #site-menu {
   display: grid;
   grid-template-rows: var(--bar-height) 0fr;
   width: var(--bar-width);
-  max-width: none;
+  max-width: 100vw;
   max-height: calc(100dvh - var(--nav-top) - max(1rem, env(safe-area-inset-bottom)));
   padding: 0;
   border: 0;
@@ -300,8 +301,14 @@ header[data-header] .nav-bar, #site-menu {
     transition: transform .44s var(--nav-ease), visibility .44s;
   }
 
+  /* Collapse with a reverse bounce, then settle at the bar width. */
   :root:not([data-menu-instant]) #site-menu {
-    transition: width .42s var(--nav-ease), grid-template-rows .42s var(--nav-ease);
+    transition: width .62s var(--nav-bounce), grid-template-rows .62s var(--nav-ease);
+  }
+
+  /* Expand with a bounce, then settle at the full menu width. */
+  :root[data-menu-open]:not([data-menu-instant]) #site-menu {
+    transition: width .62s var(--nav-bounce), grid-template-rows .42s var(--nav-ease);
   }
 
   :root:not([data-menu-instant]) #site-menu::backdrop {
