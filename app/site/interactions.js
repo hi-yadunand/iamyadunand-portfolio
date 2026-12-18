@@ -21,7 +21,9 @@ export function attachPressFeedback() {
   function press(event) {
     if (motion.matches || event.repeat || event.button > 0 || event.isPrimary === false) return;
     if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
-    let button = event.target.closest?.("button, .btn, [role=button], .contact-form__choice");
+    let button = event.target.closest?.(
+      "button, .btn, [role=button], [role=option], [role=menuitem], [role=tab], summary, a[aria-haspopup], .contact-form__choice"
+    );
     if (button?.matches(".contact-form__choice")) button = button.querySelector(".btn");
     if (!button || button.matches(":disabled, [aria-disabled=true]")) return;
     release();
@@ -35,10 +37,12 @@ export function attachPressFeedback() {
     const { button, scale } = held;
     held = null;
     // A fast click still gets a short compression before the spring returns.
+    // The overshoot keyframe lets the button pass its rest size, then settle.
     play(button, [
       { scale, offset: .13, easing: "cubic-bezier(.18, 1.65, .35, 1)" },
+      { scale: 1 + (1 - scale) * .4, offset: .55, easing: "ease-out" },
       { scale: 1 },
-    ], { duration: 340 });
+    ], { duration: 360 });
   }
 
   function reset() {

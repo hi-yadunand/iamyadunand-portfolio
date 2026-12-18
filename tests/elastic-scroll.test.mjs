@@ -21,7 +21,12 @@ function fixture({ page = false, reduced = false } = {}) {
   const outro = surface();
   const scroller = Object.assign(surface(), { scrollTop: 800, clientHeight: 800, scrollHeight: 1600 });
   document.scrollingElement = scroller;
-  document.documentElement = { hasAttribute: () => false };
+  const root = Object.assign(new EventTarget(), { attrs: new Set() });
+  root.hasAttribute = key => root.attrs.has(key);
+  root.setAttribute = key => root.attrs.add(key);
+  root.removeAttribute = key => root.attrs.delete(key);
+  root.toggleAttribute = (key, force) => force ? root.attrs.add(key) : root.attrs.delete(key);
+  document.documentElement = root;
   document.querySelector = selector => ({ main, '.portfolio-outro': outro })[selector];
   let timer;
   let closed = 0;
@@ -47,7 +52,7 @@ function fixture({ page = false, reduced = false } = {}) {
     return event.defaultPrevented;
   }
   return {
-    scroller, main, outro, document, send, detach,
+    scroller, main, outro, root, document, send, detach,
     wheel: (deltaY, timeStamp = 0) => send('wheel', { deltaY, deltaX: 0, timeStamp }),
     touch: (type, clientY) => send(type, { touches: [{ clientX: 100, clientY }] }),
     pull: () => scroller.style['--edge-pull'] ?? 0,
@@ -60,6 +65,7 @@ test('only the active page edge stretches, and release and cleanup restore its p
   f.scroller.scrollTop = 0;
   f.wheel(-120);
   assert.equal(f.main.style.translate, '0 48px');
+  assert.ok(!f.root.hasAttribute('data-elastic-footer'));
   f.idle();
   assert.equal(f.main.style.translate, undefined);
   f.scroller.scrollTop = 400;
@@ -72,6 +78,10 @@ test('only the active page edge stretches, and release and cleanup restore its p
   assert.equal(f.outro.style.translate, undefined);
   f.wheel(120);
   assert.equal(f.outro.style.translate, '0 -48px');
+  assert.ok(f.root.hasAttribute('data-elastic-footer'));
+  f.idle();
+  assert.ok(!f.root.hasAttribute('data-elastic-footer'));
+  f.wheel(120);
   f.detach();
   f.wheel(500);
   assert.equal(f.outro.style.translate, undefined);

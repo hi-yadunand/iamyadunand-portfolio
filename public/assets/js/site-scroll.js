@@ -653,9 +653,25 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     if (!destination) return;
     const { link, url } = destination;
     const isPageLink = !url.hash && !link.getAttribute("href").startsWith("#");
+    const samePageLink = url.pathname === location.pathname && url.search === location.search;
+    // Clicking the page you are already on returns to the top without a reload.
+    if (isPageLink && samePageLink) {
+      event.preventDefault();
+      if (navigating) return;
+      finishInitialAlignment();
+      closeMenu();
+      if (location.hash) {
+        try { history.replaceState(history.state, "", url.href); } catch { location.assign(url.href); return; }
+      }
+      scrollToAnchor(0, {
+        immediate: motion.matches,
+        onComplete: () => focusTarget(0),
+      });
+      return;
+    }
     const refreshCurrentPage = url.pathname === location.pathname &&
       (!url.search || url.search === location.search);
-    // Current-page links reload; explicit fragments keep their in-page target.
+    // A different query string still moves to the clean page URL.
     if (isPageLink && refreshCurrentPage) {
       event.preventDefault();
       if (navigating) return;

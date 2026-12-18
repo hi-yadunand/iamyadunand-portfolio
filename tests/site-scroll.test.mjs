@@ -330,7 +330,7 @@ test('an in-document route change resets the shared scroll engine immediately', 
   assert.equal(call.options.force, true);
 });
 
-test('Home navigates normally from other pages and reloads when already at home', () => {
+test('Home navigates normally from other pages and returns to the top when already at home', () => {
   for (const path of ['/', '/contact', '/projects', '/?from=work#projects']) {
     const f = fixture({ url: `https://portfolio.test${path}`, nativeTransitions: true });
     let reloads = 0;
@@ -339,7 +339,7 @@ test('Home navigates normally from other pages and reloads when already at home'
     f.storage.set('portfolio-page-entry', 'stale');
     const event = f.click(f.link('/'));
     assert(event.defaultPrevented);
-    assert.equal(reloads, path === '/' ? 1 : 0, path);
+    assert.equal(reloads, 0, path);
     if (path === '/contact' || path === '/projects') {
       assert.deepEqual(f.assigned, ['https://portfolio.test/']);
       assert.equal(f.storage.has('yadunand-loaded'), true);
@@ -347,7 +347,7 @@ test('Home navigates normally from other pages and reloads when already at home'
       assert.equal(f.lenis.calls.length, 0, 'Home on another route uses document navigation');
     } else if (path === '/') {
       assert.deepEqual(f.assigned, []);
-      assert.equal(f.lenis.calls.length, 0, 'Home on the current homepage reloads');
+      assert.equal(f.lenis.calls.at(-1).value, 0, 'Home on the current homepage scrolls to the top');
     } else {
       assert.deepEqual(f.assigned, ['https://portfolio.test/']);
       assert.equal(f.lenis.calls.length, 0, 'Home navigates to the clean homepage URL');
@@ -357,12 +357,14 @@ test('Home navigates normally from other pages and reloads when already at home'
   let reloads = 0;
   f.location.reload = () => reloads++;
   assert.equal(f.click(f.link('/'), { ctrlKey: true }).defaultPrevented, false);
+  const count = f.lenis.calls.length;
   f.click(f.link('#'));
   assert.equal(reloads, 0, 'explicit fragment links still scroll within the page');
+  assert.equal(f.lenis.calls.length, count + 1);
   assert.equal(f.lenis.calls.at(-1).value, 0);
 });
 
-test('current-page navigation reloads every route, including home and section fragments', () => {
+test('current-page links return to the top without reloading every route', () => {
   for (const path of ['/', '/projects', '/services', '/contact', '/privacy']) {
     for (const hash of ['', '#brief']) {
       for (const reduced of [false, true]) {
@@ -372,11 +374,13 @@ test('current-page navigation reloads every route, including home and section fr
         f.storage.set('yadunand-loaded', '1');
         f.storage.set('portfolio-page-entry', 'stale');
         assert(f.click(f.link(path)).defaultPrevented);
-        assert.equal(reloads, 1, `${path}${hash}`);
-        assert.equal(f.location.hash, '', 'a page link removes the section fragment before reloading');
-        assert.equal(f.storage.has('yadunand-loaded'), false);
-        assert.equal(f.storage.has('portfolio-page-entry'), false);
-        assert.equal(f.lenis.calls.length, 0);
+        assert.equal(reloads, 0, `${path}${hash}`);
+        assert.equal(f.location.hash, '', 'a page link removes the section fragment without reloading');
+        assert.equal(f.storage.has('yadunand-loaded'), true);
+        assert.equal(f.storage.has('portfolio-page-entry'), true);
+        assert.deepEqual(f.assigned, []);
+        assert.equal(f.lenis.calls.at(-1).value, 0);
+        assert.equal(f.lenis.calls.at(-1).options.immediate, reduced);
         assert.equal(f.animations.length, 0);
       }
     }
@@ -384,12 +388,10 @@ test('current-page navigation reloads every route, including home and section fr
   const f = fixture({ url: 'https://portfolio.test/services?campaign=work#brief' });
   assert(f.click(f.link('/services')).defaultPrevented);
   assert.deepEqual(f.assigned, ['https://portfolio.test/services']);
-  const blocked = fixture({ url: 'https://portfolio.test/services' });
-  let reloads = 0;
-  blocked.location.reload = () => reloads++;
+  const blocked = fixture({ url: 'https://portfolio.test/services?campaign=work' });
   blocked.sessionStorage.removeItem = () => { throw new Error('Storage blocked'); };
   assert.doesNotThrow(() => blocked.click(blocked.link('/services')));
-  assert.equal(reloads, 1);
+  assert.deepEqual(blocked.assigned, ['https://portfolio.test/services']);
 });
 
 test('external, special, modified, target, download and opt-out links stay native', () => {

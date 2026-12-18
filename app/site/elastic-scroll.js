@@ -16,6 +16,7 @@ export function attachElasticScroll(dialog = null, onDismiss) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const controller = new AbortController();
   const { signal } = controller;
+  const root = document.documentElement;
   const top = document.querySelector("main");
   const bottom = document.querySelector(".portfolio-outro");
   const pull = springValue(0, { stiffness: 520, damping: 34, mass: 0.65, restDelta: 0.001 });
@@ -38,6 +39,8 @@ export function attachElasticScroll(dialog = null, onDismiss) {
     if (surface !== next) surface?.style.removeProperty("translate");
     surface = next;
     if (surface) surface.style.translate = `0 ${-fraction * Math.min(96, innerHeight * 0.12)}px`;
+    // Let the stylesheet paint the stretch below the footer in the footer color.
+    root.toggleAttribute("data-elastic-footer", surface === bottom);
   }
   pull.on("change", paint);
 

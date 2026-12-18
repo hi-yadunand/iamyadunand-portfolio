@@ -106,15 +106,14 @@ test('device mockups carry through to Recent work and the gallery alongside the 
   }
 });
 
-test('each exported page starts with a decorative skeleton without loader images or a counter', () => {
+test('every exported page starts with the shared preloader stack instead of a skeleton', () => {
   for (const file of [...htmlFiles, 'projects.html', 'projects/index.html']) {
-    const route = file.split(/[./]/)[0];
-    const page = { index: 'home', projects: 'work' }[route] ?? route;
     const html = source(file);
     const loader = html.slice(html.indexOf('<div data-preloader='), html.indexOf('<header'));
-    assert(loader.startsWith(`<div data-preloader="${page}" aria-hidden="true">`), file);
-    assert.match(loader, /class="skeleton-block"/, file);
-    assert.doesNotMatch(loader, /<img|data-preloader-(card|count)|spinner/i, file);
+    assert(loader.includes('class="preloader__stack"'), file);
+    assert.equal([...loader.matchAll(/data-preloader-card=""/g)].length, 4, file);
+    assert(loader.includes('data-preloader-count=""'), file);
+    assert.doesNotMatch(loader, /skeleton/i, file);
   }
 });
 

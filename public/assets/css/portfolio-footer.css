@@ -29,6 +29,11 @@
   background: var(--portfolio-footer-surface);
 }
 
+/* The elastic overscroll below the footer uses the footer surface color. */
+html[data-elastic-footer] {
+  background-color: var(--portfolio-footer-surface);
+}
+
 [data-footer-backdrop] {
   position: relative;
   z-index: 1;
