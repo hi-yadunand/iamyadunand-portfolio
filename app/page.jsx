@@ -6,6 +6,7 @@ import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "./site/site-frame";
 import { Workflow } from "./site/workflow";
+import { ProjectNotes } from "./site/project-notes";
 import { SelectedProjects } from "./site/selected-projects";
 import { pageMetadata } from "./site/metadata";
 import { HoverReel } from "../components/ui/hover-reel";
@@ -211,110 +212,7 @@ export default function HomePage() {
           </section>
         </div>
         <Workflow />
-        <div>
-          <section data-testimonial-marquee="" data-section-slide="" aria-labelledby="project-notes-heading">
-            <div className="shell">
-              <h2 id="project-notes-heading" className="label flex gap-4 pt-3">
-                <span className="text-signal">A–09</span>
-                <span>Project notes</span>
-              </h2>
-              <div className="testimonial-marquee__rows mt-10 md:mt-16">
-                <div className="testimonial-marquee__row">
-                  <div className="testimonial-marquee__track">
-                    <div className="testimonial-marquee__group">
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/case-studies/zappo.webp" alt="Zappo sports booking app" width="720" height="480" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Zappo</strong>
-                            <span>React.js · REST APIs</span>
-                          </div>
-                        </figcaption>
-                        <p>A responsive sports booking platform, bringing venue discovery, slot booking, and real-time availability into one experience.</p>
-                      </figure>
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/projects/codeandthrive.webp" alt="Code and Thrive website" width="1600" height="862" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Code and Thrive</strong>
-                            <span>Design · Development</span>
-                          </div>
-                        </figcaption>
-                        <p>Web development, UI/UX design, branding, and SEO brought together to build a connected digital presence.</p>
-                      </figure>
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/case-studies/tenorra-labs.webp" alt="Tenorra Labs website shown on a laptop and phone" width="720" height="480" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Tenorra Labs</strong>
-                            <span>Website · 2024</span>
-                          </div>
-                        </figcaption>
-                        <p>A corporate website showcasing Tenorra Labs’ consumer technology work, including Zappo and its sports-focused digital products.</p>
-                      </figure>
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/case-studies/zion-piling.webp" alt="Zion Piling website and CRM" width="720" height="480" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Zion Piling</strong>
-                            <span>Website · CRM · 2026</span>
-                          </div>
-                        </figcaption>
-                        <p>A website for piling and foundation services, paired with a CRM for managing customer enquiries and projects.</p>
-                      </figure>
-                    </div>
-                  </div>
-                </div>
-                <div className="testimonial-marquee__row">
-                  <div className="testimonial-marquee__track">
-                    <div className="testimonial-marquee__group">
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/services/frontend-engineering.webp" alt="TARSX robot" width="1448" height="1086" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>TARSX Robot</strong>
-                            <span>Raspberry Pi · Python · AI</span>
-                          </div>
-                        </figcaption>
-                        <p>A real-life TARS-inspired robot, combining custom hardware, embedded systems, and conversational AI.</p>
-                      </figure>
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/projects/startupgrow-lossless.webp" alt="Startup Grow project" width="2880" height="1552" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Startup Grow</strong>
-                            <span>Full-stack development</span>
-                          </div>
-                        </figcaption>
-                        <p>Turning ideas into practical web applications through design, development, and iteration.</p>
-                      </figure>
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/case-studies/lobiatek.webp" alt="Lobiatek technology services website" width="720" height="480" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Lobiatek</strong>
-                            <span>Website · 2025</span>
-                          </div>
-                        </figcaption>
-                        <p>A website for a Dubai technology provider, covering CCTV, access control, networking, fire safety, and GPS services.</p>
-                      </figure>
-                      <figure className="testimonial-marquee__card">
-                        <figcaption>
-                          <img src="/images/case-studies/spakgen.webp" alt="Spakgen cleaning services website" width="720" height="480" loading="lazy" decoding="async" />
-                          <div>
-                            <strong>Spakgen</strong>
-                            <span>Website · 2023</span>
-                          </div>
-                        </figcaption>
-                        <p>A website presenting Spakgen’s professional cleaning services in Singapore, with its blue and yellow branding.</p>
-                      </figure>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
+        <ProjectNotes />
       </main>
     </SiteFrame>
   );

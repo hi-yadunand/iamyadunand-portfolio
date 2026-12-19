@@ -86,6 +86,22 @@ test('How I work renders readable steps and continuous static ribbons before scr
   }
 });
 
+test('Project notes renders the five selected write-ups before scroll enhancement', () => {
+  const section = source('index.html').match(/<section class="project-notes"[\s\S]*?<\/section>/)[0];
+  assert.match(section, /A–09<\/span> Project notes/);
+  assert(section.includes('<h2 id="project-notes-heading">The decisions<br/>behind each<br/>work.</h2>'));
+  assert.doesNotMatch(section, /data-tracked|aria-hidden="true" class="project-note__body"/);
+  const entries = [...section.matchAll(/<li class="project-note">([\s\S]*?)<\/li>/g)];
+  const keys = entries.map(([, card]) => {
+    const key = card.match(/aria-controls="note-(\w+)"/)[1];
+    const note = showcase.find(item => item.href === projects[key].href);
+    assert(card.includes(`id="note-${key}"`));
+    assert(card.includes(note.title) && card.includes(note.summary));
+    return key;
+  });
+  assert.deepEqual(keys, ['zappo', 'codeAndThrive', 'tenorra', 'zion', 'lobiatek']);
+});
+
 test('device mockups carry through to Recent work and the gallery alongside the site captures', () => {
   const recent = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
   const cards = tags(recent).filter(({ attrs }) => attrs.class?.includes('project-mockup'));

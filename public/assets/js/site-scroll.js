@@ -81,6 +81,87 @@ function animateHomeSections(gsap, hero) {
   }
 }
 
+function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
+  const cards = [...section.querySelectorAll(".project-note")];
+  const buttons = cards.map(card => card.querySelector("button"));
+  const copies = cards.map(card => card.querySelector(".project-note__copy"));
+  const controller = new AbortController();
+  const { signal } = controller;
+  const count = cards.length;
+  const stack = { position: 0 };
+  let active;
+  let handoff;
+  section.style.setProperty("--travel", `${count * 60}svh`);
+  section.setAttribute("data-tracked", "");
+
+  function measure() {
+    const depth = Math.max(...copies.map(copy => copy.offsetHeight));
+    section.style.setProperty("--copy-height", `${depth}px`);
+  }
+
+  // Adjacent cards share the same space throughout a handoff.
+  function paint() {
+    const { position } = stack;
+    section.style.setProperty("--offset", Math.min(count - 4, Math.max(0, position - 2)));
+    cards.forEach((card, index) => {
+      const open = Math.max(0, 1 - Math.abs(position - index));
+      card.style.setProperty("--open", open);
+    });
+  }
+
+  function render({ progress }) {
+    section.style.setProperty("--progress", progress);
+    const next = Math.min(count - 1, Math.floor(progress * count));
+    if (active === next) return;
+    handoff?.kill();
+    // Always finish the reveal, even if the user stops right at a boundary.
+    // Jump directly to restored positions instead of playing through skipped notes.
+    if (active === undefined || Math.abs(next - stack.position) > 1.5) {
+      stack.position = next;
+      paint();
+    } else {
+      handoff = gsap.to(stack, { position: next, duration: 0.52, ease: "power2.inOut", onUpdate: paint });
+    }
+    active = next;
+    buttons.forEach((button, index) => {
+      button.setAttribute("aria-expanded", active === index);
+      copies[index].parentElement.setAttribute("aria-hidden", active !== index);
+    });
+  }
+
+  measure();
+  const trigger = ScrollTrigger.create({
+    trigger: section, start: "top top", end: "bottom bottom",
+    onUpdate: render, onRefresh: self => { measure(); render(self); },
+  });
+  render(trigger);
+  buttons.forEach((button, index) => {
+    button.disabled = false;
+    const select = immediate => {
+      const progress = (index + 0.5) / count;
+      const target = trigger.start + progress * (trigger.end - trigger.start);
+      lenis.scrollTo(target, { ...SCROLL_TO_MOTION, immediate });
+    };
+    button.addEventListener("click", () => select(false), { signal });
+    button.addEventListener("focus", () => {
+      if (button.matches(":focus-visible")) select(true);
+    }, { signal });
+  });
+
+  return () => {
+    controller.abort();
+    handoff?.kill();
+    section.removeAttribute("data-tracked");
+    for (const name of ["--travel", "--progress", "--offset", "--copy-height"]) section.style.removeProperty(name);
+    cards.forEach((card, index) => {
+      card.style.removeProperty("--open");
+      buttons[index].disabled = true;
+      buttons[index].setAttribute("aria-expanded", "true");
+      copies[index].parentElement.removeAttribute("aria-hidden");
+    });
+  };
+}
+
 function animateRecordEntry(gsap, outgoing, panel, trigger) {
   gsap.fromTo(outgoing, { scale: 1 }, {
     scale: 0.84,
@@ -573,6 +654,14 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (projectIndex) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => animateProjectIndex(gsap, projectIndex));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  const notes = document.querySelector(".project-notes");
+  if (notes) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
+      animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

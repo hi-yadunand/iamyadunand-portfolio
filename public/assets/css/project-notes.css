@@ -1,0 +1,254 @@
+@font-face {
+  font-family: "Notes Grotesk";
+  src: url("/fonts/LayGrotesk-Semibold.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Notes Mono";
+  src: url("/fonts/AkkuratMono.woff2") format("woff2");
+  font-display: swap;
+}
+
+.project-notes {
+  --gutter: clamp(1rem, 1.32vw, 2rem);
+  --gap: clamp(7px, .66vw, 16px);
+  --row: clamp(3rem, min(4.4vw, 7svh), 6rem);
+  --edge-space: clamp(5rem, 16svh, 12rem);
+  --progress: 0;
+  position: relative;
+  background: #090909;
+  color: #fff9f5;
+  font: 400 clamp(.9375rem, min(1.19vw, 2.45svh), 1.625rem)/1.16 "Notes Grotesk", var(--font-sans);
+  text-rendering: geometricPrecision;
+}
+
+.project-notes__stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: 1fr clamp(22rem, 32.9vw, 48rem);
+  align-items: center;
+  gap: 2rem;
+  padding: var(--edge-space) var(--gutter);
+}
+
+.project-notes__stage::before {
+  content: "";
+  position: absolute;
+  inset: -20% -12%;
+  z-index: -1;
+  background: radial-gradient(ellipse 61% 59% at 50% 97%,
+    #ff884c, #ff6526 18%, var(--color-signal) 34%, #52200f 61%, #090909 100%);
+  opacity: .68;
+  transform: translateY(calc(5% - var(--progress) * 12%));
+}
+
+#project-notes-heading {
+  font: inherit;
+  font-size: clamp(2.5rem, 3.16vw, 5rem);
+  line-height: .99;
+  letter-spacing: -.01em;
+}
+
+.project-notes__label {
+  display: flex;
+  align-items: center;
+  gap: .25em;
+  margin-bottom: min(2vw, 3svh);
+  letter-spacing: 0;
+}
+
+.project-notes__label span {
+  margin-right: .55em;
+  font: .7em "Notes Mono", var(--font-mono);
+}
+
+.project-notes__label svg {
+  width: .84em;
+  height: .84em;
+  stroke-width: 2.5;
+}
+
+.project-notes__list {
+  display: grid;
+  gap: var(--gap);
+  list-style: none;
+}
+
+.project-note {
+  --open: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: clamp(10px, .86vw, 20px);
+  background: rgb(255 255 255 / 6%);
+  color: inherit;
+}
+
+.project-note::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 125% 140% at 50% 85%, #fffaf6, #ffffffdf 55%, #ffffffa8);
+  opacity: var(--open);
+}
+
+.project-note h3 { font: inherit; }
+
+.project-note button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--row);
+  padding-inline: var(--gutter);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: background-color .2s ease;
+}
+
+.project-note button[aria-expanded="true"] { color: #1d1d1d; }
+.project-note button:disabled { cursor: default; opacity: 1; }
+.project-note button:enabled:hover { background: rgb(255 255 255 / 8%); }
+.project-note button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+.project-note__brand {
+  font: 400 1.18em/1 "Notes Grotesk", var(--font-sans);
+  letter-spacing: -.05em;
+}
+
+.project-note__brand--zappo {
+  text-transform: uppercase;
+  font-weight: 900;
+  transform: skew(-10deg);
+}
+
+.project-note__brand--codeAndThrive {
+  text-transform: lowercase;
+  word-spacing: -.24em;
+  font-size: 1.05em;
+}
+.project-note__brand--codeAndThrive::after { content: "."; }
+
+.project-note__brand--tenorra {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .025em;
+}
+
+.project-note__brand--tenorra::before {
+  content: "";
+  width: 1.42em;
+  height: 1.42em;
+  background: currentColor;
+  clip-path: polygon(0 24%, 52% 0, 100% 24%, 100% 43%, 67% 43%, 37% 100%, 37% 43%, 0 43%);
+}
+
+.project-note__brand--lobiatek {
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-size: .9em;
+}
+
+.project-note__body { overflow: hidden; }
+
+.project-note__copy {
+  color: #1b1c1c;
+  padding: max(2rem, min(5svh, 3vw)) var(--gutter) var(--gutter);
+  letter-spacing: .01em;
+  opacity: clamp(0, var(--open) * 2 - 1, 1);
+  transform: translateY(calc((1 - var(--open)) * 2rem));
+}
+
+.project-note__copy span {
+  display: inline-block;
+  margin-top: clamp(1rem, 3.5svh, 2.5rem);
+  border-radius: 4px;
+  padding: .25em .4em;
+  font: 400 max(10px, .62em)/1.1 "Notes Mono", var(--font-mono);
+  letter-spacing: .005em;
+  text-transform: uppercase;
+  background: #f0ebe7;
+}
+
+/* All notes stay in normal flow until the scroll controller is ready. */
+.project-notes[data-tracked] {
+  --depth: var(--copy-height);
+  --stage-height: calc(100svh + 2 * var(--edge-space));
+  height: calc(var(--stage-height) + var(--travel));
+}
+
+.project-notes[data-tracked] .project-notes__stage {
+  position: sticky;
+  /* Keep extra background above and below the viewport during the slide. */
+  top: calc(-1 * var(--edge-space));
+  height: var(--stage-height);
+  padding-block: 0;
+}
+
+.project-notes[data-tracked] #project-notes-heading {
+  transform: translateY(calc(36% - var(--progress) * 90%));
+}
+
+.project-notes:not([data-tracked]) .project-notes__progress { display: none; }
+
+.project-notes[data-tracked] .project-notes__progress {
+  position: absolute;
+  inset: calc(var(--edge-space) + max(5.75rem, 11svh)) var(--gutter) auto;
+  height: 2px;
+  background: rgb(255 255 255 / 15%);
+}
+
+.project-notes__progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--color-signal);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+
+.project-notes[data-tracked] .project-notes__window {
+  overflow: clip;
+  height: calc(4 * var(--row) + 3 * var(--gap) + var(--depth));
+}
+
+.project-notes[data-tracked] .project-notes__list {
+  transform: translateY(calc(-1 * var(--offset, 0) * (var(--row) + var(--gap))));
+}
+
+.project-notes[data-tracked] .project-note__body {
+  height: calc(var(--depth) * var(--open));
+  display: grid;
+  align-items: end;
+}
+
+@media (max-width: 52rem) {
+  .project-notes {
+    --row: clamp(2.75rem, 6.5svh, 3.5rem);
+    font-size: clamp(.875rem, 3.85vw, 1.0625rem);
+  }
+  .project-notes__stage {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: clamp(1rem, 4svh, 2.5rem);
+  }
+  .project-notes__column { max-width: 34rem; width: 100%; justify-self: end; }
+  .project-notes[data-tracked] .project-notes__stage { padding-top: 3rem; }
+  .project-notes[data-tracked] #project-notes-heading { transform: none; }
+  #project-notes-heading { font-size: clamp(1.65rem, 4.2svh, 2.75rem); }
+  .project-notes__label { margin-bottom: 1rem; }
+  .project-note__copy { padding-top: 1rem; }
+  .project-note__copy span { margin-top: 1.125rem; }
+}
+
+@media (max-height: 44rem) {
+  .project-notes__progress { display: none; }
+}

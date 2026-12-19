@@ -229,6 +229,44 @@ test('the gallery follows continuous input and settles only after the final gest
   controller.abort();
 });
 
+test('Project notes opens one card at each boundary and restores all notes on cleanup', () => {
+  const { context, gsap, lenis, ScrollTrigger } = fixture();
+  const styled = () => Object.assign(new Node(), {
+    style: { setProperty(key, value) { this[key] = value; }, removeProperty(key) { delete this[key]; } },
+  });
+  const section = styled();
+  const cards = Array.from({ length: 8 }, (_, i) => {
+    const button = new Node();
+    const copy = { offsetHeight: 100 + i, parentElement: new Node() };
+    return Object.assign(styled(), { button, querySelector: selector => selector === 'button' ? button : copy });
+  });
+  section.querySelectorAll = () => cards;
+  let update;
+  ScrollTrigger.create = options => {
+    update = options.onUpdate;
+    return { progress: 0, start: 100, end: 900 };
+  };
+  gsap.to = (target, options) => {
+    target.position = options.position;
+    options.onUpdate();
+    return { kill() {} };
+  };
+  const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis);
+  assert.equal(section.style['--copy-height'], '107px');
+  for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 3, 0]) {
+    update({ progress: index / cards.length });
+    assert.equal(cards[index].button.getAttribute('aria-expanded'), true);
+    assert.equal(cards[index].style['--open'], 1);
+    assert.equal(cards.reduce((sum, card) => sum + card.style['--open'], 0), 1);
+    assert.equal(section.style['--offset'], Math.min(4, Math.max(0, index - 2)));
+  }
+  cards[3].button.fire('click');
+  assert.equal(lenis.calls.at(-1).value, 450);
+  cleanup();
+  assert.equal(section.hasAttribute('data-tracked'), false);
+  assert(cards.every(card => card.button.disabled && card.button.getAttribute('aria-expanded') === 'true'));
+});
+
 test('All projects expands over 48% of the viewport and returns to normal flow', () => {
   const { context, gsap } = fixture();
   const index = new Node();
