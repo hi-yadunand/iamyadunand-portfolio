@@ -40,6 +40,8 @@
 [data-record-transition-active] .record-transition__outgoing {
   position: sticky;
   top: var(--record-transition-pin-top, 0px);
+  /* Scale around the visible portion even when the service list is taller than the screen. */
+  transform-origin: 50% calc(50dvh - var(--record-transition-pin-top, 0px));
   min-height: 100dvh;
   padding-bottom: clamp(4.5rem, 10svh, 8rem);
   background: var(--color-page);

@@ -1,3 +1,14 @@
+[data-theme="dark"] [data-record-parallax] {
+  --color-ink: var(--color-page);
+  --color-paper: #fff;
+  --color-line-light: var(--color-line);
+}
+
+/* Match the exposed area behind All projects as it expands over the record. */
+[data-theme="dark"] .bg-ink:has(> .project-index) {
+  background-color: var(--color-page);
+}
+
 .record-grid {
   --record-cell-padding: clamp(0.875rem, 1.7vw, 1.875rem);
   --record-cell-line: var(--color-line-light);

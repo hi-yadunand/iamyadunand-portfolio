@@ -52,32 +52,78 @@ const contactShadows = {
   side: { front: "translate(233 486) scale(116 56)" },
 };
 
+// A feathered band around each device, in the ribbon's viewBox.
+// The research notes instead mask the backdrop with their own tilted edges.
+// The two masks blend sharp and blurred copies of the same moving stroke.
+const crossings = {
+  wide: [
+    null,
+    [290, 220, 280, 188, -5],
+    [730, 220, 280, 188, 4],
+    [290, 220, 280, 188, 0],
+  ],
+  side: [
+    null,
+    [180, 416, 274, 184, -5],
+    [166, 416, 274, 184, 4],
+    [169, 416, 274, 184, 0],
+  ],
+};
+
+function CrossingMasks({ id, bounds }) {
+  const [x, y, width, height, angle] = bounds;
+  return ["sharp", "soft"].map(layer => (
+    <mask id={`${id}-${layer}`} key={layer} maskUnits="userSpaceOnUse" x="-500" y="-50" width="2000" height="700">
+      {layer === "sharp" && <rect x="-500" y="-50" width="2000" height="700" fill="white" />}
+      <rect x={x - width / 2} y={y - height / 2} width={width} height={height} rx="15"
+        transform={`rotate(${angle} ${x} ${y})`} fill="none" stroke={layer === "sharp" ? "black" : "white"}
+        strokeWidth="23" filter="blur(4px)" />
+    </mask>
+  ));
+}
+
 // Curves meet at the same point and tangent on adjacent rows. Where the
 // ribbon changes depth, start a new stroke at the bend, outside the artwork.
 function Ribbon({ index, mobile = false }) {
   const layout = mobile ? "side" : "wide";
   const curves = mobile ? mobileCurves[index] : steps[index].curve;
   const layer = index === 2 ? "front" : index === 0 && !mobile ? "crossing" : undefined;
-  return curves.map((curve, part) => (
-    <svg key={part} className={`workflow__ribbon workflow__ribbon--${layout}`}
-      data-layer={part ? layer : undefined}
-      viewBox={mobile ? "0 0 360 600" : "0 0 1000 440"} preserveAspectRatio="none"
-      fill="none" strokeLinecap="round" strokeWidth={mobile ? 22 : 17}
-      stroke={`url(#workflow-${layout}-light)`} aria-hidden="true" focusable="false">
-      {part > 0 && layer && (
-        <use href={`#workflow-${layout}-${index}-${part}`} y="4"
-          stroke={`url(#workflow-${layout}-${layer}-shadow)`} filter="blur(4px)" />
-      )}
-      <path id={`workflow-${layout}-${index}-${part}`} data-workflow-path="" d={curve}
-        pathLength="1" strokeDasharray="1 2" strokeDashoffset="0" />
-    </svg>
-  ));
+  const base = `workflow-${layout}-${index}`;
+  const stroke = `url(#workflow-${layout}-light)`;
+  const crossing = crossings[layout][index];
+  return curves.map((curve, part) => {
+    const id = `${base}-${part}`;
+    return (
+      <svg key={part} className={`workflow__ribbon workflow__ribbon--${layout}`}
+        data-layer={part ? layer : undefined}
+        viewBox={mobile ? "0 0 360 600" : "0 0 1000 440"} preserveAspectRatio="none"
+        fill="none" strokeLinecap="round" strokeWidth={mobile ? 22 : 17}
+        stroke={crossing ? "none" : stroke} aria-hidden="true" focusable="false">
+        {part > 0 && layer && (
+          <use href={`#${id}`} y="4" stroke={`url(#workflow-${layout}-${layer}-shadow)`} filter="blur(4px)" />
+        )}
+        <path id={id} data-workflow-path="" d={curve}
+          pathLength="1" strokeDasharray="1 2" strokeDashoffset="0" />
+        {crossing && (
+          <g stroke={stroke} style={{ isolation: "isolate" }}>
+            <use href={`#${id}`} mask={`url(#${base}-sharp)`} />
+            <use href={`#${id}`} mask={`url(#${base}-soft)`} filter="blur(2.8px)" style={{ mixBlendMode: "plus-lighter" }} />
+          </g>
+        )}
+      </svg>
+    );
+  });
 }
 
 function RibbonLighting() {
   return (
     <svg width="0" height="0" className="workflow__defs" aria-hidden="true" focusable="false">
       <defs>
+        {Object.entries(crossings).map(([layout, positions]) =>
+          positions.map((bounds, index) => bounds && (
+            <CrossingMasks key={index} id={`workflow-${layout}-${index}`} bounds={bounds} />
+          ))
+        )}
         <linearGradient id="workflow-wide-light" gradientUnits="userSpaceOnUse" x2="1000">
           <stop stopColor="#ff8146" />
           <stop offset=".15" stopColor="#f34a12" />

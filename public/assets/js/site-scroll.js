@@ -44,7 +44,13 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
-function animateRecordEntry(gsap, panel, trigger) {
+function animateRecordEntry(gsap, outgoing, panel, trigger) {
+  gsap.fromTo(outgoing, { scale: 1 }, {
+    scale: 0.84,
+    ease: "none",
+    scrollTrigger: { trigger, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+  });
+
   const distance = () => Math.min(
     window.innerHeight * 0.085,
     Number.parseFloat(window.getComputedStyle(panel).paddingTop) * 0.75,
@@ -178,9 +184,9 @@ function animateWorkflow(gsap, workflow, layout, onRefresh) {
   timeline
     .fromTo(workflow.querySelector(".workflow__device--design .workflow__details"),
       { opacity: 0 }, { opacity: 1, duration: 0.35 }, mobile ? 1.37 : 1.24)
-    .fromTo(workflow.querySelector(".workflow__device--develop .workflow__preview"),
-      { clipPath: "inset(0 100% 0 0)" },
-      { clipPath: "inset(0 0% 0 0)", ease: "sine.inOut", duration: 0.46 }, mobile ? 2.31 : 2.17)
+    .fromTo(workflow.querySelector(".workflow__device--develop .workflow__screen"),
+      { "--preview-reveal": "0%" },
+      { "--preview-reveal": "100%", ease: "sine.inOut", duration: 0.46 }, mobile ? 2.31 : 2.17)
     .fromTo(workflow.querySelector(".workflow__phone"),
       { opacity: 0, yPercent: 14 },
       { opacity: 1, yPercent: 0, ease: "sine.out", duration: 0.35 }, mobile ? 3.42 : 3.29);
@@ -506,7 +512,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       resize?.observe(outgoing);
       window.addEventListener("resize", measure);
 
-      animateRecordEntry(gsap, record, incoming);
+      animateRecordEntry(gsap, outgoing, record, incoming);
 
       const revealFocusedService = (event) => {
         const top = incoming.getBoundingClientRect().top;

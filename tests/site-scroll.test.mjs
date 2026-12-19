@@ -219,7 +219,7 @@ test('All projects expands over 48% of the viewport and returns to normal flow',
   assert.equal(to.scrollTrigger.scrub, true);
 });
 
-test('the record slides at full width', () => {
+test('the previous section shrinks as the record slides up at full width', () => {
   const { context, gsap, win } = fixture();
   const panel = new Node();
   panel.firstElementChild = new Node();
@@ -227,9 +227,17 @@ test('the record slides at full width', () => {
   gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
   win.getComputedStyle = () => ({ paddingTop: '28px' });
   const incoming = new Node();
-  context.animateRecordEntry(gsap, panel, incoming);
-  assert.equal(tweens.length, 1);
-  const [content] = tweens;
+  const outgoing = new Node();
+  context.animateRecordEntry(gsap, outgoing, panel, incoming);
+  assert.equal(tweens.length, 2);
+  const [previous, content] = tweens;
+  assert.equal(previous.target, outgoing);
+  assert.equal(previous.from.scale, 1);
+  assert.equal(previous.to.scale, 0.84);
+  assert.equal(previous.to.scrollTrigger.trigger, incoming);
+  assert.equal(previous.to.scrollTrigger.start, 'top bottom');
+  assert.equal(previous.to.scrollTrigger.end, 'top top');
+  assert.equal(previous.to.scrollTrigger.scrub, true);
   assert.equal(content.target, panel.firstElementChild);
   assert.equal(content.from.y(), 21);
   assert.equal(content.to.y(), -21);
