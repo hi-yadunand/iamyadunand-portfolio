@@ -44,9 +44,14 @@ test('scrolling hides and reveals the bar without changing its theme', () => {
   assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('the navbar and expanded menu keep the same frosted glass in both themes', () => {
+test('the navbar and menu keep black branding on borderless white glass in both themes', () => {
   const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
-  assert.match(css, /header\[data-header\], #site-menu \{[^}]*--nav-surface: rgb\(188 188 188 \/ 10%\)[^}]*--nav-ink: #020202/);
+  const glass = css.match(/header\[data-header\], #site-menu \{([^}]*)\}/)[1];
+  assert.match(glass, /color: #000;/);
+  assert.match(glass, /background: rgb\(255 255 255 \/ \d+%\)/);
+  assert.match(glass, /--nav-glass: blur\(/);
+  assert.doesNotMatch(glass, /box-shadow:[^;]*inset|border: [1-9]/);
+  assert.doesNotMatch(css, /mix-blend-mode: difference|filter: invert\(/);
   assert.doesNotMatch(css, /data-theme/);
   assert.match(css, /backdrop-filter: var\(--nav-glass\)/);
   assert.doesNotMatch(css, /data-on-dark|data-nav-theme/);

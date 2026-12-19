@@ -17,7 +17,8 @@ export function attachElasticScroll(dialog = null, onDismiss) {
   const controller = new AbortController();
   const { signal } = controller;
   const root = document.documentElement;
-  const top = document.querySelector("main");
+  // Pages with a fixed backdrop move their content so the backdrop stays matched.
+  const top = document.querySelector("[data-elastic-content]") ?? document.querySelector("main");
   const bottom = document.querySelector(".portfolio-outro");
   // A soft, near-critical spring glides the surface back without a pause or bounce.
   const pull = springValue(0, { stiffness: 220, damping: 28, mass: 0.9, restDelta: 0.001 });

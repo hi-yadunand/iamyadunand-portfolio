@@ -7,15 +7,19 @@ header[data-header], #site-menu {
   --nav-radius: var(--corner-panel);
   --nav-ease: cubic-bezier(.22, 1, .36, 1);
   --nav-bounce: cubic-bezier(.34, 1.56, .64, 1);
-  --nav-surface: rgb(188 188 188 / 10%);
-  --nav-ink: #020202;
+  --nav-glass: blur(calc(1.8 * var(--unit))) saturate(.85);
   --nav-line: #0000001a;
   --nav-hover: #0000000d;
   position: fixed;
   inset: var(--nav-top) 0 auto;
   margin: 0 auto;
   font: 400 var(--unit)/1.2 var(--font-sans);
-  color: var(--nav-ink);
+  color: #000;
+  background: rgb(255 255 255 / 50%);
+  border-radius: var(--nav-radius);
+  -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 8%);
 }
 
 @media (max-width: 1099px) {
@@ -43,24 +47,6 @@ header[data-header]:has(+ #site-menu[open]) { opacity: 0; }
 html:has(#site-menu[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
-}
-
-header[data-header] .nav-bar, #site-menu {
-  background: #f8f8f8;
-  color: var(--nav-ink);
-  border-radius: var(--nav-radius);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  header[data-header] .nav-bar, #site-menu {
-    /* Keep dark lettering legible over photos without switching themes. */
-    --nav-glass: blur(calc(1.2 * var(--unit))) contrast(.36) brightness(1.47);
-    background: var(--nav-surface);
-    -webkit-backdrop-filter: var(--nav-glass);
-    backdrop-filter: var(--nav-glass);
-    box-shadow: inset 0 0 calc(.8 * var(--unit)) #ffffff05,
-      inset 0 0 calc(.2 * var(--unit)) #fff3;
-  }
 }
 
 .nav-bar {
@@ -155,7 +141,7 @@ header[data-header] .nav-bar, #site-menu {
 }
 
 #site-menu::backdrop {
-  background: rgb(0 0 0 / 46%);
+  background: rgb(0 0 0 / 62%);
   opacity: 0;
 }
 :root[data-menu-open] #site-menu[open]::backdrop { opacity: 1; }
@@ -283,7 +269,6 @@ header[data-header] .nav-bar, #site-menu {
   align-items: center;
   gap: 1em;
   font-size: .875rem;
-  color: var(--nav-ink);
 }
 
 .menu-grid a:not(.menu-profile) { transition: color 180ms; }

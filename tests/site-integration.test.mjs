@@ -140,6 +140,9 @@ test('image previews cover every page and the lazy project galleries', () => {
   for (const src of images) {
     assert(css.includes(`img[src="${src}"]:not([data-image-ready]){background-image:url(data:image/webp;base64,`), src);
   }
+  for (const { image } of showcase) {
+    assert(css.includes(`[data-project-preview]:has(>img[src="${image}"]){--glass-art:url(data:image/webp;base64,`), image);
+  }
 });
 
 test('the project index exports a working link for every project before hydration', () => {

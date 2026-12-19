@@ -27,6 +27,12 @@
   background: var(--color-page);
 }
 
+/* Cover the last subpixel of the viewport so the next card never peeks in. */
+.slide {
+  height: calc(100vh + 1px);
+  height: calc(100dvh + 1px);
+}
+
 .slide {
   user-select: none;
   overflow: hidden;
@@ -53,13 +59,36 @@
   width: min(25%, 26vh);
   aspect-ratio: 5 / 6;
   border-radius: var(--corner-thumbnail);
-  background: black;
-  overflow: hidden;
 }
 
-.preview img {
+.preview, .capture {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: rgb(4 4 5 / 86%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 28px -10px #0004, 0 2px 5px #0001;
+}
+
+.preview::before, .capture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .82;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg, #ffffff30, #ffffff06 32%, transparent 52%, #ffffff0c),
+    linear-gradient(#000b, #000d),
+    var(--glass-art, none) center / cover;
+  box-shadow: inset 0 1px 1px #ffffff63, inset 0 0 0 1px #ffffff2b;
+}
+
+.preview img, .capture img {
   width: 90%;
   border-radius: var(--corner-inset);
+  box-shadow: 0 4px 16px #0004;
 }
 
 .art { border-radius: 0; }
@@ -311,12 +340,7 @@
   transform-origin: top left;
 }
 
-.capture {
-  background: black;
-  overflow: hidden;
-}
-
-.capture img { width: 90%; max-height: 100%; object-fit: contain; border-radius: var(--corner-inset); }
+.capture img { max-height: 100%; object-fit: contain; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
