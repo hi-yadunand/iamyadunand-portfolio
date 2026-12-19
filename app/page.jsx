@@ -94,7 +94,7 @@ export default function HomePage() {
         </div>
         <div>
           <section className={about.section} aria-labelledby="about-label">
-            <div className={about.media}>
+            <div className={about.media} data-about-media="">
               <img src={projects.zappo.cover} alt={projects.zappo.coverAlt}
                 width="2400" height="1800" loading="lazy" decoding="async" />
             </div>
@@ -121,7 +121,7 @@ export default function HomePage() {
           <SelectedProjects />
         </div>
         <div data-record-transition="">
-          <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" aria-labelledby="code-thrive-highlight-title">
+          <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" data-section-slide="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
@@ -212,7 +212,7 @@ export default function HomePage() {
         </div>
         <Workflow />
         <div>
-          <section data-testimonial-marquee="" aria-labelledby="project-notes-heading">
+          <section data-testimonial-marquee="" data-section-slide="" aria-labelledby="project-notes-heading">
             <div className="shell">
               <h2 id="project-notes-heading" className="label flex gap-4 pt-3">
                 <span className="text-signal">A–09</span>

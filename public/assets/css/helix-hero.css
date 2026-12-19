@@ -142,23 +142,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .helix-hero[data-helix-active] .helix-hero__title {
-    opacity: var(--helix-title-opacity, 1);
-  }
-
-  .helix-hero[data-helix-active] .helix-hero__line--greeting {
-    translate: var(--helix-shift, 0px);
-  }
-
-  .helix-hero[data-helix-active] .helix-hero__line--name {
-    translate: calc(-1 * var(--helix-shift, 0px));
-  }
-
-  .helix-hero[data-helix-active] .helix-hero__footer {
-    opacity: var(--helix-footer-opacity, 1);
-    translate: 0 var(--helix-footer-shift, 0px);
-  }
-
   .helix-hero[data-helix-intro] .helix-hero__portrait {
     animation: helix-portrait-in 0.9s var(--motion-ease-out) .32s backwards;
   }

@@ -44,6 +44,43 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
+function animateHomeSections(gsap, hero) {
+  // Give the title and the incoming photo different speeds on the same scroll.
+  const intro = hero.querySelector(".helix-hero__intro");
+  gsap.timeline({
+    scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+  })
+    .to(intro, { yPercent: 38, scale: 0.88, ease: "none", duration: 1 }, 0)
+    .to(intro, { opacity: 0, ease: "sine.inOut", duration: 0.7 }, 0.25)
+    .to(hero.querySelector(".helix-hero__footer"), { opacity: 0, ease: "sine.out", duration: 0.34 }, 0);
+
+  const media = document.querySelector("[data-about-media]");
+  const photo = media.firstElementChild;
+  const zoom = () => Math.min(0.3, media.clientWidth / photo.offsetWidth - 1);
+  gsap.fromTo(photo, { scale: () => 1 + zoom(), yPercent: -12 }, {
+    scale: () => 1 - zoom(), yPercent: 12, ease: "none",
+    scrollTrigger: {
+      trigger: media, start: "top bottom", end: "bottom top",
+      scrub: true, invalidateOnRefresh: true,
+    },
+  });
+
+  for (const card of document.querySelectorAll("[data-project-entrance]")) {
+    const preview = card.querySelector("[data-project-preview]");
+    gsap.fromTo(card, {
+      y: () => Math.min(preview.offsetHeight * 0.25, window.innerHeight * 0.16),
+      scale: 0.96, opacity: 0.35,
+    }, {
+      y: 0, scale: 1, opacity: 1, clearProps: "transform,opacity", ease: "sine.out",
+      scrollTrigger: {
+        trigger: card.parentElement, start: "top bottom",
+        end: () => `top+=${preview.offsetHeight / 2} 57%`,
+        scrub: true, invalidateOnRefresh: true,
+      },
+    });
+  }
+}
+
 function animateRecordEntry(gsap, outgoing, panel, trigger) {
   gsap.fromTo(outgoing, { scale: 1 }, {
     scale: 0.84,
@@ -197,6 +234,19 @@ function animateWorkflow(gsap, workflow, layout, onRefresh) {
 const WHEEL_LERP = 6 / 60;
 const DRAG_LERP = 12 / 60;
 
+// Join the wheel's exponential coast to a slide without stopping between them.
+// A cubic with zero end speed and a starting slope in [0, 3] cannot overshoot.
+function slideMotion(current, projected, target, height) {
+  const distance = target - current;
+  const duration = Math.min(0.78, 0.32 + 0.46 * Math.abs(distance) / height);
+  const speed = (projected - current) * WHEEL_LERP * 60;
+  const slope = distance ? Math.max(0, Math.min(3, speed * duration / distance)) : 0;
+  return {
+    duration,
+    easing: t => t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2,
+  };
+}
+
 function initPageDrag(lenis, motion, signal, reel) {
   let drag;
   let moved = false;
@@ -294,9 +344,10 @@ function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
     const nearest = topOf(slides[index]);
     // A single wheel notch or short swipe from rest should still advance.
     // Longer gestures and reversals settle at the nearest projected slide.
-    const short = Math.abs(start - nearest) < 2 && Math.abs(projected - nearest) >= 64;
+    // Font loading and fractional viewport sizes can shift a resting edge by a few pixels.
+    const short = Math.abs(start - nearest) <= 6 && Math.abs(projected - start) >= 64;
     const target = short ? topOf(slides[index + Math.sign(projected - nearest)]) : nearest;
-    lenis.scrollTo(target, { duration: 0.62, easing: SCROLL_TO_MOTION.easing });
+    lenis.scrollTo(target, slideMotion(window.scrollY, projected, target, slides[index].offsetHeight));
   }
 
   lenis.on("virtual-scroll", ({ event, deltaY }) => {
@@ -305,7 +356,7 @@ function initProjectReel(reel, lenis, motion, signal, finishInitialAlignment) {
     origin ??= window.scrollY;
     if (event.type !== "touchend" && (event.type !== "wheel" || !deltaY)) return;
     clearTimeout(timer);
-    timer = setTimeout(settle, event.type === "wheel" ? 320 : 100);
+    timer = setTimeout(settle, event.type === "wheel" ? 140 : 100);
   });
   signal.addEventListener("abort", cancel, { once: true });
   window.addEventListener("pagehide", cancel, { signal });
@@ -356,6 +407,8 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const { signal } = controller;
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Only the full-screen reel needs Lenis to project a swipe's resting position.
+  const projectReel = document.querySelector("[data-project-reel]");
   const navigationType = performance.getEntriesByType?.("navigation")[0]?.type;
   let multiTouch = false;
   // anchors:false gives the delegated handler exclusive ownership of fragments.
@@ -364,7 +417,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     lerp: WHEEL_LERP,
     syncTouchLerp: WHEEL_LERP,
     smoothWheel: !motion.matches,
-    syncTouch: !motion.matches,
+    syncTouch: !motion.matches && Boolean(projectReel),
     autoRaf: false,
     anchors: false,
     allowNestedScroll: "smooth",
@@ -401,7 +454,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const syncTicker = () => {
     const active = !motion.matches && !document.hidden && !suspended;
     lenis.options.smoothWheel = active;
-    lenis.options.syncTouch = active;
+    lenis.options.syncTouch = active && Boolean(projectReel);
     if (active === ticking) return;
     ticking = active;
     if (active) gsap.ticker.add(tick);
@@ -410,40 +463,24 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   gsap.ticker.lagSmoothing(0);
   lenis.on("scroll", ScrollTrigger.update);
 
-  const projectReel = document.querySelector("[data-project-reel]");
   initPageDrag(lenis, motion, signal, projectReel);
   if (projectReel) initProjectReel(projectReel, lenis, motion, signal, finishInitialAlignment);
 
-  const recentWork = document.querySelector("[data-recent-work]");
-  if (recentWork) {
+  const sections = document.querySelectorAll("[data-section-slide]");
+  const hero = document.querySelector("[data-helix-hero]");
+  if (hero || sections.length) {
     const media = gsap.matchMedia();
-    const wide = window.matchMedia("(min-width: 48rem)");
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      for (const card of recentWork.querySelectorAll("[data-project-entrance]")) {
-        const direction = card.dataset.projectEntrance;
-        const side = { left: -105, right: 105 }[direction] ?? 0;
-        const preview = card.querySelector("[data-project-preview]");
-        const caption = card.querySelector(".project-card__caption");
-
-        // Measure from the static grid cell so the preview settles just before the viewport center.
-        gsap.timeline({
-          defaults: { duration: 1, ease: "sine.out" },
+      if (hero) animateHomeSections(gsap, hero);
+      for (const section of sections) {
+        // Keep the measuring edge stationary, even when the content sticks later.
+        gsap.fromTo(section.firstElementChild, { y: () => Math.min(110, window.innerHeight * 0.12) }, {
+          y: 0, clearProps: "transform", ease: "power2.out",
           scrollTrigger: {
-            trigger: card.parentElement,
-            start: "top bottom",
-            end: () => `top+=${preview.offsetHeight / 2} 57%`,
-            scrub: true,
-            invalidateOnRefresh: true,
+            trigger: section.parentElement, start: "top bottom", end: "top 40%",
+            scrub: true, invalidateOnRefresh: true,
           },
-        })
-          .fromTo(card, {
-            xPercent: () => wide.matches ? side : 0,
-            yPercent: () => wide.matches && side ? 0 : 42,
-            scale: 1.4, rotateX: 16, transformPerspective: 1000,
-          }, { xPercent: 0, yPercent: 0, scale: 1, rotateX: 0, clearProps: "transform" }, 0)
-          .fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.36 }, 0)
-          .fromTo(preview, { filter: "blur(7px)" }, { filter: "blur(0px)", clearProps: "filter" }, 0)
-          .fromTo(caption, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 0.5);
+        });
       }
     });
     signal.addEventListener("abort", () => media.revert(), { once: true });
@@ -567,6 +604,12 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     if (signal.aborted || suspended) return;
     refresh?.kill();
     refresh = gsap.delayedCall(0.08, () => {
+      // resize() resets Lenis's wheel destination to the current position.
+      // Let the active gesture finish before remeasuring all the sections.
+      if (lenis.isScrolling === "smooth" && !initialTop && !initialHash) {
+        requestRefresh();
+        return;
+      }
       lenis.resize();
       ScrollTrigger.refresh();
       alignInitialHash();

@@ -29,7 +29,7 @@ class Node extends Events {
   }
   focus(options) { this.focused = options; }
 }
-function fixture({ reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
+function fixture({ reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
   const win = new Events(), doc = new Events(), motion = new Events(); motion.matches = reduced;
   const root = new Node(), body = new Node(), main = new Node(), target = new Node();
   if (nativeTransitions) root.setAttribute('data-native-page-transitions', '');
@@ -37,7 +37,14 @@ function fixture({ reduced = false, url = 'https://portfolio.test/index.html', t
   const location = { get href() { return current.href; }, get origin() { return current.origin; }, get pathname() { return current.pathname; }, get search() { return current.search; }, get hash() { return current.hash; }, assign(value) { assigned.push(value); }, set(value) { current = new URL(value, current); } };
   const history = { state: { existing: true }, scrollRestoration: 'auto', pushState(state, _, href) { this.state = state; entries.push(href); location.set(href); }, replaceState(state, _, href) { this.state = state; location.set(href); } };
   if (reloadTop) { root.setAttribute('data-reload-top', ''); history.scrollRestoration = 'manual'; }
-  Object.assign(doc, { documentElement: root, body, readyState: complete ? 'complete' : 'interactive', hidden: false, fonts: { status: 'loaded' }, referrer: '', getElementById: id => id === 'brief' || id === 'space id' ? target : null, getElementsByName: id => id === 'legacy' ? [target] : [], querySelector: selector => selector === 'main' ? main : selector === '[data-menu-toggle]' ? { click() { root.removeAttribute('data-menu-open'); } } : null });
+  Object.assign(doc, { documentElement: root, body, readyState: complete ? 'complete' : 'interactive', hidden: false, fonts: { status: 'loaded' }, referrer: '', getElementById: id => id === 'brief' || id === 'space id' ? target : null, getElementsByName: id => id === 'legacy' ? [target] : [] });
+  doc.querySelectorAll = () => [];
+  doc.querySelector = selector => {
+    if (selector === 'main') return main;
+    if (selector === '[data-project-reel]') return reel;
+    if (selector === '[data-menu-toggle]') return { click() { root.removeAttribute('data-menu-open'); } };
+    return null;
+  };
   Object.assign(win, { scrollY: 0, innerHeight: 900, scrollTo: options => { win.scrollY = options.top; }, matchMedia: () => motion });
   const requestAnimationFrame = fn => { frames.set(++sequence, fn); return sequence; };
   const cancelAnimationFrame = id => frames.delete(id);
@@ -73,13 +80,13 @@ function fixture({ reduced = false, url = 'https://portfolio.test/index.html', t
     frame() { const jobs = [...frames.values()]; frames.clear(); jobs.forEach(fn => fn()); } };
 }
 
-test('one Lenis ticker handles wheel and touch while nested controls stay native', () => {
+test('one Lenis ticker smooths the wheel and leaves ordinary swipes native', () => {
   const f = fixture();
   assert.equal(f.api.initSiteScroll({ Lenis: f.Lenis, gsap: f.gsap, ScrollTrigger: f.ScrollTrigger }), f.lenis);
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 1);
   assert.equal(f.lenis.options.lerp, 6 / 60); assert.equal(f.lenis.options.autoRaf, false);
   assert.equal(f.lenis.options.duration, undefined, 'wheel input uses damping');
-  assert.equal(f.lenis.options.syncTouch, true); assert.equal(f.lenis.options.syncTouchLerp, 6 / 60);
+  assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.syncTouchLerp, 6 / 60);
   assert.equal(f.lenis.options.allowNestedScroll, 'smooth'); assert.equal(f.lenis.options.anchors, false);
   [...f.callbacks][0](2); assert.equal(f.lenis.lastFrame, 2000);
   assert.equal(f.lenis.onEvent.name, 'scroll'); assert.equal(f.lenis.onEvent.fn, f.ScrollTrigger.update);
@@ -125,6 +132,34 @@ test('background dragging follows the pointer, bounds flicks and stops coasting 
   assert.equal(f.lenis.calls.length, count);
 });
 
+test('only the Work reel projects touch momentum when motion is enabled', () => {
+  const reel = new Node();
+  reel.children = [];
+  reel.querySelector = () => null;
+  const f = fixture({ reel });
+  assert.equal(f.lenis.options.syncTouch, true);
+  f.motion.matches = true;
+  f.motion.fire('change');
+  assert.equal(f.lenis.options.syncTouch, false);
+  f.motion.matches = false;
+  f.motion.fire('change');
+  assert.equal(f.lenis.options.syncTouch, true);
+});
+
+test('slide alignment carries forward momentum and lands without overshoot', () => {
+  const { context } = fixture();
+  for (const projected of [100, -100, 0, 2400]) {
+    const { easing, duration } = context.slideMotion(0, projected, 600, 800);
+    assert.equal(easing(0), 0);
+    assert.equal(easing(1), 1);
+    for (let i = 1; i <= 100; i++) assert(easing(i / 100) >= easing((i - 1) / 100));
+    if (projected === 100) {
+      const initialSpeed = easing(0.00001) * 600 / (0.00001 * duration);
+      assert(Math.abs(initialSpeed - 600) < 1);
+    }
+  }
+});
+
 test('the gallery follows continuous input and settles only after the final gesture', () => {
   const f = fixture();
   const reel = new Node();
@@ -163,11 +198,13 @@ test('the gallery follows continuous input and settles only after the final gest
   settle();
   assert.equal(f.lenis.calls.at(-1).value, introHeight + 800, 'a short deliberate scroll advances from rest');
 
+  // A late font swap in the intro shifted the resting slide by two pixels.
+  f.win.scrollY += 2;
   gesture({ event: { type: 'touchstart' }, deltaY: 0 });
   gesture({ event: { type: 'touchmove' }, deltaY: 500 });
   assert.equal(f.timers.size, 0, 'no snapping while a finger is down');
   gesture({ event: { type: 'touchend' }, deltaY: 0 });
-  f.lenis.targetScroll = introHeight + 1440;
+  f.lenis.targetScroll = introHeight + 1025;
   settle();
   assert.equal(f.lenis.calls.at(-1).value, introHeight + 1600);
 
@@ -262,6 +299,16 @@ test('the white panel pulls in as its bottom edge reveals the footer', () => {
   assert.equal(scrollTrigger.scrub, true);
 });
 
+test('layout refresh waits for smooth scrolling to finish without resetting its destination', () => {
+  const f = fixture();
+  f.lenis.isScrolling = 'smooth';
+  f.refresh();
+  assert.equal(f.lenis.resizes, undefined);
+  f.lenis.isScrolling = false;
+  f.refresh();
+  assert.equal(f.lenis.resizes, 1);
+});
+
 test('the homepage passes large wheel gestures through to Lenis without limiting travel', () => {
   const { lenis } = fixture();
   for (const deltaY of [3550, -3550]) {
@@ -294,7 +341,7 @@ test('reduced motion uses native wheel and touch input with no ticker, including
   f.click(f.link('#brief')); assert.equal(f.lenis.calls.at(-1).options.immediate, true);
   f.motion.matches = false; f.motion.fire('change'); f.motion.fire('change');
   assert.equal(f.callbacks.size, 1); assert.equal(f.lenis.options.smoothWheel, true);
-  assert.equal(f.lenis.options.syncTouch, true);
+  assert.equal(f.lenis.options.syncTouch, false);
   f.motion.matches = true; f.motion.fire('change'); assert.equal(f.callbacks.size, 0);
   assert.equal(f.lenis.options.syncTouch, false);
 });

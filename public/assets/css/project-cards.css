@@ -35,14 +35,6 @@
     transform: none !important;
     opacity: 1 !important;
   }
-
-  [data-project-entrance]:focus-visible [data-project-preview] {
-    filter: none !important;
-  }
-
-  [data-project-entrance]:focus-visible .project-card__caption {
-    opacity: 1 !important;
-  }
 }
 
 .project-card__name {
