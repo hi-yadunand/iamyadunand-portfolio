@@ -11,8 +11,7 @@
   height: 100svh;
   overflow: hidden;
   pointer-events: none;
-  /* Fade the glyphs behind the copy, leaving the form unobstructed. */
-  mask-image: linear-gradient(#000, #0003 min(26%, 10rem), transparent min(85%, 38rem));
+  mask-image: linear-gradient(#000 80%, transparent);
 }
 
 .gradient-ascii-canvas {
@@ -24,9 +23,12 @@
 }
 
 .gradient-ascii-container[data-ready] .gradient-ascii-canvas {
-  opacity: 0.8;
+  opacity: .52;
 }
 
-[data-theme="dark"] .gradient-ascii-canvas {
-  filter: invert(1);
+.gradient-ascii-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0006, transparent 75%);
 }

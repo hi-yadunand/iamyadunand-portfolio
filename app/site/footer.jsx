@@ -39,7 +39,7 @@ export function FooterCallToAction({ projectsHref }) {
   );
 }
 
-export function PortfolioFooter() {
+export function PortfolioFooter({ showThemeSwitcher }) {
   return (
     <footer data-profile-footer="" className="overflow-hidden bg-ink text-paper">
       <div className="portfolio-footer__content shell">
@@ -47,7 +47,7 @@ export function PortfolioFooter() {
           <div className="portfolio-footer__info">
             <p className="portfolio-footer__label">Portfolio@26</p>
             <a className="portfolio-footer__contact" href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
-            <ThemeSwitcher />
+            {showThemeSwitcher && <ThemeSwitcher />}
           </div>
           <div>
             <p className="portfolio-footer__label">Explore</p>

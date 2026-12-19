@@ -574,6 +574,21 @@ test('the head restores the saved theme before the first paint and tolerates blo
   }
 });
 
+test('contact opens dark before paint without accessing the saved theme', () => {
+  for (const path of ['/contact', '/contact/#brief', '/contact.html', '/contact/index.html']) {
+    const f = fixture({ url: 'https://portfolio.test' + path });
+    let accessed = false;
+    f.context.localStorage = {
+      getItem() { accessed = true; return 'light'; },
+      setItem() { accessed = true; },
+    };
+    f.context.matchMedia = () => ({ matches: true });
+    vm.runInContext(boot, f.context);
+    assert.equal(f.root.getAttribute('data-theme'), 'dark', path);
+    assert.equal(accessed, false, path);
+  }
+});
+
 test('homepage head disables saved-scroll restoration before a reload paints', () => {
   const script = boot;
   for (const [kind, hash, reset] of [['reload', '', true], ['reload', '#work', false], ['back_forward', '', false], ['navigate', '', false]]) {

@@ -13,8 +13,8 @@ const ATLAS_CELL_W = 60;
 const ATLAS_CELL_H = 100;
 const ATLAS_COLUMNS = 16;
 const FONT_SCALE = 0.78;
-// The field drives glyph density and opacity, leaving the white page visible.
-const DEFAULT_COLORS = ['#d1d1d1', '#555555', '#888888', '#ababab'];
+// Brighten the center of the sky and let the horizon recede into black.
+const DEFAULT_COLORS = ['#535353', '#e6e6e6', '#b5b5b5', '#8f8f8f'];
 const DEFAULT_CHARACTERS = ' =+xX0S8#@';
 const DEFAULT_FONT = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SHAPES = { horizon: 0, pinch: 1, rise: 2, eclipse: 3 };
@@ -424,21 +424,21 @@ function mountGradientASCII(container, {
   cellSize = 18,
   density = 0.8,
   glyphOpacity = 0.85,
-  glow = 0,
+  glow = 0.2,
   depthOfField = 0,
   flicker = 0.1,
   softness = 0.5,
   scale = 1,
   flow = 0.5,
   speed = 0.8,
-  gradientOpacity = 0,
-  grain = 0,
+  gradientOpacity = 0.9,
+  grain = 0.08,
   variation = 0,
   mouseInteraction = true,
   scrambleRadius = 0.1,
   clickEffect = 'wave',
   intro = true,
-  lightMode = true,
+  lightMode = false,
   fontFamily = DEFAULT_FONT,
   dpr = 1
 } = {}) {
@@ -872,9 +872,39 @@ function mountGradientASCII(container, {
   return dispose;
 }
 
+// Keep the horizon visible when the browser cannot create a WebGL context.
+function mountStaticASCII(container) {
+  const canvas = container.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const resize = new ResizeObserver(() => {
+    const width = canvas.width = container.clientWidth;
+    const height = canvas.height = container.clientHeight;
+    if (!width || !height) return;
+    const sky = ctx.createLinearGradient(0, 0, 0, height * .7);
+    sky.addColorStop(0, '#aaa');
+    sky.addColorStop(.55, '#353535');
+    sky.addColorStop(1, '#000');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+    ctx.font = `14px ${DEFAULT_FONT}`;
+    for (let y = 14; y < height * .7; y += 18) {
+      const level = 1 - y / (height * .7);
+      ctx.fillStyle = `rgb(255 255 255 / ${level * .35})`;
+      for (let x = 0; x < width; x += 11) {
+        const tone = level * (DEFAULT_CHARACTERS.length - 2) + Math.random();
+        if (Math.random() < .8) ctx.fillText(DEFAULT_CHARACTERS[Math.round(tone)], x, y);
+      }
+    }
+    container.setAttribute('data-ready', '');
+  });
+  resize.observe(container);
+  return () => resize.disconnect();
+}
+
 const container = document.querySelector('[data-gradient-ascii]');
 if (container) {
-  const dispose = mountGradientASCII(container);
+  const dispose = mountGradientASCII(container) ?? mountStaticASCII(container);
   window.addEventListener('pagehide', event => {
     if (!event.persisted) dispose?.();
   });

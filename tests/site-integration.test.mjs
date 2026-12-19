@@ -272,9 +272,13 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('every footer offers two icon-only theme choices with accessible names', () => {
+test('footers offer accessible theme choices except on the dark-only contact page', () => {
   for (const file of htmlFiles) {
     const footer = source(file).match(/<footer[^>]*>[\s\S]*?<\/footer>/)?.[0];
+    if (routeFor(file) === 'contact') {
+      assert.doesNotMatch(footer, /theme-switcher/);
+      continue;
+    }
     assert(footer.includes('role="group" aria-label="Color theme"'), file);
     const choices = [...footer.matchAll(/<button type="button" value="(light|dark)" aria-label="([^"]+)" aria-pressed="(true|false)"><svg\b[^>]*>[\s\S]*?<\/svg><\/button>/g)];
     assert.deepEqual(choices.map(match => match.slice(1)), [['light', 'Light', 'true'], ['dark', 'Dark', 'false']], file);

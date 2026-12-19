@@ -11,9 +11,11 @@ export const boot = String.raw`(function () {
         }
       } catch (e) {}
       var h = document.documentElement;
-      // Restore the theme before stylesheets paint the first frame.
+      // Contact always opens dark without changing the saved site preference.
       try {
-        if (localStorage.getItem("portfolio-theme") === "dark") h.setAttribute("data-theme", "dark");
+        if (pagePath === "/contact" || localStorage.getItem("portfolio-theme") === "dark") {
+          h.setAttribute("data-theme", "dark");
+        }
       } catch (e) {}
       var hasMotion = matchMedia("(prefers-reduced-motion: no-preference)").matches;
       if (hasMotion) h.classList.add("motion");
