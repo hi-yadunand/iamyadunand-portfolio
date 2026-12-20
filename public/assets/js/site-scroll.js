@@ -81,64 +81,106 @@ function animateHomeSections(gsap, hero) {
   }
 }
 
+// Measure actual line breaks only on layout changes. Keep the spaces between
+// lines so copying the paragraph and restoring its plain text both work.
+function measureNoteLines(paragraph) {
+  const text = paragraph.textContent;
+  const range = document.createRange();
+  const starts = [];
+  let previousTop;
+  for (const word of text.matchAll(/\S+/g)) {
+    range.setStart(paragraph.firstChild, word.index);
+    range.setEnd(paragraph.firstChild, word.index + word[0].length);
+    const top = range.getBoundingClientRect().top;
+    if (top !== previousTop) starts.push(word.index);
+    previousTop = top;
+  }
+  return starts.map((start, index) => {
+    const mask = document.createElement("span");
+    const line = document.createElement("span");
+    line.textContent = text.slice(start, starts[index + 1]);
+    line.style.setProperty("--delay", 1 - index / Math.max(1, starts.length - 1));
+    mask.append(line);
+    return mask;
+  });
+}
+
 function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   const cards = [...section.querySelectorAll(".project-note")];
   const buttons = cards.map(card => card.querySelector("button"));
   const copies = cards.map(card => card.querySelector(".project-note__copy"));
+  const paragraphs = copies.map(copy => copy.firstElementChild);
+  const summaries = paragraphs.map(paragraph => paragraph.textContent);
   const controller = new AbortController();
   const { signal } = controller;
-  const count = cards.length;
-  const stack = { position: 0 };
+  // A unit of travel opens one note (40%) then holds it for reading (60%).
+  const open = 0.4;
+  const hold = 1 - open;
+  const duration = cards.length + 0.3;
   let active;
-  let handoff;
-  section.style.setProperty("--travel", `${count * 60}svh`);
+  let layout;
+  section.style.setProperty("--count", cards.length);
   section.setAttribute("data-tracked", "");
 
-  function measure() {
+  function restoreText() {
+    paragraphs.forEach((paragraph, i) => { paragraph.textContent = summaries[i]; });
+  }
+
+  function measure(fontsChanged = false) {
+    const { width, fontSize } = window.getComputedStyle(paragraphs[0]);
+    const size = width + "/" + fontSize;
+    if (fontsChanged || size !== layout) {
+      if (layout) restoreText();
+      const lines = paragraphs.map(measureNoteLines);
+      paragraphs.forEach((paragraph, i) => paragraph.replaceChildren(...lines[i]));
+      layout = size;
+    }
     const depth = Math.max(...copies.map(copy => copy.offsetHeight));
-    section.style.setProperty("--copy-height", `${depth}px`);
+    section.style.setProperty("--copy-height", depth + "px");
   }
 
-  // Adjacent cards share the same space throughout a handoff.
-  function paint() {
-    const { position } = stack;
-    section.style.setProperty("--offset", Math.min(count - 4, Math.max(0, position - 2)));
-    cards.forEach((card, index) => {
-      const open = Math.max(0, 1 - Math.abs(position - index));
-      card.style.setProperty("--open", open);
-    });
-  }
-
+  // The outgoing card closes over the same distance that the next one opens.
+  // Derive both from scroll position, including when reversing or jumping.
   function render({ progress }) {
     section.style.setProperty("--progress", progress);
-    const next = Math.min(count - 1, Math.floor(progress * count));
-    if (active === next) return;
-    handoff?.kill();
-    // Always finish the reveal, even if the user stops right at a boundary.
-    // Jump directly to restored positions instead of playing through skipped notes.
-    if (active === undefined || Math.abs(next - stack.position) > 1.5) {
-      stack.position = next;
-      paint();
-    } else {
-      handoff = gsap.to(stack, { position: next, duration: 0.52, ease: "power2.inOut", onUpdate: paint });
-    }
-    active = next;
-    buttons.forEach((button, index) => {
-      button.setAttribute("aria-expanded", active === index);
-      copies[index].parentElement.setAttribute("aria-hidden", active !== index);
+    const time = progress * duration;
+    const index = Math.min(cards.length - 1, Math.floor(time));
+    const elapsed = time - index;
+    const opening = Math.min(1, elapsed / open);
+    const next = opening < 0.5 ? index - 1 : index;
+    cards.forEach((card, i) => {
+      const amount = i === index ? opening : i === index - 1 ? 1 - opening : 0;
+      const glow = i === index ? Math.min(1, elapsed / (open + hold * 0.6)) : amount;
+      card.style.setProperty("--open", amount);
+      card.style.setProperty("--glow", glow);
+      if (active !== next) {
+        buttons[i].setAttribute("aria-expanded", i === next);
+        copies[i].parentElement.setAttribute("aria-hidden", i !== next);
+      }
     });
+    active = next;
   }
 
   measure();
+  if (document.fonts?.status === "loading") {
+    document.fonts.ready.then(() => {
+      if (!signal.aborted) measure(true);
+    });
+  }
+  gsap.fromTo(section, { "--spread": 0 }, {
+    "--spread": 1, ease: "none",
+    scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+  });
   const trigger = ScrollTrigger.create({
-    trigger: section, start: "top top", end: "bottom bottom",
+    // Finish opening the first note just as the stage sticks.
+    trigger: section, start: "top 33%", end: "bottom bottom",
     onUpdate: render, onRefresh: self => { measure(); render(self); },
   });
   render(trigger);
   buttons.forEach((button, index) => {
     button.disabled = false;
     const select = immediate => {
-      const progress = (index + 0.5) / count;
+      const progress = (index + open + hold / 2) / duration;
       const target = trigger.start + progress * (trigger.end - trigger.start);
       lenis.scrollTo(target, { ...SCROLL_TO_MOTION, immediate });
     };
@@ -150,16 +192,36 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
 
   return () => {
     controller.abort();
-    handoff?.kill();
+    restoreText();
     section.removeAttribute("data-tracked");
-    for (const name of ["--travel", "--progress", "--offset", "--copy-height"]) section.style.removeProperty(name);
+    for (const name of ["--count", "--progress", "--copy-height"]) section.style.removeProperty(name);
     cards.forEach((card, index) => {
       card.style.removeProperty("--open");
+      card.style.removeProperty("--glow");
       buttons[index].disabled = true;
       buttons[index].setAttribute("aria-expanded", "true");
       copies[index].parentElement.removeAttribute("aria-hidden");
     });
   };
+}
+
+function animateSectionJoin(gsap, workflow, notes) {
+  // Let the workflow trail while Project notes rises over it.
+  gsap.fromTo(workflow, { y: 0 }, {
+    y: () => window.innerHeight * 0.18,
+    ease: "none",
+    scrollTrigger: { trigger: notes, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+  });
+
+  // The notes content follows the black panel with a little depth.
+  const stage = notes.querySelector(".project-notes__stage");
+  if (stage) {
+    gsap.fromTo(stage, { y: () => window.innerHeight * 0.12 }, {
+      y: 0,
+      ease: "none",
+      scrollTrigger: { trigger: notes, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+    });
+  }
 }
 
 function animateRecordEntry(gsap, outgoing, panel, trigger, frame) {
@@ -668,6 +730,11 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
       animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
+    const workflowSection = document.querySelector(".workflow");
+    if (workflowSection) {
+      media.add("(prefers-reduced-motion: no-preference)", () =>
+        animateSectionJoin(gsap, workflowSection, notes));
+    }
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

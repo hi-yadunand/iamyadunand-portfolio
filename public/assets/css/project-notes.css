@@ -1,26 +1,20 @@
-@font-face {
-  font-family: "Notes Grotesk";
-  src: url("/fonts/LayGrotesk-Semibold.woff2") format("woff2");
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Notes Mono";
-  src: url("/fonts/AkkuratMono.woff2") format("woff2");
-  font-display: swap;
-}
-
 .project-notes {
   --gutter: clamp(1rem, 1.32vw, 2rem);
   --gap: clamp(7px, .66vw, 16px);
   --row: clamp(3rem, min(4.4vw, 7svh), 6rem);
   --edge-space: clamp(5rem, 16svh, 12rem);
   --progress: 0;
+  --spread: .5;
   position: relative;
+  z-index: 1;
   background: #090909;
   color: #fff9f5;
-  font: 400 clamp(.9375rem, min(1.19vw, 2.45svh), 1.625rem)/1.16 "Notes Grotesk", var(--font-sans);
+  font: 400 clamp(.9375rem, min(1.19vw, 2.45svh), 1.625rem)/1.16 var(--font-sans);
   text-rendering: geometricPrecision;
+}
+
+[data-theme="dark"] .project-notes {
+  background: var(--color-page);
 }
 
 .project-notes__stage {
@@ -37,12 +31,12 @@
 .project-notes__stage::before {
   content: "";
   position: absolute;
-  inset: -20% -12%;
+  inset: 0 -20%;
   z-index: -1;
-  background: radial-gradient(ellipse 61% 59% at 50% 97%,
-    #ff884c, #ff6526 18%, var(--color-signal) 34%, #52200f 61%, #090909 100%);
-  opacity: .68;
-  transform: translateY(calc(5% - var(--progress) * 12%));
+  background: radial-gradient(ellipse 46% 110% at 50% 140%,
+    #fff9f5, #ff884c 28%, var(--color-signal) 49%, #52200f 70%, transparent);
+  transform-origin: 50% 100%;
+  transform: scale(calc(.45 + 1.25 * var(--spread)));
 }
 
 #project-notes-heading {
@@ -62,7 +56,7 @@
 
 .project-notes__label span {
   margin-right: .55em;
-  font: .7em "Notes Mono", var(--font-mono);
+  font-size: .7em;
 }
 
 .project-notes__label svg {
@@ -79,6 +73,7 @@
 
 .project-note {
   --open: 1;
+  --glow: 1;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -92,8 +87,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 125% 140% at 50% 85%, #fffaf6, #ffffffdf 55%, #ffffffa8);
+  height: 300%;
+  background: radial-gradient(ellipse 150% 70% at 50% 80%, #fffaf6 20%, #fffaf6bf 50%, #fffaf6 80%);
   opacity: var(--open);
+  transform: translateY(calc(-60% * var(--glow))) scale(calc(1 + .5 * var(--glow)));
+}
+
+.project-note::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #fffaf6;
+  opacity: clamp(0, (var(--glow) - .8) * 3.5, .7);
 }
 
 .project-note h3 { font: inherit; }
@@ -116,7 +122,8 @@
 .project-note button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 .project-note__brand {
-  font: 400 1.18em/1 "Notes Grotesk", var(--font-sans);
+  font-size: 1.18em;
+  line-height: 1;
   letter-spacing: -.05em;
 }
 
@@ -163,45 +170,46 @@
   color: #1b1c1c;
   padding: max(2rem, min(5svh, 3vw)) var(--gutter) var(--gutter);
   letter-spacing: .01em;
-  opacity: clamp(0, var(--open) * 2 - 1, 1);
-  transform: translateY(calc((1 - var(--open)) * 2rem));
+  flex: none;
 }
 
-.project-note__copy span {
+.project-note__copy > span {
   display: inline-block;
   margin-top: clamp(1rem, 3.5svh, 2.5rem);
   border-radius: 4px;
   padding: .25em .4em;
-  font: 400 max(10px, .62em)/1.1 "Notes Mono", var(--font-mono);
+  font-size: max(10px, .62em);
+  line-height: 1.1;
   letter-spacing: .005em;
   text-transform: uppercase;
   background: #f0ebe7;
+  opacity: var(--open);
+  transform: translateY(clamp(0%, (.3 - var(--open)) / .07 * 100%, 100%));
 }
 
 /* All notes stay in normal flow until the scroll controller is ready. */
 .project-notes[data-tracked] {
-  --depth: var(--copy-height);
-  --stage-height: calc(100svh + 2 * var(--edge-space));
-  height: calc(var(--stage-height) + var(--travel));
+  height: calc(var(--count) * 100svh);
 }
 
 .project-notes[data-tracked] .project-notes__stage {
   position: sticky;
-  /* Keep extra background above and below the viewport during the slide. */
-  top: calc(-1 * var(--edge-space));
-  height: var(--stage-height);
-  padding-block: 0;
+  top: 0;
+  height: 100svh;
+  padding-block: 4rem 0;
 }
 
 .project-notes[data-tracked] #project-notes-heading {
-  transform: translateY(calc(36% - var(--progress) * 90%));
+  transform: translateY(calc(50% - var(--progress) * 100%));
 }
 
 .project-notes:not([data-tracked]) .project-notes__progress { display: none; }
 
 .project-notes[data-tracked] .project-notes__progress {
   position: absolute;
-  inset: calc(var(--edge-space) + max(5.75rem, 11svh)) var(--gutter) auto;
+  inset: max(5.5rem, 10svh) var(--gutter) auto;
+  transform-origin: left;
+  transform: scaleX(min(1, .5 + var(--progress) / .3));
   height: 2px;
   background: rgb(255 255 255 / 15%);
 }
@@ -215,19 +223,30 @@
   transform: scaleX(var(--progress));
 }
 
-.project-notes[data-tracked] .project-notes__window {
-  overflow: clip;
-  height: calc(4 * var(--row) + 3 * var(--gap) + var(--depth));
-}
-
+/* Reserve the full stack even while the first note is opening. */
 .project-notes[data-tracked] .project-notes__list {
-  transform: translateY(calc(-1 * var(--offset, 0) * (var(--row) + var(--gap))));
+  align-content: start;
+  min-height: calc(var(--count) * (var(--row) + var(--gap)) - var(--gap) + var(--copy-height));
 }
 
 .project-notes[data-tracked] .project-note__body {
-  height: calc(var(--depth) * var(--open));
-  display: grid;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(var(--copy-height) * var(--open));
+}
+
+.project-note__copy p > span {
+  display: block;
+  overflow: clip;
+}
+
+.project-note__copy p > span > span {
+  /* Reveal the bottom line first, easing each line up through its mask. */
+  --remaining: clamp(0, 1 + var(--delay) - (var(--open) - .3) / .35, 1);
+  display: block;
+  opacity: calc(1 - var(--remaining));
+  transform: translateY(calc(var(--remaining) * var(--remaining) * 100%));
 }
 
 @media (max-width: 52rem) {
@@ -241,14 +260,19 @@
     gap: clamp(1rem, 4svh, 2.5rem);
   }
   .project-notes__column { max-width: 34rem; width: 100%; justify-self: end; }
-  .project-notes[data-tracked] .project-notes__stage { padding-top: 3rem; }
+  .project-notes[data-tracked] .project-notes__stage { padding-top: 5.5rem; }
   .project-notes[data-tracked] #project-notes-heading { transform: none; }
   #project-notes-heading { font-size: clamp(1.65rem, 4.2svh, 2.75rem); }
   .project-notes__label { margin-bottom: 1rem; }
   .project-note__copy { padding-top: 1rem; }
-  .project-note__copy span { margin-top: 1.125rem; }
+  .project-note__copy > span { margin-top: 1.125rem; }
 }
 
-@media (max-height: 44rem) {
+@media (max-width: 52rem) and (max-height: 48rem) {
+  .project-notes[data-tracked] .project-notes__stage { gap: .75rem; padding-top: 4rem; }
+  .project-notes[data-tracked] #project-notes-heading { font-size: clamp(1.4rem, 6vw, 1.75rem); }
+}
+
+@media (max-height: 48rem) {
   .project-notes__progress { display: none; }
 }

@@ -20,29 +20,27 @@ export function ProjectNotes() {
           <p className="project-notes__label">
             <span>A–09</span> Project notes <ArrowDown aria-hidden="true" />
           </p>
-          <div className="project-notes__window">
-            <ol className="project-notes__list">
-              {notes.map(([key, label]) => {
-                const { title, href } = projects[key];
-                const { summary } = showcase.find(project => project.href === href);
-                return (
-                  <li className="project-note" key={key}>
-                    <h3>
-                      <button type="button" disabled aria-controls={`note-${key}`} aria-expanded="true">
-                        <span className={`project-note__brand project-note__brand--${key}`}>{title}</span>
-                      </button>
-                    </h3>
-                    <div className="project-note__body" id={`note-${key}`}>
-                      <div className="project-note__copy">
-                        <p>{summary}</p>
-                        <span>{label}</span>
-                      </div>
+          <ol className="project-notes__list">
+            {notes.map(([key, label]) => {
+              const { title, href } = projects[key];
+              const { summary } = showcase.find(project => project.href === href);
+              return (
+                <li className="project-note" key={key}>
+                  <h3>
+                    <button type="button" disabled aria-controls={`note-${key}`} aria-expanded="true">
+                      <span className={`project-note__brand project-note__brand--${key}`}>{title}</span>
+                    </button>
+                  </h3>
+                  <div className="project-note__body" id={`note-${key}`}>
+                    <div className="project-note__copy">
+                      <p>{summary}</p>
+                      <span>{label}</span>
                     </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
     </section>

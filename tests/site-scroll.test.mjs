@@ -229,42 +229,73 @@ test('the gallery follows continuous input and settles only after the final gest
   controller.abort();
 });
 
-test('Project notes opens one card at each boundary and restores all notes on cleanup', () => {
-  const { context, gsap, lenis, ScrollTrigger } = fixture();
+test('Project notes scrubs between cards, holds them open, and restores plain text on cleanup', () => {
+  const { context, gsap, lenis, ScrollTrigger, doc, win } = fixture();
+  win.getComputedStyle = () => ({ width: '400px', fontSize: '16px' });
   const styled = () => Object.assign(new Node(), {
     style: { setProperty(key, value) { this[key] = value; }, removeProperty(key) { delete this[key]; } },
+    append(child) { this.child = child; },
   });
   const section = styled();
-  const cards = Array.from({ length: 8 }, (_, i) => {
+  doc.createElement = styled;
+  doc.createRange = () => ({
+    setStart(_, index) { this.index = index; }, setEnd() {},
+    getBoundingClientRect() { return { top: this.index < 10 ? 0 : 20 }; },
+  });
+  const cards = Array.from({ length: 5 }, (_, i) => {
     const button = new Node();
-    const copy = { offsetHeight: 100 + i, parentElement: new Node() };
-    return Object.assign(styled(), { button, querySelector: selector => selector === 'button' ? button : copy });
+    const paragraph = { textContent: 'First row second row', replaceChildren(...lines) { this.lines = lines; } };
+    const copy = { offsetHeight: 100 + i, parentElement: new Node(), firstElementChild: paragraph };
+    return Object.assign(styled(), { button, copy, querySelector: selector => selector === 'button' ? button : copy });
   });
   section.querySelectorAll = () => cards;
-  let update;
+  let trigger;
   ScrollTrigger.create = options => {
-    update = options.onUpdate;
-    return { progress: 0, start: 100, end: 900 };
+    trigger = options;
+    return { progress: 0, start: 100, end: 5400 };
   };
-  gsap.to = (target, options) => {
-    target.position = options.position;
-    options.onUpdate();
-    return { kill() {} };
+  gsap.fromTo = (target, from, to) => {
+    assert.equal(target, section);
+    assert.equal(to.scrollTrigger.scrub, true);
+    assert.equal(to.scrollTrigger.end, 'bottom top');
   };
   const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis);
-  assert.equal(section.style['--copy-height'], '107px');
-  for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 3, 0]) {
-    update({ progress: index / cards.length });
-    assert.equal(cards[index].button.getAttribute('aria-expanded'), true);
-    assert.equal(cards[index].style['--open'], 1);
-    assert.equal(cards.reduce((sum, card) => sum + card.style['--open'], 0), 1);
-    assert.equal(section.style['--offset'], Math.min(4, Math.max(0, index - 2)));
+  assert.equal(section.style['--copy-height'], '104px');
+  const lines = cards[0].copy.firstElementChild.lines;
+  assert.deepEqual(lines.map(mask => mask.child.textContent), ['First row ', 'second row']);
+  assert(lines[0].child.style['--delay'] > lines[1].child.style['--delay']);
+  const seek = time => trigger.onUpdate({ progress: time / 5.3 });
+  const amounts = () => cards.map(card => +card.style['--open'].toFixed(3));
+  seek(0.2);
+  assert.deepEqual(amounts(), [0.5, 0, 0, 0, 0]);
+  for (const index of [0, 1, 2, 3, 4, 3, 0]) {
+    for (const hold of [0.41, 0.99]) {
+      seek(index + hold);
+      assert.equal(cards[index].button.getAttribute('aria-expanded'), true);
+      assert.equal(cards[index].copy.parentElement.getAttribute('aria-hidden'), false);
+      assert.equal(amounts()[index], 1);
+      assert.equal(amounts().reduce((sum, value) => sum + value), 1);
+    }
   }
+  for (const time of [1.1, 1.3, 1.1]) {
+    seek(time);
+    assert.deepEqual(amounts(), time === 1.1 ? [0.75, 0.25, 0, 0, 0] : [0.25, 0.75, 0, 0, 0]);
+  }
+  cards[0].copy.offsetHeight = 150;
+  trigger.onRefresh({ progress: 1 });
+  assert.equal(section.style['--copy-height'], '150px');
+  assert.deepEqual(amounts(), [0, 0, 0, 0, 1]);
   cards[3].button.fire('click');
-  assert.equal(lenis.calls.at(-1).value, 450);
+  assert.equal(Math.round(lenis.calls.at(-1).value), 3800);
+  cards[1].button.matches = () => true;
+  cards[1].button.fire('focus');
+  assert.equal(Math.round(lenis.calls.at(-1).value), 1800);
+  assert.equal(lenis.calls.at(-1).options.immediate, true);
   cleanup();
   assert.equal(section.hasAttribute('data-tracked'), false);
+  assert(cards.every(card => card.style['--open'] === undefined && card.style['--glow'] === undefined));
   assert(cards.every(card => card.button.disabled && card.button.getAttribute('aria-expanded') === 'true'));
+  assert(cards.every(card => !card.copy.parentElement.hasAttribute('aria-hidden')));
 });
 
 test('All projects expands over 48% of the viewport and returns to normal flow', () => {
@@ -327,6 +358,33 @@ test('the previous section shrinks as the record slides up at full width', () =>
   assert.equal(content.to.scrollTrigger.trigger, incoming);
   assert.equal(content.to.scrollTrigger.scrub, true);
   assert.equal(content.to.scrollTrigger.end, 'bottom top');
+});
+
+test('the workflow trails behind Project notes as it rises', () => {
+  const { context, gsap, win } = fixture();
+  const workflow = new Node();
+  const notes = new Node();
+  const stage = new Node();
+  notes.querySelector = selector => (selector === '.project-notes__stage' ? stage : null);
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateSectionJoin(gsap, workflow, notes);
+  assert.equal(tweens.length, 2);
+  const [trail, content] = tweens;
+  assert.equal(trail.target, workflow);
+  assert.equal(trail.from.y, 0);
+  assert.equal(trail.to.y(), win.innerHeight * 0.18);
+  assert.equal(trail.to.scrollTrigger.trigger, notes);
+  assert.equal(trail.to.scrollTrigger.start, 'top bottom');
+  assert.equal(trail.to.scrollTrigger.end, 'top top');
+  assert.equal(trail.to.scrollTrigger.scrub, true);
+  assert.equal(content.target, stage);
+  assert.equal(content.from.y(), win.innerHeight * 0.12);
+  assert.equal(content.to.y, 0);
+  assert.equal(content.to.scrollTrigger.trigger, notes);
+  assert.equal(content.to.scrollTrigger.start, 'top bottom');
+  assert.equal(content.to.scrollTrigger.end, 'top top');
+  assert.equal(content.to.scrollTrigger.scrub, true);
 });
 
 test('the white panel pulls in as its bottom edge reveals the footer', () => {

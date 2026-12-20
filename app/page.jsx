@@ -75,6 +75,7 @@ export default function HomePage() {
           <section className="helix-hero" data-helix-hero="" data-nav-intro="" aria-labelledby="home-title">
             <div className="helix-hero__stage">
               <canvas className="helix-hero__waves" aria-hidden="true" />
+              <span className="helix-hero__wave-base" aria-hidden="true" />
               <div className="helix-hero__intro">
                 <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
                   <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">

@@ -151,7 +151,7 @@ The new palette expands from the pointer coordinates to the farthest viewport
 corner. Keyboard activation uses the button center. Visitors who prefer
 reduced motion or lack View Transitions support see an immediate change.
 
-The dark page background is `#000000`. Both themes use `#D73F1B` for orange
+The dark page background is `#111111`. Both themes use `#D73F1B` for orange
 accents, the same frosted glass navigation and the `#0f0f0e` footer surface.
 The theme selector slides its highlight independently of the circular reveal.
 
@@ -202,9 +202,12 @@ at full width in normal flow.
 
 ## Home project notes
 
-[Marquee 01](https://21st.dev/@shadcnspace/components/marquee-01) uses compact
-cards in two opposing horizontal lanes with faded edges. A–09 takes those
-motion and layout cues with eight notes, portfolio project images, and
-borderless cards in both themes. The lanes loop continuously while visible.
-The static layout shows all notes when reduced motion is preferred or
-JavaScript is unavailable.
+A–09 adapts the accordion from the supplied ICOMAT homepage. All five
+project names stay visible. Each note opens over the first 40% of its
+scroll interval and stays open for the remaining 60%. The previous note
+closes as the next opens. Scrolling back reverses the line reveals,
+card highlights and expanding orange glow.
+
+Clicking a project name or focusing it with the keyboard moves to the
+middle of its reading interval. All notes appear in full when JavaScript
+is unavailable, reduced motion is enabled or the viewport is under 40rem tall.

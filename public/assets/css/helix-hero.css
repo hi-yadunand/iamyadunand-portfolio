@@ -63,6 +63,16 @@
   mix-blend-mode: multiply;
 }
 
+/* Keep the multiplied wave above the dark page color, even in its shadows. */
+[data-theme="dark"] .helix-hero__wave-base {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-page);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
 [data-waves-ready] .helix-hero__waves {
   visibility: visible;
 }
