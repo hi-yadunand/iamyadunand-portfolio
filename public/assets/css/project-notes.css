@@ -120,12 +120,11 @@
   font: inherit;
   color: inherit;
   text-align: left;
-  transition: color .3s ease, background-color .2s ease;
+  transition: color .3s ease;
 }
 
 .project-note button[aria-expanded="true"] { color: #1c1c1c; }
 .project-note button:disabled { cursor: default; opacity: 1; }
-.project-note button:enabled:hover { background: rgb(255 255 255 / 3%); }
 .project-note button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 .project-note__brand {

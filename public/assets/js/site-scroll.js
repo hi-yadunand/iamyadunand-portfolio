@@ -44,6 +44,48 @@ function focusTarget(target) {
   if (temporary) element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
 }
 
+function animateGlassButton(gsap, surface, signal) {
+  const button = surface.parentElement;
+  const sheet = surface.querySelector(".button-sheet");
+  const glow = surface.querySelector(".button-glow");
+  const line = button.querySelector(".button-line");
+  const control = button.closest(".contact-form__choice") || button;
+  let animation;
+  let active = false;
+  gsap.set(sheet, { y: 0, yPercent: 110 });
+
+  function update() {
+    const next = control.matches(":hover, :focus-visible, :has(input:focus-visible)");
+    if (active === next) return;
+    active = next;
+    // Stop the pending reveal as well as any tweens already in progress.
+    animation?.kill();
+    animation = gsap.timeline();
+    if (active) {
+      animation
+        .fromTo(glow, { rotation: 0 }, { rotation: 120, duration: 1, ease: "power1.out" }, 0)
+        .fromTo(glow, { scale: 6, opacity: 0 }, { scale: 2, opacity: 1, duration: .5, ease: "power1.out" }, 0)
+        .to(glow, { opacity: 0, duration: 1, ease: "power1.out" }, .5)
+        .to(sheet, { yPercent: 0, duration: .6, ease: "power2.inOut" }, .2)
+        .to(line, { yPercent: -110, duration: .7, ease: "back.out(2)" }, .2);
+    } else {
+      animation
+        .to(glow, { opacity: 0, duration: 1, ease: "power2.out" }, 0)
+        .to(sheet, { yPercent: 110, duration: .5, ease: "power1.out" }, 0)
+        .to(line, { yPercent: 0, duration: .8, ease: "back.out(2)" }, 0);
+    }
+  }
+
+  for (const event of ["mouseenter", "mouseleave", "focusin", "focusout"]) {
+    control.addEventListener(event, update, { signal });
+  }
+  signal.addEventListener("abort", () => {
+    animation?.kill();
+    gsap.set([sheet, glow, line], { clearProps: "transform,opacity" });
+  }, { once: true });
+  update();
+}
+
 function animateHomeSections(gsap, hero) {
   // Give the title and the incoming photo different speeds on the same scroll.
   const intro = hero.querySelector(".helix-hero__intro");
@@ -626,6 +668,17 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
 
   initPageDrag(lenis, motion, signal, projectReel);
   if (projectReel) initProjectReel(projectReel, lenis, motion, signal, finishInitialAlignment);
+
+  const surfaces = document.querySelectorAll(".button-surface");
+  if (surfaces.length) {
+    const media = gsap.matchMedia();
+    media.add("(hover: hover) and (prefers-reduced-motion: no-preference)", () => {
+      const buttons = new AbortController();
+      for (const surface of surfaces) animateGlassButton(gsap, surface, buttons.signal);
+      return () => buttons.abort();
+    });
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
 
   const sections = document.querySelectorAll("[data-section-slide]");
   const hero = document.querySelector("[data-helix-hero]");

@@ -155,16 +155,20 @@
 .contact-form__choice > .btn {
   justify-content: center;
   min-height: 2.75rem;
-  border-color: var(--color-ink);
-  background: transparent;
-  color: var(--color-ink);
 }
 
-.contact-form__choice:hover > .btn,
 .contact-form__choice input:checked + .btn {
   border-color: var(--color-signal);
   background: var(--color-signal);
   color: #fff;
+}
+
+.contact-form__choice input:checked + .btn .button-surface {
+  display: none;
+}
+
+.contact-form__choice input:checked + .btn .button-line {
+  text-shadow: 0 1.8em currentColor;
 }
 
 .contact-form__choice input:focus-visible + .btn {
@@ -173,11 +177,10 @@
 }
 
 .contact-form__send {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-ink);
+  border: 1px solid transparent;
   border-radius: var(--corner-control);
   padding: 0.9rem 1.5rem;
   background: transparent;
@@ -186,7 +189,6 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color var(--motion-quick) var(--motion-ease), color var(--motion-quick) var(--motion-ease), border-color var(--motion-quick) var(--motion-ease);
 }
 
 .contact-form__burst {
@@ -221,12 +223,6 @@
 .contact-form__send:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 4px;
-}
-
-.contact-form__send:hover {
-  border-color: var(--color-signal);
-  background: var(--color-signal);
-  color: #fff;
 }
 
 .contact-form__note,
@@ -270,7 +266,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .contact-form__choice > .btn,
-  .contact-form__choice .roll > span,
   .contact-form__send {
     transition: none;
   }

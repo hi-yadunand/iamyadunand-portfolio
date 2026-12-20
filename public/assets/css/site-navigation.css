@@ -152,9 +152,133 @@
   scroll-behavior: auto !important;
 }
 
-.btn {
-  transition: background-color var(--motion-quick) var(--motion-ease-out),
-    color var(--motion-quick) var(--motion-ease-out), border-color var(--motion-quick) var(--motion-ease-out);
+@font-face {
+  font-family: "Akkurat Mono";
+  src: url("/fonts/AkkuratMono.woff2") format("woff2");
+  font-display: swap;
+}
+
+.btn, .contact-form__send {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Retain the old label metrics and the space previously occupied by the arrow. */
+.button-label::before {
+  content: attr(data-size);
+  visibility: hidden;
+  display: block;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+a.btn .button-label::before {
+  padding-inline-end: calc(1.5rem + .875rem);
+}
+
+/* Clip the glass without clipping focus outlines or the send particles. */
+.button-surface, .button-sheet, .button-glass, .button-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.button-surface {
+  --reflection:
+    radial-gradient(ellipse 46% 95% at 100% 85%, rgb(0 0 0 / 8%), transparent),
+    linear-gradient(100deg, rgb(0 0 0 / 9%), transparent 47%);
+  inset: -1px;
+  z-index: -1;
+  overflow: hidden;
+  background: rgb(0 0 0 / 80%);
+}
+
+[data-theme="dark"] .button-surface {
+  background: transparent;
+}
+
+.button-sheet {
+  background: #f8f8f8;
+  transform: translateY(110%);
+}
+
+.button-glass {
+  overflow: hidden;
+  /* Keep a soft edge to the reflection even over a solid page background. */
+  background: var(--reflection), rgb(255 255 255 / 19%);
+  backdrop-filter: blur(38px);
+}
+
+/* The contact CTA starts on the light side of the same animated reveal. */
+.portfolio-cta .btn-solid .button-surface {
+  background: var(--reflection), #f8f8f8;
+}
+
+.portfolio-cta .btn-solid .button-sheet {
+  background: #111111;
+}
+
+.portfolio-cta .btn-solid .button-glass {
+  background: transparent;
+  transition: opacity .15s ease-out;
+}
+
+.btn-work .button-surface {
+  background: #111111;
+}
+
+.btn-work .button-glass {
+  opacity: 0;
+  transition: opacity .5s ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-cta .btn-solid:is(:hover, :focus-visible) .button-glass {
+    opacity: 0;
+    transition: opacity .7s ease-out .8s;
+  }
+
+  .btn-work:is(:hover, :focus-visible) .button-glass {
+    opacity: 1;
+    transition-duration: .2s;
+  }
+}
+
+.button-glow {
+  inset: -5px;
+  opacity: 0;
+  background: conic-gradient(from 90deg at 40% -25%,
+    #ffc587, transparent 22.22%, #ffc587 44.44%, transparent 66.67%, #ffc587 88.89%);
+  filter: blur(5px);
+}
+
+.button-mask {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 1.6em;
+  overflow: hidden;
+  font: 400 .75rem/1.6 "Akkurat Mono", monospace;
+  letter-spacing: .02em;
+  text-rendering: geometricPrecision;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.button-line {
+  display: block;
+  color: #f8f8f8;
+  text-shadow: 0 1.8em #080808;
+}
+
+.portfolio-cta .btn-solid .button-line {
+  color: #111111;
+  text-shadow: 0 1.8em #f8f8f8;
 }
 
 [data-process-numeral] {
@@ -163,10 +287,6 @@
 
 .field {
   transition: border-color var(--motion-quick) var(--motion-ease-out);
-}
-
-.roll > span {
-  transition: transform var(--motion-medium) var(--motion-ease-out);
 }
 
 .stack > *,

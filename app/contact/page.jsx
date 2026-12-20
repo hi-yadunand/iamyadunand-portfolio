@@ -3,6 +3,7 @@ import { BlurReveal } from "@/components/ui/blur-reveal";
 import { ActivityDropdown } from "../../components/ui/activity-dropdown";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
+import { ButtonLabel } from "../site/button-label";
 
 export const metadata = pageMetadata.contact;
 
@@ -51,28 +52,22 @@ export default function ContactPage() {
             <Reveal as="fieldset" delay={3 * 0.08} className="contact-form__services">
               <legend>What can I help you with?</legend>
               <div className="contact-form__choices">
-                <label className="contact-form__choice roll-parent">
+                <label className="contact-form__choice">
                   <input type="checkbox" name="services" value="Web Design" />
                   <span className="btn">
-                    <span className="roll">
-                      <span data-text="Web Design">Web Design</span>
-                    </span>
+                    <ButtonLabel>Web Design</ButtonLabel>
                   </span>
                 </label>
-                <label className="contact-form__choice roll-parent">
+                <label className="contact-form__choice">
                   <input type="checkbox" name="services" value="Web Development" />
                   <span className="btn">
-                    <span className="roll">
-                      <span data-text="Web Development">Web Development</span>
-                    </span>
+                    <ButtonLabel>Web Development</ButtonLabel>
                   </span>
                 </label>
-                <label className="contact-form__choice roll-parent">
+                <label className="contact-form__choice">
                   <input type="checkbox" name="services" value="Branding" />
                   <span className="btn">
-                    <span className="roll">
-                      <span data-text="Branding">Branding</span>
-                    </span>
+                    <ButtonLabel>Branding</ButtonLabel>
                   </span>
                 </label>
               </div>
@@ -95,9 +90,7 @@ export default function ContactPage() {
             </Reveal>
             <Reveal delay={7 * 0.08} className="contact-form__actions">
               <button className="contact-form__send" type="submit">
-                <span className="roll">
-                  <span data-text="Send message">Send message</span>
-                </span>
+                <ButtonLabel>Send message</ButtonLabel>
               </button>
               <p id="contact-form-note" className="contact-form__note">Opens your email app with your project details ready to send.</p>
               <p className="contact-form__status" data-form-status="" role="status" aria-live="polite" />

@@ -4,6 +4,7 @@ import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { RobotConcept } from "./robot-concept";
 import { projects, recentWebsites } from "./projects";
+import { ButtonLabel } from "./button-label";
 
 function ProjectMockup({ project }) {
   return (
@@ -87,11 +88,8 @@ export function SelectedProjects() {
           </div>
         </div>
         <div data-reveal="" className="mt-14 flex justify-center md:mt-20">
-          <a href="/work" className="btn btn-solid ">
-            <span className="roll">
-              <span data-text="All projects">All projects</span>
-            </span>
-            <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+          <a href="/work" className="btn btn-solid btn-work">
+            <ButtonLabel>All projects</ButtonLabel>
           </a>
         </div>
       </div>

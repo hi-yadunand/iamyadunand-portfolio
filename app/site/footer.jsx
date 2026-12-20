@@ -1,6 +1,5 @@
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
-import Icon from "../../components/Icon";
 import { ThemeSwitcher } from "./theme-switcher";
+import { ButtonLabel } from "./button-label";
 
 export const socials = [
   { label: "GitHub", href: "https://github.com/hi-yadunand" },
@@ -22,16 +21,10 @@ export function FooterCallToAction({ projectsHref }) {
         </h2>
         <div className="flex flex-wrap justify-center gap-3">
           <a href="/contact#brief" className="btn btn-solid">
-            <span className="roll">
-              <span data-text="Start a conversation">Start a conversation</span>
-            </span>
-            <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+            <ButtonLabel>Start a conversation</ButtonLabel>
           </a>
-          <a href={projectsHref} className="btn">
-            <span className="roll">
-              <span data-text="Explore my work">Explore my work</span>
-            </span>
-            <span className="size-3.5 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
+          <a href={projectsHref} className="btn btn-work">
+            <ButtonLabel>Explore my work</ButtonLabel>
           </a>
         </div>
       </div>
