@@ -1,14 +1,14 @@
 .project-notes {
   --gutter: clamp(1rem, 1.32vw, 2rem);
   --gap: clamp(7px, .66vw, 16px);
-  --row: clamp(3rem, min(4.4vw, 7svh), 6rem);
+  --row: clamp(3rem, min(4.4vw, 7.65svh), 6rem);
   --edge-space: clamp(5rem, 16svh, 12rem);
   --progress: 0;
   --spread: .5;
   position: relative;
   z-index: 1;
-  background: #090909;
-  color: #fff9f5;
+  background: #080808;
+  color: #e0d6cf;
   font: 400 clamp(.9375rem, min(1.19vw, 2.45svh), 1.625rem)/1.16 var(--font-sans);
   text-rendering: geometricPrecision;
 }
@@ -28,15 +28,19 @@
   padding: var(--edge-space) var(--gutter);
 }
 
+/* Only the top third of the reference's 3-screen radial gradient is visible.
+   Move the stops independently so the orange edge softens before white rises. */
 .project-notes__stage::before {
+  --orange: calc(20% + 60% * var(--spread));
+  --fade: min(100%, calc(50% + 80% * var(--spread)));
+  --white: max(0%, calc(var(--orange) - (1 - var(--spread)) * 100% / .3));
   content: "";
   position: absolute;
-  inset: 0 -20%;
+  inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 46% 110% at 50% 140%,
-    #fff9f5, #ff884c 28%, var(--color-signal) 49%, #52200f 70%, transparent);
-  transform-origin: 50% 100%;
-  transform: scale(calc(.45 + 1.25 * var(--spread)));
+  background: radial-gradient(circle 150svh at 50% 150%,
+    #fff var(--white), #993f08 var(--orange), transparent var(--fade));
+  pointer-events: none;
 }
 
 #project-notes-heading {
@@ -50,7 +54,7 @@
   display: flex;
   align-items: center;
   gap: .25em;
-  margin-bottom: min(2vw, 3svh);
+  margin-bottom: min(3vw, 5svh);
   letter-spacing: 0;
 }
 
@@ -78,7 +82,6 @@
   isolation: isolate;
   overflow: clip;
   border-radius: clamp(10px, .86vw, 20px);
-  background: rgb(255 255 255 / 6%);
   color: inherit;
 }
 
@@ -88,18 +91,22 @@
   inset: 0;
   z-index: -1;
   height: 300%;
-  background: radial-gradient(ellipse 150% 70% at 50% 80%, #fffaf6 20%, #fffaf6bf 50%, #fffaf6 80%);
-  opacity: var(--open);
-  transform: translateY(calc(-60% * var(--glow))) scale(calc(1 + .5 * var(--glow)));
+  background: radial-gradient(ellipse 150% 70% at 50% 80%, white 20%, transparent 50%, white 80%);
+  opacity: min(var(--open), var(--glow));
+  transform: translateY(calc(20% - 80% * var(--glow))) scale(calc(1 + .5 * var(--glow)));
 }
 
 .project-note::after {
+  /* The white wash appears late in the opening and fades with the closing card. */
+  --wash: clamp(0, (var(--glow) - .8) * 3.5, var(--open) * .7);
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: #fffaf6;
-  opacity: clamp(0, (var(--glow) - .8) * 3.5, .7);
+  background: rgb(255 255 255 / calc(.06 + .94 * var(--wash)));
+  -webkit-backdrop-filter: blur(38px);
+  backdrop-filter: blur(38px);
+  pointer-events: none;
 }
 
 .project-note h3 { font: inherit; }
@@ -113,12 +120,12 @@
   font: inherit;
   color: inherit;
   text-align: left;
-  transition: background-color .2s ease;
+  transition: color .3s ease, background-color .2s ease;
 }
 
-.project-note button[aria-expanded="true"] { color: #1d1d1d; }
+.project-note button[aria-expanded="true"] { color: #1c1c1c; }
 .project-note button:disabled { cursor: default; opacity: 1; }
-.project-note button:enabled:hover { background: rgb(255 255 255 / 8%); }
+.project-note button:enabled:hover { background: rgb(255 255 255 / 3%); }
 .project-note button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 .project-note__brand {
@@ -167,8 +174,8 @@
 .project-note__body { overflow: hidden; }
 
 .project-note__copy {
-  color: #1b1c1c;
-  padding: max(2rem, min(5svh, 3vw)) var(--gutter) var(--gutter);
+  color: #1c1c1c;
+  padding: clamp(2rem, min(8.5svh, 4.9vw), 7rem) var(--gutter) var(--gutter);
   letter-spacing: .01em;
   flex: none;
 }
@@ -182,7 +189,8 @@
   line-height: 1.1;
   letter-spacing: .005em;
   text-transform: uppercase;
-  background: #f0ebe7;
+  color: #080808;
+  background: #ececec;
   opacity: var(--open);
   transform: translateY(clamp(0%, (.3 - var(--open)) / .07 * 100%, 100%));
 }
@@ -196,7 +204,7 @@
   position: sticky;
   top: 0;
   height: 100svh;
-  padding-block: 4rem 0;
+  padding-block: 0;
 }
 
 .project-notes[data-tracked] #project-notes-heading {
@@ -207,7 +215,7 @@
 
 .project-notes[data-tracked] .project-notes__progress {
   position: absolute;
-  inset: max(5.5rem, 10svh) var(--gutter) auto;
+  inset: clamp(3.5rem, 4.65vw, 8svh) var(--gutter) auto;
   transform-origin: left;
   transform: scaleX(min(1, .5 + var(--progress) / .3));
   height: 2px;
@@ -218,15 +226,14 @@
   content: "";
   display: block;
   height: 100%;
-  background: var(--color-signal);
+  background: rgb(248 248 248 / 40%);
   transform-origin: left;
   transform: scaleX(var(--progress));
+  transition: transform .1s ease;
 }
 
-/* Reserve the full stack even while the first note is opening. */
-.project-notes[data-tracked] .project-notes__list {
-  align-content: start;
-  min-height: calc(var(--count) * (var(--row) + var(--gap)) - var(--gap) + var(--copy-height));
+.project-notes[data-tracked] .project-notes__column {
+  padding-top: 3.5rem;
 }
 
 .project-notes[data-tracked] .project-note__body {
@@ -239,13 +246,14 @@
 .project-note__copy p > span {
   display: block;
   overflow: clip;
+  /* These lines already follow the paragraph's measured word breaks. */
+  white-space: nowrap;
 }
 
 .project-note__copy p > span > span {
   /* Reveal the bottom line first, easing each line up through its mask. */
   --remaining: clamp(0, 1 + var(--delay) - (var(--open) - .3) / .35, 1);
   display: block;
-  opacity: calc(1 - var(--remaining));
   transform: translateY(calc(var(--remaining) * var(--remaining) * 100%));
 }
 
@@ -260,19 +268,18 @@
     gap: clamp(1rem, 4svh, 2.5rem);
   }
   .project-notes__column { max-width: 34rem; width: 100%; justify-self: end; }
+  .project-notes[data-tracked] .project-notes__column { padding-top: 0; }
   .project-notes[data-tracked] .project-notes__stage { padding-top: 5.5rem; }
   .project-notes[data-tracked] #project-notes-heading { transform: none; }
   #project-notes-heading { font-size: clamp(1.65rem, 4.2svh, 2.75rem); }
   .project-notes__label { margin-bottom: 1rem; }
   .project-note__copy { padding-top: 1rem; }
   .project-note__copy > span { margin-top: 1.125rem; }
+  .project-note::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 @media (max-width: 52rem) and (max-height: 48rem) {
   .project-notes[data-tracked] .project-notes__stage { gap: .75rem; padding-top: 4rem; }
   .project-notes[data-tracked] #project-notes-heading { font-size: clamp(1.4rem, 6vw, 1.75rem); }
-}
-
-@media (max-height: 48rem) {
   .project-notes__progress { display: none; }
 }

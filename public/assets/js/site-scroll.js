@@ -107,6 +107,7 @@ function measureNoteLines(paragraph) {
 
 function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   const cards = [...section.querySelectorAll(".project-note")];
+  if (cards.length < 2) return;
   const buttons = cards.map(card => card.querySelector("button"));
   const copies = cards.map(card => card.querySelector(".project-note__copy"));
   const paragraphs = copies.map(copy => copy.firstElementChild);
@@ -117,6 +118,11 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   const open = 0.4;
   const hold = 1 - open;
   const duration = cards.length + 0.3;
+  const firstRest = open + hold / 2;
+  // The full pass includes the approach, the pinned stage and the exit.
+  const pass = cards.length + 1;
+  const pinned = cards.length - 1;
+  const position = { progress: 0 };
   let active;
   let layout;
   section.style.setProperty("--count", cards.length);
@@ -135,22 +141,29 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
       paragraphs.forEach((paragraph, i) => paragraph.replaceChildren(...lines[i]));
       layout = size;
     }
-    const depth = Math.max(...copies.map(copy => copy.offsetHeight));
-    section.style.setProperty("--copy-height", depth + "px");
+    const heights = copies.map(copy => copy.offsetHeight);
+    cards.forEach((card, i) => card.style.setProperty("--copy-height", heights[i] + "px"));
   }
 
   // The outgoing card closes over the same distance that the next one opens.
   // Derive both from scroll position, including when reversing or jumping.
-  function render({ progress }) {
-    section.style.setProperty("--progress", progress);
-    const time = progress * duration;
+  function render() {
+    const travel = position.progress * pass;
+    section.style.setProperty("--spread", position.progress);
+    section.style.setProperty("--progress", Math.min(1, travel / cards.length));
+    // Center the first reading interval at the pin, regardless of note count.
+    const time = Math.max(0, firstRest + (travel - 1) / pinned * (duration - firstRest));
     const index = Math.min(cards.length - 1, Math.floor(time));
     const elapsed = time - index;
     const opening = Math.min(1, elapsed / open);
     const next = opening < 0.5 ? index - 1 : index;
+    // The highlight keeps moving through the hold. On closing it stays
+    // at the top and fades out instead of sweeping backwards.
+    const phase = opening + Math.max(0, elapsed - open) / hold * 0.5;
+    const sweep = Math.min(1, phase / 1.3);
     cards.forEach((card, i) => {
       const amount = i === index ? opening : i === index - 1 ? 1 - opening : 0;
-      const glow = i === index ? Math.min(1, elapsed / (open + hold * 0.6)) : amount;
+      const glow = i === index ? sweep : i === index - 1 ? 1 : 0;
       card.style.setProperty("--open", amount);
       card.style.setProperty("--glow", glow);
       if (active !== next) {
@@ -167,20 +180,18 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
       if (!signal.aborted) measure(true);
     });
   }
-  gsap.fromTo(section, { "--spread": 0 }, {
-    "--spread": 1, ease: "none",
-    scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
-  });
+  // A single smoothed playhead keeps the backdrop, masks and cards in sync.
+  const animation = gsap.to(position, { progress: 1, ease: "none", paused: true, onUpdate: render });
   const trigger = ScrollTrigger.create({
-    // Finish opening the first note just as the stage sticks.
-    trigger: section, start: "top 33%", end: "bottom bottom",
-    onUpdate: render, onRefresh: self => { measure(); render(self); },
+    trigger: section, start: "top bottom", end: "bottom top",
+    animation, scrub: 0.22,
+    onRefresh: self => { measure(); animation.progress(self.progress); },
   });
-  render(trigger);
+  render();
   buttons.forEach((button, index) => {
     button.disabled = false;
     const select = immediate => {
-      const progress = (index + open + hold / 2) / duration;
+      const progress = (1 + pinned * index / (duration - firstRest)) / pass;
       const target = trigger.start + progress * (trigger.end - trigger.start);
       lenis.scrollTo(target, { ...SCROLL_TO_MOTION, immediate });
     };
@@ -194,10 +205,11 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
     controller.abort();
     restoreText();
     section.removeAttribute("data-tracked");
-    for (const name of ["--count", "--progress", "--copy-height"]) section.style.removeProperty(name);
+    for (const name of ["--count", "--progress", "--spread"]) section.style.removeProperty(name);
     cards.forEach((card, index) => {
       card.style.removeProperty("--open");
       card.style.removeProperty("--glow");
+      card.style.removeProperty("--copy-height");
       buttons[index].disabled = true;
       buttons[index].setAttribute("aria-expanded", "true");
       copies[index].parentElement.removeAttribute("aria-hidden");

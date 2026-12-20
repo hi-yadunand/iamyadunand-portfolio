@@ -206,7 +206,14 @@ A–09 adapts the accordion from the supplied ICOMAT homepage. All five
 project names stay visible. Each note opens over the first 40% of its
 scroll interval and stays open for the remaining 60%. The previous note
 closes as the next opens. Scrolling back reverses the line reveals,
-card highlights and expanding orange glow.
+card highlights and expanding orange glow. The section uses one ScrollTrigger
+with 220 ms of smoothing and measures each note's height separately.
+
+The background follows the reference's radial gradient with burnt orange
+(`#993f08`) in place of blue. The rim expands throughout the scroll and the
+white center grows during the last 30%. A separate white highlight travels
+up each opening card and fades in place as the card closes. On desktop the
+cards blur the gradient behind them.
 
 Clicking a project name or focusing it with the keyboard moves to the
 middle of its reading interval. All notes appear in full when JavaScript

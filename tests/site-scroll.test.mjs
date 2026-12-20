@@ -252,22 +252,33 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   let trigger;
   ScrollTrigger.create = options => {
     trigger = options;
-    return { progress: 0, start: 100, end: 5400 };
+    return { progress: 0, start: 100, end: 6100 };
   };
-  gsap.fromTo = (target, from, to) => {
-    assert.equal(target, section);
-    assert.equal(to.scrollTrigger.scrub, true);
-    assert.equal(to.scrollTrigger.end, 'bottom top');
-  };
+  gsap.to = (target, options) => ({
+    progress(value) { target.progress = value; options.onUpdate(); },
+  });
   const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis);
-  assert.equal(section.style['--copy-height'], '104px');
+  assert.equal(trigger.start, 'top bottom');
+  assert.equal(trigger.end, 'bottom top');
+  assert(trigger.scrub > 0);
+  assert.equal(cards[0].style['--copy-height'], '100px');
+  assert.equal(cards[4].style['--copy-height'], '104px');
   const lines = cards[0].copy.firstElementChild.lines;
   assert.deepEqual(lines.map(mask => mask.child.textContent), ['First row ', 'second row']);
   assert(lines[0].child.style['--delay'] > lines[1].child.style['--delay']);
-  const seek = time => trigger.onUpdate({ progress: time / 5.3 });
+  const seek = time => trigger.animation.progress((1 + (time - 0.7) * 4 / 4.6) / 6);
   const amounts = () => cards.map(card => +card.style['--open'].toFixed(3));
+  trigger.animation.progress(1 / 6);
+  assert.equal(section.style['--progress'], 0.2);
+  assert.equal(section.style['--spread'], 1 / 6);
+  assert.deepEqual(amounts(), [1, 0, 0, 0, 0]);
   seek(0.2);
   assert.deepEqual(amounts(), [0.5, 0, 0, 0, 0]);
+  assert(Math.abs(cards[0].style['--glow'] - 0.5 / 1.3) < 1e-6);
+  seek(0.4);
+  assert(cards[0].style['--glow'] < 0.8, 'white wash waits for the reading interval');
+  seek(0.8);
+  assert.equal(cards[0].style['--glow'], 1);
   for (const index of [0, 1, 2, 3, 4, 3, 0]) {
     for (const hold of [0.41, 0.99]) {
       seek(index + hold);
@@ -279,20 +290,25 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   }
   for (const time of [1.1, 1.3, 1.1]) {
     seek(time);
+    assert.equal(cards[0].style['--glow'], 1, 'closing fades the highlight in place');
     assert.deepEqual(amounts(), time === 1.1 ? [0.75, 0.25, 0, 0, 0] : [0.25, 0.75, 0, 0, 0]);
   }
   cards[0].copy.offsetHeight = 150;
   trigger.onRefresh({ progress: 1 });
-  assert.equal(section.style['--copy-height'], '150px');
+  assert.equal(cards[0].style['--copy-height'], '150px');
   assert.deepEqual(amounts(), [0, 0, 0, 0, 1]);
   cards[3].button.fire('click');
-  assert.equal(Math.round(lenis.calls.at(-1).value), 3800);
+  trigger.animation.progress((lenis.calls.at(-1).value - 100) / 6000);
+  assert.deepEqual(amounts(), [0, 0, 0, 1, 0]);
   cards[1].button.matches = () => true;
   cards[1].button.fire('focus');
-  assert.equal(Math.round(lenis.calls.at(-1).value), 1800);
+  trigger.animation.progress((lenis.calls.at(-1).value - 100) / 6000);
+  assert.deepEqual(amounts(), [0, 1, 0, 0, 0]);
   assert.equal(lenis.calls.at(-1).options.immediate, true);
   cleanup();
   assert.equal(section.hasAttribute('data-tracked'), false);
+  assert.equal(section.style['--spread'], undefined);
+  assert(cards.every(card => card.style['--copy-height'] === undefined));
   assert(cards.every(card => card.style['--open'] === undefined && card.style['--glow'] === undefined));
   assert(cards.every(card => card.button.disabled && card.button.getAttribute('aria-expanded') === 'true'));
   assert(cards.every(card => !card.copy.parentElement.hasAttribute('aria-hidden')));
