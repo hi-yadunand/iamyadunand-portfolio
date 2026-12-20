@@ -303,9 +303,10 @@ test('the previous section shrinks as the record slides up at full width', () =>
   win.getComputedStyle = () => ({ paddingTop: '28px' });
   const incoming = new Node();
   const outgoing = new Node();
-  context.animateRecordEntry(gsap, outgoing, panel, incoming);
-  assert.equal(tweens.length, 2);
-  const [previous, content] = tweens;
+  const transition = new Node();
+  context.animateRecordEntry(gsap, outgoing, panel, incoming, transition);
+  assert.equal(tweens.length, 3);
+  const [previous, dim, content] = tweens;
   assert.equal(previous.target, outgoing);
   assert.equal(previous.from.scale, 1);
   assert.equal(previous.to.scale, 0.84);
@@ -313,6 +314,13 @@ test('the previous section shrinks as the record slides up at full width', () =>
   assert.equal(previous.to.scrollTrigger.start, 'top bottom');
   assert.equal(previous.to.scrollTrigger.end, 'top top');
   assert.equal(previous.to.scrollTrigger.scrub, true);
+  assert.equal(dim.target, transition);
+  assert.equal(dim.from['--record-dim'], 0);
+  assert.equal(dim.to['--record-dim'], 0.55);
+  assert.equal(dim.to.scrollTrigger.trigger, incoming);
+  assert.equal(dim.to.scrollTrigger.start, 'top bottom');
+  assert.equal(dim.to.scrollTrigger.end, 'top top');
+  assert.equal(dim.to.scrollTrigger.scrub, true);
   assert.equal(content.target, panel.firstElementChild);
   assert.equal(content.from.y(), 21);
   assert.equal(content.to.y(), -21);

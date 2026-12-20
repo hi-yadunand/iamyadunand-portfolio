@@ -162,9 +162,15 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   };
 }
 
-function animateRecordEntry(gsap, outgoing, panel, trigger) {
+function animateRecordEntry(gsap, outgoing, panel, trigger, frame) {
   gsap.fromTo(outgoing, { scale: 1 }, {
     scale: 0.84,
+    ease: "none",
+    scrollTrigger: { trigger, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+  });
+
+  gsap.fromTo(frame, { "--record-dim": 0 }, {
+    "--record-dim": 0.55,
     ease: "none",
     scrollTrigger: { trigger, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
   });
@@ -630,7 +636,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       resize?.observe(outgoing);
       window.addEventListener("resize", measure);
 
-      animateRecordEntry(gsap, outgoing, record, incoming);
+      animateRecordEntry(gsap, outgoing, record, incoming, transition);
 
       const revealFocusedService = (event) => {
         const top = incoming.getBoundingClientRect().top;

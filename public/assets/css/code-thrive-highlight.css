@@ -33,8 +33,22 @@
 }
 
 [data-record-transition-active] {
+  --record-dim: 0;
+  position: relative;
   isolation: isolate;
   overflow: clip;
+  background: var(--color-page);
+}
+
+/* Dim the whole transition area, including the page edge around the shrinking section. */
+[data-record-transition-active]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #000;
+  opacity: var(--record-dim);
+  pointer-events: none;
 }
 
 [data-record-transition-active] .record-transition__outgoing {
