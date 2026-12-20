@@ -9,7 +9,7 @@ export const fragmentSource = `
 //   u_scene = vec4(canvas width, canvas height, seconds * -0.67, 4.0)
 //   u_shape = vec4(1.32, 0.49, 0.84, 0.01)
 //   u_surface = vec4(1.73, 1.08, 0.11, 2.00)
-//   u_finish = vec4(2.27, 0.00, 0.040, 0.12)
+//   u_finish = vec3(2.27, 0.00, 0.12)
 //   u_transform = vec4(4984.0, 3.37, 0.40, 1.0)
 //   u_space = vec4(-0.13, 0.05, pointer x, pointer y)
 //   u_cursor = vec4(presence, 2.0, 0.54, 0.56)
@@ -26,7 +26,7 @@ uniform vec3 u_colors[8];
 uniform vec4 u_scene;      // resolution.xy, time, colour count
 uniform vec4 u_shape;      // scale, intensity, paramA, warp
 uniform vec4 u_surface;    // detail, contrast, brightness, saturation
-uniform vec4 u_finish;     // hue, vignette, blur, grain
+uniform vec3 u_finish;     // hue, vignette, grain
 uniform vec4 u_transform;  // seed, rotation, drift, OKLab toggle
 uniform vec4 u_space;      // offset.xy, pointer.xy
 uniform vec4 u_cursor;
@@ -44,8 +44,7 @@ uniform vec4 u_cursor;
 #define u_saturation u_surface.w
 #define u_hue u_finish.x
 #define u_vignette u_finish.y
-#define u_blur u_finish.z
-#define u_grain u_finish.w
+#define u_grain u_finish.z
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 #define u_seed u_transform.x
 #else
@@ -152,18 +151,11 @@ vec3 mixColour(vec3 a, vec3 b, float t) {
   return mix(a, b, t);
 }
 
-// Mix through the recipe colours; x is clamped to 0..1. WebGL1 forbids
-// dynamic uniform indexing in fragment shaders, hence the constant loop.
+// Stops two through four are white, so only the first interval needs mixing.
 vec3 palette(float x) {
-  float n = max(u_colorCount - 1.0, 1.0);
-  float f = clamp(x, 0.0, 1.0) * n;
-  vec3 col = u_colors[0];
-  for (int i = 0; i < 7; i++) {
-    if (float(i) < n)
-      col = mixColour(col, u_colors[i + 1],
-        smoothstep(0.0, 1.0, clamp(f - float(i), 0.0, 1.0)));
-  }
-  return col;
+  float t = x * (u_colorCount - 1.0);
+  if (t >= 1.0) return u_colors[1];
+  return mixColour(u_colors[0], u_colors[1], smoothstep(0.0, 1.0, t));
 }
 
 vec3 hueRotate(vec3 col, float a) {
@@ -225,6 +217,11 @@ void main() {
   // Keep presets that read uv (rather than p) in the same warped space.
   uv = p * min(u_resolution.x, u_resolution.y) / u_resolution.xy + 0.5;
   p *= u_scale;
+  // Above the maximum wave height even the trough is solid white.
+  if (uv.y > 1.0 / (u_colorCount - 1.0) + 0.08 + u_intensity * 0.3) {
+    gl_FragColor = vec4(1.0);
+    return;
+  }
   // Field transform: rotate, pan, pointer push, slow drift.
   if (abs(u_rotate) > 0.0001) {
     float cr = cos(u_rotate), sr = sin(u_rotate);
@@ -239,20 +236,7 @@ void main() {
       fbm(p * u_detail + u_seed),
       fbm(p * u_detail + vec2(5.2, 1.3))) - 0.5);
   }
-  // Shade, with an optional soft 5-tap blur.
-  vec3 col;
-  if (u_blur > 0.0) {
-    float e = u_blur;
-    float pe = e * u_scale;
-    vec2 uvE = vec2(e) * min(u_resolution.x, u_resolution.y) / u_resolution.xy;
-    col  = shade(uv, p, u_time) * 0.36;
-    col += shade(uv + vec2(uvE.x, 0.0), p + vec2(pe, 0.0), u_time) * 0.16;
-    col += shade(uv - vec2(uvE.x, 0.0), p - vec2(pe, 0.0), u_time) * 0.16;
-    col += shade(uv + vec2(0.0, uvE.y), p + vec2(0.0, pe), u_time) * 0.16;
-    col += shade(uv - vec2(0.0, uvE.y), p - vec2(0.0, pe), u_time) * 0.16;
-  } else {
-    col = shade(uv, p, u_time);
-  }
+  vec3 col = shade(uv, p, u_time);
   // Post: contrast, saturation, hue, brightness, vignette, grain.
   if (abs(u_contrast - 1.0) > 0.0001)
     col = (col - 0.5) * u_contrast + 0.5;

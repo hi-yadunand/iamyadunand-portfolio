@@ -44,7 +44,7 @@ function createRenderer(gl) {
   gl.uniform3fv(uniform("u_colors[0]"), [1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
   gl.uniform4f(uniform("u_shape"), 1.32, 0.49, 0.84, 0.01);
   gl.uniform4f(uniform("u_surface"), 1.73, 1.08, 0.11, 2);
-  gl.uniform4f(uniform("u_finish"), 2.27, 0, 0.04, 0.12);
+  gl.uniform3f(uniform("u_finish"), 2.27, 0, 0.12);
   gl.uniform4f(uniform("u_transform"), 4984, 3.37, 0.4, 1);
 
   return (seconds, pointerX, pointerY, presence) => {
@@ -62,30 +62,25 @@ function initWaves(canvas, gl) {
   let visible = false;
   let frame = 0;
   let previousTime = 0;
-  let seconds = 0;
+  // Start at the frame used by the hero-wave.webp preview.
+  let seconds = 1.6;
   let pointerX = 0;
   let pointerY = 0;
   let presence = 0;
   let hovering = false;
-  // The five-sample wave shader can monopolize a frame on slower GPUs.
-  // Scale only its drawing buffer, leaving the CSS size and other layers alone.
-  const minPixels = 30000;
-  const maxPixels = 2200000;
-  let budget = 300000;
-  let ceiling = maxPixels;
+  // Adapt supersampling only. Never trade the grain for a tiny stretched buffer.
+  const maxPixels = 4500000;
+  let density = 2;
   let slowFrames = 0;
   let fastFrames = 0;
 
   function adaptResolution(ms) {
-    const pixels = canvas.width * canvas.height;
     slowFrames = ms > 24 ? slowFrames + 1 : 0;
     fastFrames = ms < 20 ? fastFrames + 1 : 0;
-    if (slowFrames >= 4 && budget > minPixels) {
-      budget = Math.max(minPixels, pixels * Math.min(0.6, 16 / ms));
-      // Leave room to recover after startup without retrying the failed size.
-      ceiling = Math.max(budget, Math.min(ceiling, pixels * 0.75));
-    } else if (fastFrames >= 30 && budget < ceiling && pixels >= budget * 0.99) {
-      budget = Math.min(ceiling, budget * 2);
+    if (slowFrames >= 5 && density > 1) {
+      density = Math.max(1, density - .5);
+    } else if (fastFrames >= 120 && density < 2) {
+      density += .5;
     } else return;
     slowFrames = fastFrames = 0;
     resizeBuffer();
@@ -105,8 +100,8 @@ function initWaves(canvas, gl) {
   function resizeBuffer() {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return false;
-    const pixels = motion.matches ? maxPixels : budget;
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(pixels / (clientWidth * clientHeight)));
+    const pixelLimit = Math.sqrt(maxPixels / (clientWidth * clientHeight));
+    const ratio = Math.min(devicePixelRatio, motion.matches ? 2 : density, pixelLimit);
     const width = Math.max(1, Math.round(clientWidth * ratio));
     const height = Math.max(1, Math.round(clientHeight * ratio));
     if (canvas.width !== width) canvas.width = width;
