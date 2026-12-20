@@ -42,7 +42,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-page: #111111;
+  --color-page: #000000;
   --color-paper: #212120;
   --color-ink: #f6f4ee;
   --color-graphite: #b7b5af;
