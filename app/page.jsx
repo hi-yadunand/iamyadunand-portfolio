@@ -7,6 +7,7 @@ import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "./site/site-frame";
 import { Workflow } from "./site/workflow";
 import { ProjectNotes } from "./site/project-notes";
+import { ButtonLabel } from "./site/button-label";
 import { SelectedProjects } from "./site/selected-projects";
 import { pageMetadata } from "./site/metadata";
 import { HoverReel } from "../components/ui/hover-reel";
@@ -17,6 +18,7 @@ export const metadata = pageMetadata.home;
 
 const projectIndex = Object.values(projects).map(project => ({
   title: project.title,
+  year: project.year,
   image: project.cover ?? project.image,
   imageSize: project.cover ? { width: 2400, height: 1800 } : project.imageSize,
   href: `/work?project=${encodeURIComponent(projectSlug(project))}`,
@@ -111,8 +113,8 @@ export default function HomePage() {
                 <p className={about.label} id="about-label">About me</p>
                 <div className={about.bio}>
                   <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
-                  <a href="/work" className={about.work}>
-                    Explore my work <Icon icon={ArrowUpRight01Icon} size={16} />
+                  <a href="/work" className={`btn ${about.work}`}>
+                    <ButtonLabel>Explore my work</ButtonLabel>
                   </a>
                 </div>
               </div>
@@ -201,8 +203,8 @@ export default function HomePage() {
             </section>
           </div>
         </div>
-        <div className="bg-ink">
-          <section id="all-projects" className="project-index scroll-mt-24" aria-labelledby="all-projects-title">
+        <section id="all-projects" className="project-index" aria-labelledby="all-projects-title">
+          <div className="project-index__content">
             <div className="shell">
               <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 pt-3">
                 <span className="text-signal" aria-hidden="true">A–08</span>
@@ -210,8 +212,8 @@ export default function HomePage() {
               </Reveal>
             </div>
             <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
-          </section>
-        </div>
+          </div>
+        </section>
         <Workflow />
         <ProjectNotes />
       </main>

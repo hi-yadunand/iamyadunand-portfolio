@@ -179,7 +179,7 @@ html:has(#site-menu[open]) {
   padding-right: 1.2em;
 }
 
-.menu-links a[aria-current]::after, .menu-contact::after {
+.menu-links a[aria-current]::after {
   content: "";
   display: inline-block;
   width: .4em;
@@ -245,6 +245,23 @@ html:has(#site-menu[open]) {
 }
 
 .menu-profile:is(:hover, :focus-visible) img { transform: scale(1.05); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-preview { view-timeline-name: --menu-preview; }
+    .menu-preview img {
+      scale: 1.08;
+      animation: preview-drift linear both;
+      animation-timeline: --menu-preview;
+    }
+  }
+}
+
+@keyframes preview-drift {
+  from { translate: 0 -3%; }
+  to { translate: 0 3%; }
+}
+
 .menu-profile span {
   position: relative;
   align-self: end;
@@ -271,8 +288,8 @@ html:has(#site-menu[open]) {
   font-size: .875rem;
 }
 
-.menu-grid a:not(.menu-profile) { transition: color 180ms; }
-.menu-grid a:not(.menu-profile):is(:hover, :focus-visible) { color: var(--color-signal); }
+.menu-grid a:not(.menu-profile, .btn) { transition: color 180ms; }
+.menu-grid a:not(.menu-profile, .btn):is(:hover, :focus-visible) { color: var(--color-signal); }
 
 @media (max-width: 42rem) {
   .menu-grid { grid-template-columns: 1fr; }

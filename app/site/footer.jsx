@@ -10,21 +10,17 @@ export const socials = [
 export function FooterCallToAction({ projectsHref }) {
   return (
     <section className="portfolio-cta" data-footer-backdrop="" aria-labelledby="footer-cta-title">
-      <div className="portfolio-cta__scene shell text-center">
-        <p className="label text-signal">HAVE AN IDEA?</p>
-        <h2 id="footer-cta-title" aria-label="Let's create what's next." className="display text-display-xl">
-          Let's create{" "}
-          <span className="portfolio-cta__illustration" aria-hidden="true">
-            <img src="/images/illustrations/codingdesk.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async" />
-          </span>
-          <span className="block">what's next.</span>
-        </h2>
-        <div className="flex flex-wrap justify-center gap-3">
-          <a href="/contact#brief" className="btn btn-solid">
-            <ButtonLabel>Start a conversation</ButtonLabel>
+      <div className="portfolio-cta__scene">
+        <p className="label text-signal">Have an idea?</p>
+        <h2 id="footer-cta-title" className="display">Let's create what's next.</h2>
+        <div className="portfolio-cta__links">
+          <a href="/contact#brief" className="portfolio-cta__link">
+            <img src="/images/illustrations/letscode.jpg" alt="" width="3000" height="1816" loading="lazy" decoding="async" />
+            <span className="btn btn-solid"><ButtonLabel>Start a conversation</ButtonLabel></span>
           </a>
-          <a href={projectsHref} className="btn btn-work">
-            <ButtonLabel>Explore my work</ButtonLabel>
+          <a href={projectsHref} className="portfolio-cta__link">
+            <img src="/images/mockups/zappo.webp" alt="" width="720" height="480" loading="lazy" decoding="async" />
+            <span className="btn btn-work"><ButtonLabel>Explore my work</ButtonLabel></span>
           </a>
         </div>
       </div>
@@ -34,48 +30,35 @@ export function FooterCallToAction({ projectsHref }) {
 
 export function PortfolioFooter({ showThemeSwitcher }) {
   return (
-    <footer data-profile-footer="" className="overflow-hidden bg-ink text-paper">
-      <div className="portfolio-footer__content shell">
-        <div className="portfolio-footer__details">
-          <div className="portfolio-footer__info">
-            <p className="portfolio-footer__label">Portfolio@26</p>
-            <a className="portfolio-footer__contact" href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
-            {showThemeSwitcher && <ThemeSwitcher />}
-          </div>
-          <div>
-            <p className="portfolio-footer__label">Explore</p>
-            <ul>
-              <li>
-                <a href="/">Home</a>
-              </li>
-              <li>
-                <a href="/work">Work</a>
-              </li>
-              <li>
-                <a href="/services">Services</a>
-              </li>
-              <li>
-                <a href="/contact">Contact</a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="portfolio-footer__label">Follow</p>
-            <ul>
-              {socials.map(({ label, href }) => (
-                <li key={href}>
-                  <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+    <footer data-profile-footer="" className="overflow-hidden">
+      <div className="portfolio-footer__content">
+        <a href="/" className="portfolio-footer__mark" aria-label="Yadunand Pavithran, home">YP</a>
         <p className="portfolio-footer__wordmark">
           <a href="mailto:yadunandpavithran05@gmail.com" className="portfolio-footer__talk-link">
             <span className="portfolio-footer__talk-text">Let's talk</span>
             <canvas className="portfolio-footer__halftone" aria-hidden="true" />
           </a>
         </p>
+        <nav aria-label="Footer" className="portfolio-footer__nav">
+          <a href="/">Home</a>
+          <a href="/work">Work</a>
+          <a href="/services">Services</a>
+          <a href="/#about">About me</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <div className="portfolio-footer__info">
+          <p>Yadunand<br />Pavithran</p>
+          <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
+        </div>
+        <div className="portfolio-footer__legal">
+          <a href="/privacy">Privacy Policy</a>
+          <div className="portfolio-footer__socials">
+            {socials.map(({ label, href }) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+            ))}
+          </div>
+        </div>
+        {showThemeSwitcher && <ThemeSwitcher />}
       </div>
     </footer>
   );

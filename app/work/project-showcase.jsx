@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { attachElasticScroll, atBottom } from "../site/elastic-scroll";
+import { ButtonLabel } from "../site/button-label";
 import { RobotConcept } from "../site/robot-concept";
 import { projectSlug } from "../site/projects";
 import { showcase } from "./showcase";
@@ -137,9 +138,8 @@ function ProjectDetails({ index, origin, onClose }) {
           </dl>
           <div className={styles.caption}>
             <BlurReveal as="h2" id="project-title">{project.title}</BlurReveal>
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className={styles.visit}>
-              {project.linkLabel ?? (project.href.includes("/case-studies/") ? "Case study" : "Visit site")}
-              <span aria-hidden="true">↗</span>
+            <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn">
+              <ButtonLabel>{project.linkLabel ?? (project.href.includes("/case-studies/") ? "Case study" : "Visit site")}</ButtonLabel>
             </a>
           </div>
         </div>

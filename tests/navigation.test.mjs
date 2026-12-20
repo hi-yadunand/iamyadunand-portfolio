@@ -203,7 +203,7 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
     assert.match(bar, /class="nav-icon"[^>]*><i><\/i><i><\/i><\/span>/);
   }
   assert.doesNotMatch(homeMenu, /data-clock|Write me/);
-  assert.match(homeMenu, /href="\/contact#brief">Start a project/);
+  assert.match(homeMenu, /class="btn" href="\/contact#brief">.*?class="button-line">Start a project<\/span>/);
   assert(homeMenu.includes('<img src="/images/profile/menu-portrait.webp"'));
   const previews = [...homeMenu.matchAll(/<img src="\/images\/menu-previews\/(\w+)\.webp"/g)];
   assert.deepEqual(previews.map(match => match[1]), ['home', 'work', 'services', 'contact']);

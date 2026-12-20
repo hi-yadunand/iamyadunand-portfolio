@@ -158,24 +158,31 @@
   font-display: swap;
 }
 
-.btn, .contact-form__send {
+.btn, .btn:hover, .contact-form__send {
+  border-radius: 999px;
+  min-height: 3.25rem;
+  padding: .75rem 1.5rem;
+  justify-content: center;
   position: relative;
   isolation: isolate;
   border-color: transparent;
   background: transparent;
 }
 
-/* Retain the old label metrics and the space previously occupied by the arrow. */
+.portfolio-cta .btn-solid { padding-inline: .875rem; }
+
+.button-label {
+  font: 400 .75rem/1.6 "Akkurat Mono", monospace;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
 .button-label::before {
   content: attr(data-size);
   visibility: hidden;
   display: block;
   line-height: 1.25;
   white-space: nowrap;
-}
-
-a.btn .button-label::before {
-  padding-inline-end: calc(1.5rem + .875rem);
 }
 
 /* Clip the glass without clipping focus outlines or the send particles. */
@@ -193,11 +200,7 @@ a.btn .button-label::before {
   inset: -1px;
   z-index: -1;
   overflow: hidden;
-  background: rgb(0 0 0 / 80%);
-}
-
-[data-theme="dark"] .button-surface {
-  background: transparent;
+  background: #111;
 }
 
 .button-sheet {
@@ -223,28 +226,6 @@ a.btn .button-label::before {
 
 .portfolio-cta .btn-solid .button-glass {
   background: transparent;
-  transition: opacity .15s ease-out;
-}
-
-.btn-work .button-surface {
-  background: #111111;
-}
-
-.btn-work .button-glass {
-  opacity: 0;
-  transition: opacity .5s ease-out;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .portfolio-cta .btn-solid:is(:hover, :focus-visible) .button-glass {
-    opacity: 0;
-    transition: opacity .7s ease-out .8s;
-  }
-
-  .btn-work:is(:hover, :focus-visible) .button-glass {
-    opacity: 1;
-    transition-duration: .2s;
-  }
 }
 
 .button-glow {
@@ -261,11 +242,8 @@ a.btn .button-label::before {
   margin: auto;
   height: 1.6em;
   overflow: hidden;
-  font: 400 .75rem/1.6 "Akkurat Mono", monospace;
-  letter-spacing: .02em;
   text-rendering: geometricPrecision;
   text-align: center;
-  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }

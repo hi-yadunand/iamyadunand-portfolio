@@ -36,10 +36,6 @@
   --corner-media: clamp(var(--corner-control), var(--corner-thumbnail) + 1cqi, var(--corner-page));
 }
 
-.btn {
-  border-radius: var(--corner-control);
-}
-
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-page: #000000;
@@ -52,4 +48,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html.lenis { overscroll-behavior-y: none; }
+
+  :is(.project-mockup, .record-grid__image, .hover-reel__preview img,
+      .portfolio-cta__link img, [data-process] img) {
+    /* Cover the frame at both ends of the 5% vertical travel. */
+    scale: 1.11;
+  }
+
+  :is(.project-mockup, .project-robot__body, .record-grid__image, .hover-reel__preview img,
+      .portfolio-cta__link img, .code-thrive-highlight__image, .workflow__device,
+      .helix-hero__portrait, .contact-intro__portrait, [data-process] img) {
+    translate: 0 var(--image-offset, 0%);
+  }
 }

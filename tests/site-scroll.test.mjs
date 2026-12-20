@@ -314,30 +314,21 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   assert(cards.every(card => !card.copy.parentElement.hasAttribute('aria-hidden')));
 });
 
-test('All projects expands over 48% of the viewport and returns to normal flow', () => {
+test('All projects stays full width while its content zooms in on entry', () => {
   const { context, gsap } = fixture();
   const index = new Node();
-  index.parentElement = new Node();
+  index.firstElementChild = new Node();
   let entry;
-  gsap.set = (target, styles) => {
-    assert.equal(target, index.parentElement);
-    target.style = styles;
-  };
   gsap.fromTo = (target, from, to) => { entry = { target, from, to }; };
   context.animateProjectIndex(gsap, index);
   const { target, from, to } = entry;
-  assert.equal(target, index);
-  assert.equal(index.parentElement.style.paddingTop, '32dvh');
-  assert.equal(from.y, '-32dvh');
-  assert.equal(to.y, '0dvh');
+  assert.equal(target, index.firstElementChild);
   assert.equal(from.scale, 0.7);
-  assert.equal(from['--project-inset'], 1);
   assert.equal(to.scale, 1);
-  assert.equal(to['--project-inset'], 0);
   assert.equal(to.clearProps, 'transform');
-  assert.equal(to.scrollTrigger.trigger, index.parentElement);
-  assert.equal(to.scrollTrigger.start, 'top 16%');
-  assert.equal(to.scrollTrigger.end, 'top -32%');
+  assert.equal(to.scrollTrigger.trigger, index);
+  assert.equal(to.scrollTrigger.start, 'top bottom');
+  assert.equal(to.scrollTrigger.end, 'top top');
   assert.equal(to.scrollTrigger.scrub, true);
 });
 

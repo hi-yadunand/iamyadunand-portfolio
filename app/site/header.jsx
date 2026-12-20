@@ -1,3 +1,4 @@
+import { ButtonLabel } from "./button-label";
 import { socials } from "./footer";
 
 const links = [
@@ -57,7 +58,9 @@ export function SiteHeader({ page }) {
                   <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                 ))}
               </div>
-              <a className="menu-contact" href="/contact#brief">Start a project</a>
+              <a className="btn" href="/contact#brief">
+                <ButtonLabel>Start a project</ButtonLabel>
+              </a>
             </div>
           </div>
         </div>

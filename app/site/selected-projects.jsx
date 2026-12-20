@@ -15,7 +15,7 @@ function ProjectMockup({ project }) {
 
 export function SelectedProjects() {
   return (
-    <section data-recent-work="" className="mt-24 md:mt-40" aria-labelledby="selected-projects-title">
+    <section data-recent-work="" aria-labelledby="selected-projects-title">
       <div className="shell">
         <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
           <p className="flex gap-4">
@@ -88,7 +88,7 @@ export function SelectedProjects() {
           </div>
         </div>
         <div data-reveal="" className="mt-14 flex justify-center md:mt-20">
-          <a href="/work" className="btn btn-solid btn-work">
+          <a href="/work" className="btn btn-work">
             <ButtonLabel>All projects</ButtonLabel>
           </a>
         </div>

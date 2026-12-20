@@ -5,7 +5,7 @@ const wordmark = footer?.querySelector(".portfolio-footer__talk-link");
 
 if (wordmark) {
   initHalftone(wordmark, wordmark.querySelector(".portfolio-footer__talk-text"), {
-    colors: ["#e9e4da", "#e9cbb1", "#e9b397", "#e99a78", "#e98753", "#e9762b"],
+    colors: ["#fff4e6", "#ffe9cf", "#ffdab0", "#ffcb92", "#ffbe75", "#ffae56"],
     fitWidth: true,
   });
   addGrain();

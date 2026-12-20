@@ -35,7 +35,7 @@
 
 .slide {
   user-select: none;
-  overflow: hidden;
+  overflow: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -279,7 +279,7 @@
   right: var(--inset);
 }
 
-.breadcrumb button:hover, .close:hover, .visit:hover {
+.breadcrumb button:hover, .close:hover {
   text-decoration: underline;
   text-underline-offset: .25em;
 }
@@ -305,21 +305,12 @@
 .details[data-reverse="true"] .description { direction: rtl; }
 .description dd { direction: ltr; }
 
-.visit {
-  font-size: var(--small);
-  letter-spacing: 0;
-  font-weight: 550;
-  white-space: nowrap;
+.copy .caption {
+  flex-wrap: wrap;
+  row-gap: 1.125rem;
 }
 
-.visit span {
-  display: block;
-  margin-top: .4em;
-  font-size: 1.3em;
-  transition: transform .4s var(--ease);
-}
-
-.visit:hover span { transform: translateX(calc(100% - 1em)); }
+.copy .caption h2 { overflow-wrap: anywhere; }
 
 .gallery {
   container-type: inline-size;
@@ -344,12 +335,27 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .capture img, .gallery > img {
-      animation: galleryEntry linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
+    .hero, .capture { view-timeline-name: --frame; }
+    .hero img, .preview img {
+      animation: drift linear both;
+      animation-timeline: --frame;
     }
+    .hero img { scale: 1.11; }
+    .preview img { animation-timeline: --slide; }
+
+    .capture img, .gallery > img {
+      animation: galleryEntry linear both, drift linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 85%, normal;
+    }
+    .capture img { animation-timeline: --frame, --frame; }
+    .gallery > img { --travel: min(5%, 2rem); }
   }
+}
+
+@keyframes drift {
+  from { translate: 0 calc(-1 * var(--travel, 5%)); }
+  to { translate: 0 var(--travel, 5%); }
 }
 
 @keyframes galleryEntry {
@@ -433,8 +439,6 @@
   .gallery { padding: 0 var(--inset) calc(3rem + max(var(--inset), env(safe-area-inset-bottom))); }
   .hero, .capture { height: calc(50dvh - var(--inset)); }
   .hero { animation: reveal 550ms var(--ease); }
-  .visit { text-align: right; }
-  .visit:hover span { transform: none; }
 }
 
 @media (max-width: 1023px) and (max-height: 540px) {

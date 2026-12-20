@@ -49,7 +49,7 @@ function animateGlassButton(gsap, surface, signal) {
   const sheet = surface.querySelector(".button-sheet");
   const glow = surface.querySelector(".button-glow");
   const line = button.querySelector(".button-line");
-  const control = button.closest(".contact-form__choice") || button;
+  const control = button.closest(".contact-form__choice, .portfolio-cta__link") || button;
   let animation;
   let active = false;
   gsap.set(sheet, { y: 0, yPercent: 110 });
@@ -84,6 +84,22 @@ function animateGlassButton(gsap, surface, signal) {
     gsap.set([sheet, glow, line], { clearProps: "transform,opacity" });
   }, { once: true });
   update();
+}
+
+// Translate separately from hover transforms and keep sticky pictures moving
+// for the duration of the section that owns them.
+function animateImages(gsap, images) {
+  for (const image of images) {
+    const trigger = image.closest("[data-swap-img]") ? image.closest("[data-swap]")
+      : image.closest("[data-process-img]") ? image.closest("[data-process]")
+      : image.parentElement;
+    const travel = image.matches(".code-thrive-highlight__image, .workflow__device") ? 9 : 5;
+    gsap.fromTo(image, { "--image-offset": `-${travel}%` }, {
+      "--image-offset": `${travel}%`,
+      ease: "none",
+      scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true },
+    });
+  }
 }
 
 function animateHomeSections(gsap, hero) {
@@ -318,24 +334,15 @@ function animateFooter(gsap, backdrop) {
 }
 
 function animateProjectIndex(gsap, index) {
-  // Spread the same 16% approach over 48% of the viewport. The offset
-  // cancels the extra space on entry and reaches zero at normal page flow.
-  const extraTravel = 32;
-  gsap.set(index.parentElement, { paddingTop: `${extraTravel}dvh` });
-  gsap.fromTo(index, {
-    y: `-${extraTravel}dvh`,
-    scale: 0.7,
-    "--project-inset": 1,
-  }, {
-    y: "0dvh",
+  // Keep the panel full bleed while its contents approach the reader.
+  gsap.fromTo(index.firstElementChild, { scale: 0.7 }, {
     scale: 1,
-    "--project-inset": 0,
     clearProps: "transform",
     ease: "none",
     scrollTrigger: {
-      trigger: index.parentElement,
-      start: "top 16%",
-      end: `top -${extraTravel}%`,
+      trigger: index,
+      start: "top bottom",
+      end: "top top",
       scrub: true,
       invalidateOnRefresh: true,
     },
@@ -669,12 +676,33 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   initPageDrag(lenis, motion, signal, projectReel);
   if (projectReel) initProjectReel(projectReel, lenis, motion, signal, finishInitialAlignment);
 
-  const surfaces = document.querySelectorAll(".button-surface");
-  if (surfaces.length) {
+  const images = document.querySelectorAll(
+    ".project-mockup, .project-robot__body, .record-grid__image, .hover-reel__preview img, " +
+    ".portfolio-cta__link img, .code-thrive-highlight__image, .workflow__device, " +
+    ".helix-hero__portrait, .contact-intro__portrait, [data-process] img"
+  );
+  if (images.length) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => animateImages(gsap, images));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  if (document.querySelector(".button-surface")) {
     const media = gsap.matchMedia();
     media.add("(hover: hover) and (prefers-reduced-motion: no-preference)", () => {
       const buttons = new AbortController();
-      for (const surface of surfaces) animateGlassButton(gsap, surface, buttons.signal);
+      for (const surface of document.querySelectorAll(".button-surface")) {
+        animateGlassButton(gsap, surface, buttons.signal);
+      }
+      // Project details mount on demand and own their button until the dialog closes.
+      document.addEventListener("portfolio:project-open", () => {
+        const dialog = document.querySelector('dialog[open][aria-labelledby="project-title"]');
+        const surface = dialog?.querySelector(".button-surface");
+        if (!surface) return;
+        const detail = new AbortController();
+        animateGlassButton(gsap, surface, AbortSignal.any([buttons.signal, detail.signal]));
+        dialog.addEventListener("close", () => detail.abort(), { once: true });
+      }, { signal: buttons.signal });
       return () => buttons.abort();
     });
     signal.addEventListener("abort", () => media.revert(), { once: true });
