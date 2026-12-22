@@ -9,7 +9,8 @@ export const dynamic = "force-static";
 export async function GET() {
   const directory = join(process.cwd(), "public", "images");
   const files = await readdir(directory, { recursive: true });
-  const images = files.filter(file => /\.(webp|png|jpe?g)$/i.test(file)).sort();
+  // Full-resolution srcset variants use the preview of their fallback src.
+  const images = files.filter(file => file.endsWith(".webp") && !file.startsWith(join("mockups", "full") + sep)).sort();
   const screenshots = new Set(showcase.map(project => project.image));
   const rules = await Promise.all(images.map(async file => {
     const preview = await sharp(join(directory, file))
@@ -20,12 +21,16 @@ export async function GET() {
     const src = `/images/${file.split(sep).join("/")}`;
     const image = `img[src=${JSON.stringify(src)}]`;
     const url = `url(data:image/webp;base64,${preview.toString("base64")})`;
-    const placeholder = `${image}:not([data-image-ready]){background-image:${url}}`;
+    // A transparent image would expose a second copy behind its edges before hydration.
+    const { hasAlpha } = await sharp(preview).metadata();
+    const placeholder = hasAlpha ? "" : `${image}:not([data-image-ready]){background-image:${url}}`;
     // Keep the tiny, diffused preview behind the glass after the screenshot loads.
     if (!screenshots.has(src)) return placeholder;
     return `${placeholder}\n[data-project-preview]:has(>${image}){--glass-art:${url}}`;
   }));
-  return new Response(rules.join("\n"), {
+  // Leave room for the gallery's more specific background-size: contain rules.
+  const layout = 'img[src^="/images/"]:where(:not([data-image-ready])){background-position:center;background-size:cover;background-repeat:no-repeat}';
+  return new Response([layout, ...rules].join("\n"), {
     headers: { "Content-Type": "text/css; charset=utf-8" },
   });
 }

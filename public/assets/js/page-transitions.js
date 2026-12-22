@@ -13,7 +13,7 @@
     transition.skipTransition();
   }
 
-  // Explicit exceptions and current-page reloads keep their starter loader.
+  // A snapshot would freeze the menu between the two documents.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -24,7 +24,7 @@
     try { url = new URL(link.href, location.href); } catch { return; }
     if (url.origin !== location.origin) return;
     root.removeAttribute('data-skip-page-transition');
-    if (link.closest('[data-native-navigation]') || link.closest('[data-no-transition]') ||
+    if (link.closest('#site-menu') || link.closest('[data-native-navigation]') || link.closest('[data-no-transition]') ||
         link.hasAttribute('data-no-transition') ||
         link.relList?.contains('external') ||
         (url.pathname === location.pathname && !url.hash &&

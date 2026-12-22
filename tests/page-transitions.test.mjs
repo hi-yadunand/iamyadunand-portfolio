@@ -31,7 +31,7 @@ function fixture({ supported = true, reduced = false, loaded = true, loaderHidde
   const click = (href, attrs = [], extras = {}) => {
     const link = { href: new URL(href, location.href).href, target: '',
       hasAttribute: name => attrs.includes(name), getAttribute: () => href,
-      closest: selector => selector === 'a[href]' || attrs.includes('data-native-navigation') ? link : null,
+      closest: selector => selector === 'a[href]' || attrs.includes(selector) ? link : null,
     };
     // Native EventTarget supplies target; a minimal capture target supplies the link.
     const event = new Event('click');
@@ -80,7 +80,10 @@ test('Home uses normal page transitions while current-page reloads and opt-outs 
   let transition = f.transition();
   f.dispatch(f.window, 'pageswap', { viewTransition: transition });
   assert.equal(transition.skips, 0, 'Home navigation can use the native page transition');
-  for (const [href, attrs] of [['/projects', []], ['/contact', ['data-no-transition']], ['/contact', ['data-native-navigation']]]) {
+  for (const [href, attrs] of [
+    ['/projects', []], ['/contact', ['data-no-transition']], ['/contact', ['[data-native-navigation]']],
+    ['/services', ['#site-menu']], ['/contact#brief', ['#site-menu']],
+  ]) {
     f.click(href, attrs);
     transition = f.transition();
     f.dispatch(f.window, 'pageswap', { viewTransition: transition });

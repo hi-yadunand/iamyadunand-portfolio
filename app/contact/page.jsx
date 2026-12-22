@@ -20,7 +20,7 @@ export default function ContactPage() {
         <div data-gradient-ascii="" className="gradient-ascii-container" aria-hidden="true">
           <canvas className="gradient-ascii-canvas" />
         </div>
-        <section className="contact-layout" data-elastic-content="" aria-labelledby="contact-heading">
+        <section className="contact-layout" aria-labelledby="contact-heading">
           <div data-nav-intro="" className="contact-intro">
             <BlurReveal as="h1" id="contact-heading" waitForPreloader>
               {"— Let’s start\na project."}

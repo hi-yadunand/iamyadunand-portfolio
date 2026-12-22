@@ -257,7 +257,8 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   gsap.to = (target, options) => ({
     progress(value) { target.progress = value; options.onUpdate(); },
   });
-  const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis);
+  const cta = styled();
+  const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta);
   assert.equal(trigger.start, 'top bottom');
   assert.equal(trigger.end, 'bottom top');
   assert(trigger.scrub > 0);
@@ -295,10 +296,12 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   }
   cards[0].copy.offsetHeight = 150;
   trigger.onRefresh({ progress: 1 });
+  assert.equal(cta.style['--spread'], 1);
   assert.equal(cards[0].style['--copy-height'], '150px');
   assert.deepEqual(amounts(), [0, 0, 0, 0, 1]);
   cards[3].button.fire('click');
   trigger.animation.progress((lenis.calls.at(-1).value - 100) / 6000);
+  assert.equal(cta.style['--spread'], section.style['--spread']);
   assert.deepEqual(amounts(), [0, 0, 0, 1, 0]);
   cards[1].button.matches = () => true;
   cards[1].button.fire('focus');
@@ -308,6 +311,7 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   cleanup();
   assert.equal(section.hasAttribute('data-tracked'), false);
   assert.equal(section.style['--spread'], undefined);
+  assert.equal(cta.style['--spread'], undefined);
   assert(cards.every(card => card.style['--copy-height'] === undefined));
   assert(cards.every(card => card.style['--open'] === undefined && card.style['--glow'] === undefined));
   assert(cards.every(card => card.button.disabled && card.button.getAttribute('aria-expanded') === 'true'));
@@ -420,6 +424,109 @@ test('the about section trails behind Recent work as it rises', () => {
   assert.equal(content.to.scrollTrigger.scrub, true);
 });
 
+test('Recent work trails behind Code and Thrive as it rises', () => {
+  const { context, gsap, win } = fixture();
+  const recent = new Node();
+  const codeThrive = new Node();
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateSectionJoin(gsap, recent, codeThrive, null);
+  assert.equal(tweens.length, 1);
+  const [trail] = tweens;
+  assert.equal(trail.target, recent);
+  assert.equal(trail.from.y, 0);
+  assert.equal(trail.to.y(), win.innerHeight * 0.18);
+  assert.equal(trail.to.scrollTrigger.trigger, codeThrive);
+  assert.equal(trail.to.scrollTrigger.start, 'top bottom');
+  assert.equal(trail.to.scrollTrigger.end, 'top top');
+  assert.equal(trail.to.scrollTrigger.scrub, true);
+});
+
+test('Recent work mockups travel 9% inside their frames as the cards scroll', () => {
+  const { context, gsap } = fixture();
+  const mockup = Object.assign(new Node(), { parentElement: new Node() });
+  mockup.closest = () => null;
+  mockup.matches = selector => selector.includes('.project-mockup');
+  const other = Object.assign(new Node(), { parentElement: new Node() });
+  other.closest = () => null;
+  other.matches = () => false;
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateImages(gsap, [mockup, other]);
+  assert.equal(tweens.length, 2);
+  const [recent, standard] = tweens;
+  assert.equal(recent.target, mockup);
+  assert.equal(recent.from['--image-offset'], '-9%');
+  assert.equal(recent.to['--image-offset'], '9%');
+  assert.equal(recent.to.ease, 'none');
+  assert.equal(recent.to.scrollTrigger.trigger, mockup.parentElement);
+  assert.equal(recent.to.scrollTrigger.start, 'top bottom');
+  assert.equal(recent.to.scrollTrigger.end, 'bottom top');
+  assert.equal(recent.to.scrollTrigger.scrub, true);
+  assert.equal(standard.from['--image-offset'], '-5%');
+  assert.equal(standard.to['--image-offset'], '5%');
+});
+
+test('the homepage fades both sides of the Project notes boundary to white as the CTA enters', () => {
+  const { context, gsap } = fixture();
+  const notes = new Node(), cta = new Node();
+  let tween;
+  gsap.fromTo = (targets, from, to) => { tween = { targets, from, to }; };
+  context.fadeNotesToWhite(gsap, notes, cta);
+  assert.deepEqual([...tween.targets], [notes, cta]);
+  assert.equal(tween.from['--notes-fade'], 0);
+  assert.equal(tween.to['--notes-fade'], 1);
+  assert.equal(tween.to.ease, 'none');
+  const { scrollTrigger } = tween.to;
+  assert.equal(scrollTrigger.trigger, cta);
+  assert.equal(scrollTrigger.start, 'top bottom');
+  assert.equal(scrollTrigger.end, 'top center');
+  assert.equal(scrollTrigger.scrub, 1);
+});
+
+test('the last Work slide trails behind the call to action as it rises', () => {
+  const { context, gsap, win } = fixture();
+  const slide = new Node();
+  const cta = new Node();
+  const scene = new Node();
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateSectionJoin(gsap, slide, cta, scene);
+  assert.equal(tweens.length, 2);
+  const [trail, content] = tweens;
+  assert.equal(trail.target, slide);
+  assert.equal(trail.from.y, 0);
+  assert.equal(trail.to.y(), win.innerHeight * 0.18);
+  assert.equal(trail.to.scrollTrigger.trigger, cta);
+  assert.equal(trail.to.scrollTrigger.start, 'top bottom');
+  assert.equal(trail.to.scrollTrigger.end, 'top top');
+  assert.equal(trail.to.scrollTrigger.scrub, true);
+  assert.equal(content.target, scene);
+  assert.equal(content.from.y(), win.innerHeight * 0.12);
+  assert.equal(content.to.y, 0);
+  assert.equal(content.to.scrollTrigger.trigger, cta);
+  assert.equal(content.to.scrollTrigger.start, 'top bottom');
+  assert.equal(content.to.scrollTrigger.end, 'top top');
+  assert.equal(content.to.scrollTrigger.scrub, true);
+});
+
+test('footer parallax tracks the whole reveal and settles at the end of the page', () => {
+  const { context, gsap, doc } = fixture();
+  const backdrop = new Node(), footer = new Node();
+  doc.querySelector = selector => selector === '[data-profile-footer]' ? footer : null;
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateFooter(gsap, backdrop);
+  const { from, to } = tweens.find(tween => tween.target === footer);
+  assert.equal(from['--footer-progress'], 0);
+  assert.equal(to['--footer-progress'], 1);
+  assert.equal(to.ease, 'none');
+  assert.equal(to.scrollTrigger.trigger, footer);
+  assert.equal(to.scrollTrigger.start, 'top bottom');
+  assert.equal(to.scrollTrigger.end, 'bottom bottom');
+  assert.equal(to.scrollTrigger.scrub, true);
+});
+
 test('the white panel pulls in as its bottom edge reveals the footer', () => {
   const { context, gsap } = fixture();
   const backdrop = new Node();
@@ -481,6 +588,25 @@ test('reduced motion uses native wheel and touch input with no ticker, including
   assert.equal(f.lenis.options.syncTouch, false);
   f.motion.matches = true; f.motion.fire('change'); assert.equal(f.callbacks.size, 0);
   assert.equal(f.lenis.options.syncTouch, false);
+});
+
+test('menu actions start scrolling or changing pages while the menu is still collapsing', () => {
+  for (const [href, nativeTransitions] of [
+    ['/work', true], ['/work#brief', true], ['/services', true], ['/contact#brief', false],
+  ]) {
+    const f = fixture({ url: 'https://portfolio.test/work', nativeTransitions });
+    const link = f.link(href);
+    const finished = new Promise(() => {});
+    const menu = { offsetHeight: 320, getAnimations: () => [{ transitionProperty: 'grid-template-rows', finished }] };
+    link.closest = selector => selector === '#site-menu' ? menu : Node.prototype.closest.call(link, selector);
+    assert(f.click(link).defaultPrevented);
+    if (href.startsWith('/work')) {
+      assert.equal(f.lenis.calls.at(-1).value, href === '/work' ? 0 : f.target);
+    } else {
+      assert.deepEqual(f.assigned, ['https://portfolio.test' + href]);
+      assert.equal(JSON.parse(f.storage.get('portfolio-page-entry')).menuHeight, 320);
+    }
+  }
 });
 
 test('anchors update history once, use the fixed-header offset and manage focus', () => {
@@ -727,6 +853,19 @@ test('hidden tabs and bfcache pause/resume one ticker; permanent departure clean
   f.frame(); f.win.fire('pagehide', { persisted: false }); assert.equal(f.callbacks.size, 0); assert.equal(f.lenis.destroyed, 1);
   assert.equal((f.doc.handlers.get('click') || []).length, 0);
   await Promise.resolve();
+});
+
+test('the incoming header resumes the menu collapse from the original click time', () => {
+  const f = fixture({ url: 'https://portfolio.test/services' });
+  const style = new Map();
+  f.root.style = { setProperty: (name, value) => style.set(name, value) };
+  f.context.matchMedia = query => ({ matches: query.includes('no-preference') });
+  f.context.Date = { now: () => 1250 };
+  f.storage.set('portfolio-page-entry', JSON.stringify({ to: f.location.href, at: 1100, menuHeight: 320 }));
+  vm.runInContext(boot, f.context);
+  assert.equal(f.root.getAttribute('data-site-enter'), 'menu');
+  assert.equal(style.get('--menu-start-height'), '320px');
+  assert.equal(style.get('--menu-delay'), '-150ms');
 });
 
 test('early entry helper only fades intentional arrivals and never strands a direct/reload page', () => {

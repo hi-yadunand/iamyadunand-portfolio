@@ -44,17 +44,14 @@ test('scrolling hides and reveals the bar without changing its theme', () => {
   assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('the navbar and menu keep black branding on borderless white glass in both themes', () => {
+test('the navbar has a transparent face and a contrasting edge that follows the menu collapse', () => {
   const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
-  const glass = css.match(/header\[data-header\], #site-menu \{([^}]*)\}/)[1];
-  assert.match(glass, /color: #000;/);
-  assert.match(glass, /background: rgb\(255 255 255 \/ \d+%\)/);
-  assert.match(glass, /--nav-glass: blur\(/);
-  assert.doesNotMatch(glass, /box-shadow:[^;]*inset|border: [1-9]/);
-  assert.doesNotMatch(css, /mix-blend-mode: difference|filter: invert\(/);
-  assert.doesNotMatch(css, /data-theme/);
-  assert.match(css, /backdrop-filter: var\(--nav-glass\)/);
-  assert.doesNotMatch(css, /data-on-dark|data-nav-theme/);
+  const shared = css.match(/header\[data-header\], #site-menu \{([^}]*)\}/)[1];
+  assert.match(shared, /background: transparent;/);
+  assert.doesNotMatch(shared, /backdrop-filter:/);
+  assert.match(css, /header\[data-header\] \{[^}]*mix-blend-mode: difference/);
+  assert.match(css, /box-shadow: inset 0 0 0 1px var\(--nav-line\)/);
+  assert.match(css, /animation: menu-edge-in var\(--menu-flow\) var\(--menu-delay\)/);
 });
 
 test('restored scroll positions keep the compact brand and menu available', () => {
@@ -94,15 +91,9 @@ test('the menu follows the shared scroll lock and native cancellation', async ()
     observe() {}
     disconnect() { sync = null; }
   }
-  const rootAttributes = new Set();
-  const root = {
-    hasAttribute: key => key === 'data-menu-open' ? open : rootAttributes.has(key),
-    setAttribute: key => rootAttributes.add(key),
-    removeAttribute: key => rootAttributes.delete(key),
-  };
-  const location = new URL('https://portfolio.test/contact');
+  const root = { hasAttribute: key => key === 'data-menu-open' && open };
   vm.runInNewContext(source.replace('export ', '') + '\nbindMenu(menu, root, signal);', {
-    menu, root, location, MutationObserver, signal: controller.signal,
+    menu, root, MutationObserver, signal: controller.signal,
   });
   assert(!menu.open);
   open = true;
@@ -125,19 +116,15 @@ test('the menu follows the shared scroll lock and native cancellation', async ()
   assert(!menu.open, 'a completed collapse closes the modal');
   open = true;
   sync();
-  const click = new Event('click');
-  Object.defineProperty(click, 'target', {
-    value: { closest: selector => selector === 'a[href]' ? new URL('/services', location) : null },
-  });
-  menu.dispatchEvent(click);
+  // The base runtime clears the open flag when a link is activated.
   open = false;
   sync();
+  assert(menu.open && content.inert, 'link selection uses the animated collapse');
+  await finished;
   assert(!menu.open);
-  assert(rootAttributes.has('data-menu-instant'), 'page links disable the menu close animation');
   animations = [];
   open = true;
   sync();
-  assert.equal(rootAttributes.has('data-menu-instant'), false, 'opening the menu restores its animation');
   menu.dispatchEvent(new Event('cancel', { cancelable: true }));
   assert(!open && !menu.open);
   open = true;

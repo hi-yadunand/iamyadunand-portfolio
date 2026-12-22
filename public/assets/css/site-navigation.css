@@ -84,7 +84,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-site-enter] body {
+  html[data-site-enter=""] body {
     --site-transition-distance: 100dvh;
     --corner-inset-bottom: max(0px, calc(100% - 100dvh));
     transform-origin: 50% 50dvh;
@@ -96,7 +96,7 @@
   }
 
   /* The browser may already have scrolled past the top of the body to the fragment. */
-  html[data-site-enter] body:has(:target) {
+  html[data-site-enter=""] body:has(:target) {
     --site-transition-distance: 0px;
     --site-transition-tilt: 0deg;
     --site-transition-arrival-scale: 1;
@@ -139,7 +139,7 @@
   --site-transition-receded-filter: blur(clamp(6px, 1.2vmin, 12px)) brightness(0.78);
 }
 
-:where(html[data-site-enter] body, html[data-site-leaving] body) {
+:where(html[data-site-enter=""] body, html[data-site-leaving] body) {
   clip-path: inset(var(--corner-inset-top, 0px) 0 var(--corner-inset-bottom, 0px)
     round calc(var(--corner-page) * var(--site-transition-rounding, 0)));
 }

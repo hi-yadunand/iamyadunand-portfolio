@@ -5,8 +5,8 @@ const details = {
     imageSize: { width: 1440, height: 960 },
     summary: "I built Swarp’s photography portfolio around a sequence of black-and-white fashion portraits. The headline sits over the opening shot, and a showreel adds motion between stills. On mobile, I kept the portrait full screen with a single orange button to explore the work.",
     gallery: [
-      { src: "/images/showcase/swarp-profile.jpg", alt: "Black-and-white portrait in profile", width: 1920, height: 1080 },
-      { src: "/images/showcase/swarp-studio.jpg", alt: "Studio portrait of two models in side light", width: 1920, height: 1080 },
+      { src: "/images/showcase/swarp-profile.webp", alt: "Black-and-white portrait in profile", width: 1920, height: 1080 },
+      { src: "/images/showcase/swarp-studio.webp", alt: "Studio portrait of two models in side light", width: 1920, height: 1080 },
     ],
   },
   zappo: {

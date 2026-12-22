@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import sharp from 'sharp';
 import { baseRuntime, scriptsFor } from '../app/site/assets.js';
 import { boot } from '../app/site/boot.js';
 import { projects, projectSlug } from '../app/site/projects.js';
@@ -133,6 +134,47 @@ test('every exported page starts with the shared preloader stack instead of a sk
   }
 });
 
+test('exported images, cover variants and icons use WebP and preserve logo transparency', async () => {
+  const assets = new Set(showcase.flatMap(project => project.gallery.map(item => item.src)));
+  for (const file of htmlFiles) {
+    for (const { tag, attrs } of tags(source(file))) {
+      if (tag === 'link' && attrs.rel === 'icon') {
+        assert.equal(attrs.type, 'image/webp');
+        assets.add(attrs.href);
+      }
+      if (tag !== 'img') continue;
+      assets.add(attrs.src);
+      for (const candidate of (attrs.srcSet ?? attrs.srcset)?.split(',') ?? []) {
+        assets.add(candidate.trim().split(/\s+/)[0]);
+      }
+    }
+  }
+  for (const project of showcase) {
+    if (project.fullCover) assert(assets.has(project.fullCover), project.title);
+  }
+  for (const src of assets) {
+    assert.match(src, /\.webp$/);
+    const metadata = await sharp(path.join(root, src)).metadata();
+    assert.equal(metadata.format, 'webp', src);
+    if (/navbar-portrait|iamyadunand_white_stroke/.test(src)) {
+      assert.equal(metadata.hasAlpha, true, src);
+    }
+  }
+});
+
+test('the favicon retains the original white circle behind the portrait', async () => {
+  const icon = tags(source('index.html')).find(({ attrs }) => attrs.rel === 'icon');
+  const favicon = sharp(path.join(root, icon.attrs.href));
+  const { width, height } = await favicon.metadata();
+  assert.deepEqual([width, height], [1024, 1024]);
+  const pixels = await favicon.ensureAlpha().raw().toBuffer();
+  const sample = (x, y) => pixels.readUInt32BE((y * width + x) * 4);
+  assert.equal(sample(0, 0) & 255, 0);
+  // The original PNG uses #fefefe on both sides of the face.
+  assert.equal(sample(128, 512), 0xfefefeff);
+  assert.equal(sample(896, 512), 0xfefefeff);
+});
+
 test('all images reserve space in the exported page before loading', () => {
   for (const file of htmlFiles) {
     for (const { tag, attrs } of tags(source(file))) {
@@ -142,9 +184,15 @@ test('all images reserve space in the exported page before loading', () => {
   }
 });
 
-test('image previews cover every page and the lazy project galleries', () => {
+test('loading previews never tile or show through transparent images on any page', () => {
   const stylesheet = '/assets/css/image-previews.css';
   const css = source(stylesheet);
+  assert.match(css, /background-position:center;background-size:cover;background-repeat:no-repeat/);
+  const transparent = new Set([
+    '/images/profile/navbar-portrait.webp',
+    '/images/profile/iamyadunand_white_stroke.webp',
+    '/images/illustrations/codingdesk.webp',
+  ]);
   const images = new Set(showcase.flatMap(project => project.gallery.map(item => item.src)));
   for (const file of htmlFiles) {
     const entries = tags(source(file));
@@ -154,7 +202,8 @@ test('image previews cover every page and the lazy project galleries', () => {
     }
   }
   for (const src of images) {
-    assert(css.includes(`img[src="${src}"]:not([data-image-ready]){background-image:url(data:image/webp;base64,`), src);
+    const placeholder = `img[src="${src}"]:not([data-image-ready]){background-image:`;
+    assert.equal(css.includes(placeholder), !transparent.has(src), src);
   }
   for (const { image } of showcase) {
     assert(css.includes(`[data-project-preview]:has(>img[src="${image}"]){--glass-art:url(data:image/webp;base64,`), image);

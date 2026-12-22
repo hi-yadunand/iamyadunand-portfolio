@@ -45,7 +45,16 @@ export const boot = String.raw`(function () {
               (to.href === location.href || to.href === originalPageURL || (referrer && (referrer.href === to.href || referrer.href === intent.from))) &&
               (!kind || (kind.type !== "reload" && kind.type !== "back_forward"))) {
             h.classList.add("loaded");
-            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) h.setAttribute("data-site-enter", "");
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              // Resume the same collapse at its elapsed time, even on a slow load.
+              if (intent.menuHeight > 0) {
+                h.style.setProperty("--menu-start-height", intent.menuHeight + "px");
+                h.style.setProperty("--menu-delay", Math.min(0, intent.at - Date.now()) + "ms");
+                h.setAttribute("data-site-enter", "menu");
+              } else {
+                h.setAttribute("data-site-enter", "");
+              }
+            }
           }
         }
       } catch (e) {}

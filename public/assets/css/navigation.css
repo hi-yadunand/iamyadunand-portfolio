@@ -2,24 +2,41 @@ header[data-header], #site-menu {
   --unit: clamp(9px, .69444vw, 14px);
   --bar-height: clamp(50px, 5.4 * var(--unit), 72px);
   --nav-top: max(env(safe-area-inset-top), 2 * var(--unit));
-  --bar-width: clamp(18rem, 35em, 25rem);
-  --menu-width: min(60em, 100vw - 2rem);
+  --bar-width: clamp(18rem, 35 * var(--unit), 25rem);
+  --menu-width: min(60 * var(--unit), 100vw - 2rem);
   --nav-radius: var(--corner-panel);
   --nav-ease: cubic-bezier(.22, 1, .36, 1);
   --nav-bounce: cubic-bezier(.34, 1.56, .64, 1);
-  --nav-glass: blur(calc(1.8 * var(--unit))) saturate(.85);
-  --nav-line: #0000001a;
-  --nav-hover: #0000000d;
+  --nav-glass: blur(40px);
+  --nav-tint: rgb(255 255 255 / 50%);
+  --nav-line: rgb(26 26 26 / 10%);
+  --nav-hover: rgb(26 26 26 / 5%);
   position: fixed;
   inset: var(--nav-top) 0 auto;
   margin: 0 auto;
   font: 400 var(--unit)/1.2 var(--font-sans);
-  color: #000;
-  background: rgb(255 255 255 / 50%);
-  border-radius: var(--nav-radius);
+  color: #1a1a1a;
+  background: var(--nav-tint);
   -webkit-backdrop-filter: var(--nav-glass);
   backdrop-filter: var(--nav-glass);
-  box-shadow: 0 4px 20px rgb(0 0 0 / 8%);
+  border-radius: var(--nav-radius);
+}
+
+:root[data-theme="dark"] :is(header[data-header], #site-menu) {
+  --nav-tint: rgb(26 26 26 / 60%);
+  --nav-line: rgb(255 255 255 / 20%);
+  --nav-hover: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+/* A separate hairline follows the animated crop without moving the controls. */
+header[data-header]::before, #site-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--nav-line);
+  pointer-events: none;
 }
 
 @media (max-width: 1099px) {
@@ -76,6 +93,8 @@ html:has(#site-menu[open]) {
   height: auto;
   border-radius: 50%;
 }
+
+:root[data-theme="dark"] .nav-brand img { filter: invert(1); }
 
 .nav-toggle, .menu-close {
   position: absolute;
@@ -299,23 +318,85 @@ html:has(#site-menu[open]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root {
+    --menu-flow: .48s cubic-bezier(.26, .68, .22, 1);
+  }
+
+  /* Keep the edge aligned with the controls during a cross-page collapse. */
+  html[data-site-enter="menu"] header[data-header] {
+    --side-inset: calc((var(--menu-width) - var(--bar-width)) / 2);
+    width: var(--menu-width);
+    height: var(--menu-start-height);
+    animation: menu-collapse var(--menu-flow) var(--menu-delay) both;
+  }
+
+  @keyframes menu-collapse {
+    from { clip-path: inset(0 round var(--nav-radius)); }
+    to { clip-path: inset(0 var(--side-inset) calc(100% - var(--bar-height)) round var(--nav-radius)); }
+  }
+
+  html[data-site-enter="menu"] header[data-header]::before {
+    animation: menu-edge-in var(--menu-flow) var(--menu-delay) both;
+  }
+
+  @keyframes menu-edge-in {
+    to { inset: 0 var(--side-inset) calc(100% - var(--bar-height)); }
+  }
+
+  html[data-site-enter="menu"] header[data-header] :is(.nav-brand img, .nav-toggle) {
+    animation: menu-control-in var(--menu-flow) var(--menu-delay) both;
+  }
+
+  html[data-site-enter="menu"] header[data-header] .nav-toggle { --direction: -1; }
+
+  @keyframes menu-control-in {
+    from { translate: 0; }
+    to { translate: calc(var(--direction, 1) * var(--side-inset)); }
+  }
+
+  html[data-site-enter="menu"] header[data-header] .nav-icon i {
+    animation: menu-icon-close var(--menu-flow) var(--menu-delay) backwards;
+  }
+
+  @keyframes menu-icon-close {
+    from { transform: translateY(0) rotate(calc(var(--side) * -45deg)); }
+  }
+
+  html[data-site-enter="menu"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    pointer-events: none;
+    background: rgb(0 0 0 / 62%);
+    animation: menu-backdrop-out var(--menu-flow) var(--menu-delay) both;
+  }
+
+  @keyframes menu-backdrop-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
   .menu-preview > * {
     transition: transform .44s var(--nav-ease), visibility .44s;
   }
 
-  /* Collapse with a reverse bounce, then settle at the bar width. */
-  :root:not([data-menu-instant]) #site-menu {
-    transition: width .62s var(--nav-bounce), grid-template-rows .62s var(--nav-ease);
+  /* Keep the preview at its open size while the edges close around it. */
+  #site-menu .menu-grid { max-width: none; }
+
+  #site-menu {
+    transition: width var(--menu-flow), grid-template-rows var(--menu-flow);
   }
 
   /* Expand with a bounce, then settle at the full menu width. */
-  :root[data-menu-open]:not([data-menu-instant]) #site-menu {
+  :root[data-menu-open] #site-menu {
     transition: width .62s var(--nav-bounce), grid-template-rows .42s var(--nav-ease);
   }
 
-  :root:not([data-menu-instant]) #site-menu::backdrop {
-    transition: opacity .35s;
+  #site-menu::backdrop {
+    transition: opacity var(--menu-flow);
   }
+
   #site-menu .menu-grid {
     opacity: 0;
     transform: translateY(-6px);
@@ -327,7 +408,7 @@ html:has(#site-menu[open]) {
     transition: opacity .3s .12s, transform .3s .12s;
   }
 
-  .nav-icon i { transition: transform .36s cubic-bezier(.65, 0, .25, 1); }
+  .nav-icon i { transition: transform var(--menu-flow); }
 
   @starting-style {
     :root[data-menu-open] #site-menu[open] .nav-icon i {

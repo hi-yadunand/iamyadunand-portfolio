@@ -14,6 +14,8 @@ function Cover({ project, priority }) {
   if (project.device === "robot") return <RobotConcept />;
   return (
     <img className={styles.cover} src={project.cover} alt={project.coverAlt ?? ""}
+      srcSet={project.fullCover ? `${project.cover} 2400w, ${project.fullCover} 6000w` : undefined}
+      sizes={project.fullCover ? "(min-width: 1024px) 50vw, 100vw" : undefined}
       width="2400" height="1800" data-device={project.device}
       style={{ "--backdrop": project.backdrop }}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}

@@ -69,7 +69,6 @@ function bindMenu(menu, root, signal) {
     const open = root.hasAttribute('data-menu-open');
     if (open) {
       pendingExit = null;
-      root.removeAttribute('data-menu-instant');
       content.inert = false;
       toggle.ariaLabel = 'Close menu';
       if (!menu.open) {
@@ -82,7 +81,7 @@ function bindMenu(menu, root, signal) {
     if (!menu.open) return;
 
     // Keep the toggle usable during collapse, but disable the fading links.
-    const exit = !root.hasAttribute('data-menu-instant') && menu.getAnimations()
+    const exit = menu.getAnimations()
       .find(animation => animation.transitionProperty === 'grid-template-rows');
     if (!exit) return menu.close();
 
@@ -101,18 +100,10 @@ function bindMenu(menu, root, signal) {
   }
 
   menu.addEventListener('click', event => {
-    if (event.target === menu) {
-      const { left, top, right, bottom } = menu.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismiss();
-      return;
-    }
-    // Internal navigation already has its own page transition.
-    const link = event.target.closest('a[href]');
-    if (link?.origin === location.origin && !event.defaultPrevented &&
-        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      root.setAttribute('data-menu-instant', '');
-    }
-  }, { capture: true, signal });
+    if (event.target !== menu) return;
+    const { left, top, right, bottom } = menu.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismiss();
+  }, { signal });
 
   menu.addEventListener('cancel', event => {
     event.preventDefault();

@@ -12,7 +12,7 @@ function NavBar({ expanded = false }) {
   return (
     <div className="nav-bar">
       <a href="/" className="nav-brand" aria-label="Yadunand Pavithran, home">
-        <img src="/images/profile/navbar-portrait.png" width="32" height="32" alt="" />
+        <img src="/images/profile/navbar-portrait.webp" width="32" height="32" alt="" />
         <span>Yadunand Pavithran</span>
       </a>
       <button className={expanded ? "menu-close" : "nav-toggle"} type="button" data-menu-toggle=""

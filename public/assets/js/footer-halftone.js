@@ -23,15 +23,11 @@ function grainTile(alpha) {
     pixels.data[i + 3] = Math.round(Math.random() * 255 * alpha);
   }
   grain.putImageData(pixels, 0, 0);
-  return `url("${tile.toDataURL()}")`;
+  return `url("${tile.toDataURL("image/webp", 1)}")`;
 }
 
 function addGrain() {
   const grain = grainTile(1);
   if (!grain) return;
   footer.style.setProperty("--footer-grain", grain);
-  // The elastic stretch below the footer repeats the same grain as its surface.
-  // Bake the footer's 4% overlay opacity into these tile pixels.
-  const edge = grainTile(0.04);
-  if (edge) document.documentElement.style.setProperty("--footer-grain-edge", edge);
 }

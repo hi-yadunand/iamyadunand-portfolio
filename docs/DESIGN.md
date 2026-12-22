@@ -125,10 +125,10 @@ the first frame is ready.
 
 Images reserve their space with width and height attributes or a fixed crop.
 The static export creates a stylesheet of tiny blurred WebP previews from
-`public/images`. Each preview fills the image box until the full image loads.
-Images sharpen on first entry into view, including lazy gallery screenshots.
-Reduced motion skips the transition. Keep the dimensions in the project data
-in sync with replacement images.
+`public/images`. Each preview is centered and never tiles. Transparent
+images skip the preview so a second copy cannot show through. Full images
+stay sharp once loaded, including cache hits and lazy gallery screenshots.
+Keep the dimensions in the project data in sync with replacement images.
 
 Internal links retain their arrival fade. Repeat visits in the same session
 and reduced-motion visitors skip the skeleton. A 1.5-second timeout releases
@@ -151,8 +151,10 @@ The new palette expands from the pointer coordinates to the farthest viewport
 corner. Keyboard activation uses the button center. Visitors who prefer
 reduced motion or lack View Transitions support see an immediate change.
 
-The dark page background is `#111111`. Both themes use `#D73F1B` for orange
-accents, the same frosted glass navigation and the `#0f0f0e` footer surface.
+The navbar is transparent. Its one-pixel outline, portrait, name and menu
+icon adapt to the section behind them using difference blending. Opening
+the menu dims the page and blurs the content beneath the expanded panel.
+The favicon retains its original white circle in a lossless WebP.
 The theme selector slides its highlight independently of the circular reveal.
 
 The homepage title uses the selected palette over the Waves hero.
@@ -200,10 +202,19 @@ viewport height, it expands over the next 48% of a viewport of scroll travel.
 Its corners flatten as it reaches full width. Reduced motion keeps both sections
 at full width in normal flow.
 
-About trails while Recent work rises over it. Workflow trails while Project
-notes rises over it. In both joins the next section moves its content in from
-a little lower and ends at its normal position. Reduced motion keeps both
-sections in normal flow.
+About trails while Recent work rises over it. Recent work trails while Code
+and Thrive rises over it. Workflow trails while Project notes rises over it.
+At the end of Work, extra space separates the reel from the footer call to
+action. The last project slide trails while the call to action rises over it.
+In each join the next section is painted above the trailing one. About,
+Workflow and the Work ending also move the next section's content in from a
+little lower and end at their normal positions; Code and Thrive slides its
+content in on entry. Reduced motion keeps the sections in normal flow.
+
+Inside the Recent work cards, each project image shifts from -9% to 9% of its
+height against the card as the card crosses the viewport. The image stays
+scaled at 1.2 so the frame stays covered at both ends. Other content images
+keep the 5% travel.
 
 ## Home project notes
 
@@ -211,7 +222,7 @@ A–09 adapts the accordion from the supplied ICOMAT homepage. All five
 project names stay visible. Each note opens over the first 40% of its
 scroll interval and stays open for the remaining 60%. The previous note
 closes as the next opens. Scrolling back reverses the line reveals,
-card highlights and expanding orange glow. The section uses one ScrollTrigger
+card highlights and expanding orange glow. The accordion uses one ScrollTrigger
 with 220 ms of smoothing and measures each note's height separately.
 
 The background follows the reference's radial gradient with burnt orange
@@ -219,6 +230,11 @@ The background follows the reference's radial gradient with burnt orange
 white center grows during the last 30%. A separate white highlight travels
 up each opening card and fades in place as the card closes. On desktop the
 cards blur the gradient behind them.
+
+The homepage continues that glow into “Let's create what's next.” As the
+top of the call to action moves from the bottom of the viewport to the
+center, both sides of the boundary fade to white. The panel stays white
+in both themes. Reduced motion uses a static blend at the end of the notes.
 
 Clicking a project name or focusing it with the keyboard moves to the
 middle of its reading interval. All notes appear in full when JavaScript

@@ -172,9 +172,10 @@ shared module fails. Transition completion or cancellation clears native state.
 
 ## Elastic scrolling and project dismissal
 
-`app/site/elastic-scroll.js` moves the page content at the top and the footer
-area at the bottom. Wheel input, touch and background drags share the same
-spring. The page stays still while a project dialog is open.
+`app/site/elastic-scroll.js` moves only an open project dialog at its edge.
+Page tops and footers do not stretch on any route. Wheel input inside the
+dialog and touch use the same spring. The page stays still while a project
+dialog is open.
 
 At the last image, start a fresh downward scroll or swipe up to close the
 project. The gallery and bold text follow the same spring. A short pull

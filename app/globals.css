@@ -49,10 +49,15 @@
 @media (prefers-reduced-motion: no-preference) {
   html.lenis { overscroll-behavior-y: none; }
 
-  :is(.project-mockup, .record-grid__image, .hover-reel__preview img,
+  :is(.record-grid__image, .hover-reel__preview img,
       .portfolio-cta__link img, [data-process] img) {
     /* Cover the frame at both ends of the 5% vertical travel. */
     scale: 1.11;
+  }
+
+  .project-mockup {
+    /* Cover the frame at both ends of the 9% vertical travel. */
+    scale: 1.2;
   }
 
   :is(.project-mockup, .project-robot__body, .record-grid__image, .hover-reel__preview img,

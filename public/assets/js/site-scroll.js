@@ -93,7 +93,7 @@ function animateImages(gsap, images) {
     const trigger = image.closest("[data-swap-img]") ? image.closest("[data-swap]")
       : image.closest("[data-process-img]") ? image.closest("[data-process]")
       : image.parentElement;
-    const travel = image.matches(".code-thrive-highlight__image, .workflow__device") ? 9 : 5;
+    const travel = image.matches(".code-thrive-highlight__image, .workflow__device, .project-mockup") ? 9 : 5;
     gsap.fromTo(image, { "--image-offset": `-${travel}%` }, {
       "--image-offset": `${travel}%`,
       ease: "none",
@@ -163,7 +163,7 @@ function measureNoteLines(paragraph) {
   });
 }
 
-function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
+function animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta) {
   const cards = [...section.querySelectorAll(".project-note")];
   if (cards.length < 2) return;
   const buttons = cards.map(card => card.querySelector("button"));
@@ -208,6 +208,7 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   function render() {
     const travel = position.progress * pass;
     section.style.setProperty("--spread", position.progress);
+    cta?.style.setProperty("--spread", position.progress);
     section.style.setProperty("--progress", Math.min(1, travel / cards.length));
     // Center the first reading interval at the pin, regardless of note count.
     const time = Math.max(0, firstRest + (travel - 1) / pinned * (duration - firstRest));
@@ -263,6 +264,7 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
     controller.abort();
     restoreText();
     section.removeAttribute("data-tracked");
+    cta?.style.removeProperty("--spread");
     for (const name of ["--count", "--progress", "--spread"]) section.style.removeProperty(name);
     cards.forEach((card, index) => {
       card.style.removeProperty("--open");
@@ -273,6 +275,14 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
       copies[index].parentElement.removeAttribute("aria-hidden");
     });
   };
+}
+
+function fadeNotesToWhite(gsap, notes, cta) {
+  gsap.fromTo([notes, cta], { "--notes-fade": 0 }, {
+    "--notes-fade": 1,
+    ease: "none",
+    scrollTrigger: { trigger: cta, start: "top bottom", end: "top center", scrub: 1 },
+  });
 }
 
 function animateSectionJoin(gsap, previous, next, stage = next.querySelector(".project-notes__stage")) {
@@ -318,7 +328,16 @@ function animateRecordEntry(gsap, outgoing, panel, trigger, frame) {
 }
 
 function animateFooter(gsap, backdrop) {
-  // The footer sticks to the viewport, so measure the moving white edge instead.
+  // Measure the untransformed footer so its layers can move independently.
+  const footer = document.querySelector("[data-profile-footer]");
+  if (footer) {
+    gsap.fromTo(footer, { "--footer-progress": 0 }, {
+      "--footer-progress": 1,
+      ease: "none",
+      scrollTrigger: { trigger: footer, start: "top bottom", end: "bottom bottom", scrub: true },
+    });
+  }
+
   gsap.fromTo(backdrop, { "--footer-reveal": 0 }, {
     "--footer-reveal": 1,
     ease: "sine.inOut",
@@ -490,19 +509,13 @@ function initPageDrag(lenis, motion, signal, reel) {
     drag.lastY = event.clientY;
     drag.time = event.timeStamp;
     const target = drag.top + distance;
-    const excess = target < 0 ? target : target > lenis.limit ? target - lenis.limit : 0;
-    if (excess || drag.excess) {
-      document.dispatchEvent(new CustomEvent("portfolio:edge-drag", { detail: excess }));
-      drag.excess = excess;
-    }
     lenis.scrollTo(target, { programmatic: false, lerp: DRAG_LERP, immediate: motion.matches });
   }, { signal });
 
   function release(event) {
     if (!drag || drag.id !== event.pointerId) return;
-    const { top, inReel, speed, time, excess } = drag;
+    const { top, inReel, speed, time } = drag;
     drag = null;
-    if (excess) document.dispatchEvent(new CustomEvent("portfolio:edge-drag", { detail: 0 }));
     if (!moved) return;
     if (inReel) reel.removeAttribute("data-dragging");
     if (lenis.isStopped || motion.matches || event.type !== "pointerup") return;
@@ -820,8 +833,12 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const notes = document.querySelector(".project-notes");
   if (notes) {
     const media = gsap.matchMedia();
+    const cta = document.querySelector(".portfolio-cta");
     media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
-      animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
+      animateProjectNotes(notes, gsap, ScrollTrigger, lenis, cta));
+    if (cta) {
+      media.add("(prefers-reduced-motion: no-preference)", () => fadeNotesToWhite(gsap, notes, cta));
+    }
     const workflowSection = document.querySelector(".workflow");
     if (workflowSection) {
       media.add("(prefers-reduced-motion: no-preference)", () =>
@@ -839,10 +856,28 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
+  const codeThrive = document.querySelector(".record-transition__outgoing");
+  if (recentWork && codeThrive) {
+    const media = gsap.matchMedia();
+    // Code and Thrive already slides its own content in on entry.
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      animateSectionJoin(gsap, recentWork, codeThrive, null));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
   const backdrop = document.querySelector("[data-footer-backdrop]");
   if (backdrop) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => animateFooter(gsap, backdrop));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  const lastWorkSlide = projectReel?.lastElementChild;
+  const workCta = backdrop?.querySelector(".portfolio-cta__scene");
+  if (lastWorkSlide && backdrop) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      animateSectionJoin(gsap, lastWorkSlide, backdrop, workCta));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
@@ -911,7 +946,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     });
     entryAnimation.finished.catch(() => {});
   };
-  const leave = (url) => {
+  const leave = (url, menu) => {
     navigating = true;
     pendingURL = url;
     finishInitialAlignment();
@@ -923,15 +958,17 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const navigate = () => {
       if (!navigating || signal.aborted) return;
       try {
-        sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ to: url.href, from: location.href, at: Date.now() }));
+        sessionStorage.setItem(ENTRY_KEY, JSON.stringify({
+          to: url.href, from: location.href, at: Date.now(), menuHeight: menu?.offsetHeight,
+        }));
       } catch { /* Navigation also works when storage is unavailable. */ }
       try { location.assign(url.href); } catch { resetExit(); return; }
       // Recovery only: never wait on this timer before navigating. It avoids a
       // frozen source document if navigation is cancelled or fails.
       recovery = setTimeout(resetExit, 1800);
     };
-    if (root.hasAttribute("data-native-page-transitions")) {
-      // Navigation begins now; the browser animates both documents together.
+    if (menu || root.hasAttribute("data-native-page-transitions")) {
+      // Menu links start loading immediately, even without native transitions.
       navigate();
       return;
     }
@@ -1025,7 +1062,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     if (!htmlPage || link.hasAttribute("data-no-transition") || motion.matches ||
         (!root.hasAttribute("data-native-page-transitions") && !document.body.animate)) return;
     event.preventDefault();
-    if (!navigating) leave(url);
+    if (!navigating) leave(url, link.closest("#site-menu"));
   }, { signal });
 
   document.addEventListener("keydown", (event) => {
@@ -1104,14 +1141,16 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   runtime = { lenis, requestRefresh };
   requestRefresh();
   // The fallback entrance is self-contained CSS, including if this module fails.
-  const arrivalAnimationName = "site-page-arrive";
+  const menuArrival = root.getAttribute("data-site-enter") === "menu";
+  const arrivalElement = menuArrival ? document.querySelector("[data-header]") : document.body;
+  const arrivalAnimationName = menuArrival ? "menu-collapse" : "site-page-arrive";
   const clearArrival = () => root.removeAttribute("data-site-enter");
   document.addEventListener("animationend", (event) => {
-    if (event.target === document.body && event.animationName === arrivalAnimationName) clearArrival();
+    if (event.target === arrivalElement && event.animationName === arrivalAnimationName) clearArrival();
   }, { signal });
   // The module can execute after the CSS entrance has already finished.
-  if (root.hasAttribute("data-site-enter") && document.body.getAnimations) {
-    const arrival = document.body.getAnimations().find((animation) => animation.animationName === arrivalAnimationName);
+  if (root.hasAttribute("data-site-enter") && arrivalElement?.getAnimations) {
+    const arrival = arrivalElement.getAnimations().find((animation) => animation.animationName === arrivalAnimationName);
     if (arrival) arrival.finished.then(clearArrival, clearArrival);
     else clearArrival();
   }

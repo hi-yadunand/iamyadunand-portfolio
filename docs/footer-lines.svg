@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 624" preserveAspectRatio="none">
+  <defs>
+    <path id="line" d="M-10 -110 C310 105 542 -45 735 -228 S1095 -520 1450 -378" fill="none" stroke="#ffae67" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <g id="four">
+      <use href="#line"/>
+      <use href="#line" y="18"/>
+      <use href="#line" y="36"/>
+      <use href="#line" y="54"/>
+    </g>
+    <g id="sixteen">
+      <use href="#four"/>
+      <use href="#four" y="72"/>
+      <use href="#four" y="144"/>
+      <use href="#four" y="216"/>
+    </g>
+  </defs>
+  <use href="#sixteen"/>
+  <use href="#sixteen" y="288"/>
+  <use href="#sixteen" y="576"/>
+  <use href="#sixteen" y="864"/>
+</svg>

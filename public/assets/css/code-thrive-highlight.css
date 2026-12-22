@@ -35,6 +35,7 @@
 [data-record-transition-active] {
   --record-dim: 0;
   position: relative;
+  z-index: 2;
   isolation: isolate;
   overflow: clip;
   background: var(--color-page);

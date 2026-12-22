@@ -1,10 +1,12 @@
+import { GithubIcon, LinkedinIcon, NewTwitterIcon } from "@hugeicons/core-free-icons";
+import Icon from "../../components/Icon";
 import { ThemeSwitcher } from "./theme-switcher";
 import { ButtonLabel } from "./button-label";
 
 export const socials = [
-  { label: "GitHub", href: "https://github.com/hi-yadunand" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/yadunand-pavithran/" },
-  { label: "X", href: "https://x.com/hi_yadunand" },
+  { label: "GitHub", icon: GithubIcon, href: "https://github.com/hi-yadunand" },
+  { label: "LinkedIn", icon: LinkedinIcon, href: "https://www.linkedin.com/in/yadunand-pavithran/" },
+  { label: "X", icon: NewTwitterIcon, href: "https://x.com/hi_yadunand" },
 ];
 
 export function FooterCallToAction({ projectsHref }) {
@@ -12,14 +14,14 @@ export function FooterCallToAction({ projectsHref }) {
     <section className="portfolio-cta" data-footer-backdrop="" aria-labelledby="footer-cta-title">
       <div className="portfolio-cta__scene">
         <p className="label text-signal">Have an idea?</p>
-        <h2 id="footer-cta-title" className="display">Let's create what's next.</h2>
+        <h2 id="footer-cta-title" className="display">Let's create<br />what's next.</h2>
         <div className="portfolio-cta__links">
           <a href="/contact#brief" className="portfolio-cta__link">
-            <img src="/images/illustrations/letscode.jpg" alt="" width="3000" height="1816" loading="lazy" decoding="async" />
+            <img src="/images/illustrations/letscode.webp" alt="" width="3000" height="1816" loading="lazy" decoding="async" />
             <span className="btn btn-solid"><ButtonLabel>Start a conversation</ButtonLabel></span>
           </a>
           <a href={projectsHref} className="portfolio-cta__link">
-            <img src="/images/mockups/zappo.webp" alt="" width="720" height="480" loading="lazy" decoding="async" />
+            <img src="/images/mockups/zappo.webp" alt="" width="2400" height="1800" loading="lazy" decoding="async" />
             <span className="btn btn-work"><ButtonLabel>Explore my work</ButtonLabel></span>
           </a>
         </div>
@@ -30,9 +32,12 @@ export function FooterCallToAction({ projectsHref }) {
 
 export function PortfolioFooter({ showThemeSwitcher }) {
   return (
-    <footer data-profile-footer="" className="overflow-hidden">
+    <footer data-profile-footer="">
+      <div className="portfolio-footer__background" aria-hidden="true" />
       <div className="portfolio-footer__content">
-        <a href="/" className="portfolio-footer__mark" aria-label="Yadunand Pavithran, home">YP</a>
+        <a href="/" className="portfolio-footer__mark" aria-label="Yadunand Pavithran, home">
+          <img src="/images/profile/iamyadunand_white_stroke.webp" width="384" height="384" alt="" loading="lazy" decoding="async" />
+        </a>
         <p className="portfolio-footer__wordmark">
           <a href="mailto:yadunandpavithran05@gmail.com" className="portfolio-footer__talk-link">
             <span className="portfolio-footer__talk-text">Let's talk</span>
@@ -51,10 +56,13 @@ export function PortfolioFooter({ showThemeSwitcher }) {
           <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
         </div>
         <div className="portfolio-footer__legal">
+          <p>Legal</p>
           <a href="/privacy">Privacy Policy</a>
           <div className="portfolio-footer__socials">
-            {socials.map(({ label, href }) => (
-              <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+            {socials.map(({ label, href, icon }) => (
+              <a key={href} href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
+                <Icon icon={icon} size={18} strokeWidth={1.8} />
+              </a>
             ))}
           </div>
         </div>

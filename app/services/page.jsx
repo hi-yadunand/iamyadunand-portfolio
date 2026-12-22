@@ -19,7 +19,7 @@ export default function ServicesPage() {
         >
           <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:aspect-[21/9]">
             <div data-parallax="8" className="absolute inset-0">
-              <img src="/images/illustrations/letscode.jpg" sizes="100vw" alt="Person working at a laptop under purple lighting" width="3000" height="1816" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
+              <img src="/images/illustrations/letscode.webp" sizes="100vw" alt="Person working at a laptop under purple lighting" width="3000" height="1816" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
             </div>
           </div>
         </PageIntro>

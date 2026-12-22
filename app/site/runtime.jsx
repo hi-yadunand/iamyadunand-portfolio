@@ -2,47 +2,22 @@
 
 import { useEffect } from "react";
 import { attachPressFeedback, attachServiceHighlight } from "./interactions";
-import { attachElasticScroll } from "./elastic-scroll";
 
 export function SiteRuntime({ scripts }) {
-  useEffect(attachElasticScroll, []);
   useEffect(attachPressFeedback, []);
   useEffect(attachServiceHighlight, []);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Lazy images can finish far below the viewport. Sharpen once, on entry.
-    const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        target.removeAttribute("data-blur-pending");
-        if (!reducedMotion.matches) {
-          target.animate([{ filter: "blur(12px)" }, { filter: "none" }], {
-            duration: 650, easing: "cubic-bezier(.22, 1, .36, 1)",
-          });
-        }
-      }
-    });
-
-    function ready(image) {
-      image.setAttribute("data-image-ready", "");
-      image.toggleAttribute("data-blur-pending", !reducedMotion.matches);
-      if (!reducedMotion.matches) observer.observe(image);
-    }
-
+    // Remove the preview as soon as the full image loads, including cache hits.
     function onLoad({ target }) {
-      if (target instanceof HTMLImageElement) ready(target);
+      if (target instanceof HTMLImageElement) target.setAttribute("data-image-ready", "");
     }
 
     document.addEventListener("load", onLoad, true);
     for (const image of document.images) {
-      if (image.complete && image.naturalWidth) ready(image);
+      if (image.complete && image.naturalWidth) image.setAttribute("data-image-ready", "");
     }
-    return () => {
-      document.removeEventListener("load", onLoad, true);
-      observer.disconnect();
-    };
+    return () => document.removeEventListener("load", onLoad, true);
   }, []);
 
   useEffect(() => {
@@ -52,6 +27,8 @@ export function SiteRuntime({ scripts }) {
     // React hydrates so their mutations cannot invalidate server-rendered HTML.
     const loader = document.querySelector("[data-preloader]");
     const showingSkeleton = loader && getComputedStyle(loader).display !== "none";
+    const menuCollapse = document.querySelector('html[data-site-enter="menu"] [data-header]')
+      ?.getAnimations().find(animation => animation.animationName === "menu-collapse");
     for (const { src, integrity, crossOrigin, data, afterPreloader } of scripts) {
       const script = document.createElement("script");
       script.type = "module";
@@ -61,11 +38,14 @@ export function SiteRuntime({ scripts }) {
       if (integrity) script.integrity = integrity;
       if (crossOrigin) script.crossOrigin = crossOrigin;
       if (data) script.setAttribute("data-cf-beacon", data);
-      // Shader compilation can block the first frames of the crossfade.
+      // Keep shader compilation out of the loader and menu transitions.
+      const start = () => document.head.append(script);
       if (afterPreloader && showingSkeleton) {
-        document.addEventListener("portfolio:preloader-complete", () => document.head.append(script), { once: true });
+        document.addEventListener("portfolio:preloader-complete", start, { once: true });
+      } else if (afterPreloader && menuCollapse) {
+        menuCollapse.finished.then(start, start);
       } else {
-        document.head.append(script);
+        start();
       }
     }
   }, [scripts]);
