@@ -1,5 +1,6 @@
 import { ButtonLabel } from "./button-label";
 import { socials } from "./footer";
+import { NavigationGlass } from "./navigation-glass";
 
 const links = [
   { page: "home", href: "/", label: "Home" },
@@ -28,10 +29,12 @@ export function SiteHeader({ page }) {
   return (
     <>
       <header data-header="">
+        <NavigationGlass />
         <NavBar />
       </header>
 
       <dialog id="site-menu" data-menu="" data-lenis-prevent="" aria-label="Site menu">
+        <NavigationGlass />
         <NavBar expanded />
         <div className="menu-content">
           <div className="menu-grid">

@@ -57,6 +57,15 @@ test('The record shows 2+ years and counts every listed project once', () => {
   assert.equal(values[1][1], `<span data-count="${total}">${total}</span>`);
 });
 
+test('The record sits below How I work and above Project notes', () => {
+  const home = source('index.html');
+  const order = ['code-thrive-highlight-title', 'all-projects-title', 'workflow-title', 'record-title', 'project-notes-heading']
+    .map(id => home.indexOf(`id="${id}"`));
+  assert(order.every(index => index > 0));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert(!home.includes('data-record-transition'));
+});
+
 test('How I work renders readable steps and continuous static ribbons before scripts load', () => {
   const home = source('index.html');
   const section = home.match(/<section aria-labelledby="workflow-title"[\s\S]*?<\/section>/)[0];

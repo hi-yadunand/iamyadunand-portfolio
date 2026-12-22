@@ -32,48 +32,13 @@
   }
 }
 
-[data-record-transition-active] {
-  --record-dim: 0;
+/* Paint Code and Thrive above Recent work while both sections join. */
+[data-code-thrive] {
   position: relative;
   z-index: 2;
   isolation: isolate;
   overflow: clip;
   background: var(--color-page);
-}
-
-/* Dim the whole transition area, including the page edge around the shrinking section. */
-[data-record-transition-active]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: #000;
-  opacity: var(--record-dim);
-  pointer-events: none;
-}
-
-[data-record-transition-active] .record-transition__outgoing {
-  position: sticky;
-  top: var(--record-transition-pin-top, 0px);
-  /* Scale around the visible portion even when the service list is taller than the screen. */
-  transform-origin: 50% calc(50dvh - var(--record-transition-pin-top, 0px));
-  min-height: 100dvh;
-  padding-bottom: clamp(4.5rem, 10svh, 8rem);
-  background: var(--color-page);
-}
-
-[data-record-transition-active] .record-transition__incoming {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-  /* Reserve scroll travel while Services holds at the bottom of its content. */
-  margin-top: clamp(5rem, 18svh, 10rem);
-}
-
-[data-record-transition-active] .record-transition__incoming > section {
-  min-height: 100dvh;
-  margin-top: 0;
-  pointer-events: auto;
 }
 
 [data-theme="dark"] .code-thrive-highlight__frame {

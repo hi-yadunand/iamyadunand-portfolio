@@ -1,4 +1,6 @@
 .project-index {
+  position: relative;
+  z-index: 3;
   min-height: 100dvh;
   overflow-x: clip;
   background: var(--color-page);

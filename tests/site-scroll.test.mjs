@@ -257,8 +257,7 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   gsap.to = (target, options) => ({
     progress(value) { target.progress = value; options.onUpdate(); },
   });
-  const cta = styled();
-  const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta);
+  const cleanup = context.animateProjectNotes(section, gsap, ScrollTrigger, lenis);
   assert.equal(trigger.start, 'top bottom');
   assert.equal(trigger.end, 'bottom top');
   assert(trigger.scrub > 0);
@@ -271,7 +270,6 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   const amounts = () => cards.map(card => +card.style['--open'].toFixed(3));
   trigger.animation.progress(1 / 6);
   assert.equal(section.style['--progress'], 0.2);
-  assert.equal(section.style['--spread'], 1 / 6);
   assert.deepEqual(amounts(), [1, 0, 0, 0, 0]);
   seek(0.2);
   assert.deepEqual(amounts(), [0.5, 0, 0, 0, 0]);
@@ -296,12 +294,10 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   }
   cards[0].copy.offsetHeight = 150;
   trigger.onRefresh({ progress: 1 });
-  assert.equal(cta.style['--spread'], 1);
   assert.equal(cards[0].style['--copy-height'], '150px');
   assert.deepEqual(amounts(), [0, 0, 0, 0, 1]);
   cards[3].button.fire('click');
   trigger.animation.progress((lenis.calls.at(-1).value - 100) / 6000);
-  assert.equal(cta.style['--spread'], section.style['--spread']);
   assert.deepEqual(amounts(), [0, 0, 0, 1, 0]);
   cards[1].button.matches = () => true;
   cards[1].button.fire('focus');
@@ -310,8 +306,6 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   assert.equal(lenis.calls.at(-1).options.immediate, true);
   cleanup();
   assert.equal(section.hasAttribute('data-tracked'), false);
-  assert.equal(section.style['--spread'], undefined);
-  assert.equal(cta.style['--spread'], undefined);
   assert(cards.every(card => card.style['--copy-height'] === undefined));
   assert(cards.every(card => card.style['--open'] === undefined && card.style['--glow'] === undefined));
   assert(cards.every(card => card.button.disabled && card.button.getAttribute('aria-expanded') === 'true'));
@@ -336,66 +330,50 @@ test('All projects stays full width while its content zooms in on entry', () => 
   assert.equal(to.scrollTrigger.scrub, true);
 });
 
-test('the previous section shrinks as the record slides up at full width', () => {
-  const { context, gsap, win } = fixture();
-  const panel = new Node();
-  panel.firstElementChild = new Node();
-  const tweens = [];
-  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
-  win.getComputedStyle = () => ({ paddingTop: '28px' });
-  const incoming = new Node();
-  const outgoing = new Node();
-  const transition = new Node();
-  context.animateRecordEntry(gsap, outgoing, panel, incoming, transition);
-  assert.equal(tweens.length, 3);
-  const [previous, dim, content] = tweens;
-  assert.equal(previous.target, outgoing);
-  assert.equal(previous.from.scale, 1);
-  assert.equal(previous.to.scale, 0.84);
-  assert.equal(previous.to.scrollTrigger.trigger, incoming);
-  assert.equal(previous.to.scrollTrigger.start, 'top bottom');
-  assert.equal(previous.to.scrollTrigger.end, 'top top');
-  assert.equal(previous.to.scrollTrigger.scrub, true);
-  assert.equal(dim.target, transition);
-  assert.equal(dim.from['--record-dim'], 0);
-  assert.equal(dim.to['--record-dim'], 0.55);
-  assert.equal(dim.to.scrollTrigger.trigger, incoming);
-  assert.equal(dim.to.scrollTrigger.start, 'top bottom');
-  assert.equal(dim.to.scrollTrigger.end, 'top top');
-  assert.equal(dim.to.scrollTrigger.scrub, true);
-  assert.equal(content.target, panel.firstElementChild);
-  assert.equal(content.from.y(), 21);
-  assert.equal(content.to.y(), -21);
-  assert.equal(content.to.scrollTrigger.trigger, incoming);
-  assert.equal(content.to.scrollTrigger.scrub, true);
-  assert.equal(content.to.scrollTrigger.end, 'bottom top');
-});
-
-test('the workflow trails behind Project notes as it rises', () => {
+test('How I work trails behind The record as it rises', () => {
   const { context, gsap, win } = fixture();
   const workflow = new Node();
-  const notes = new Node();
-  const stage = new Node();
-  notes.querySelector = selector => (selector === '.project-notes__stage' ? stage : null);
+  const record = new Node();
+  const shell = new Node();
+  record.firstElementChild = shell;
   const tweens = [];
   gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
-  context.animateSectionJoin(gsap, workflow, notes);
+  context.animateSectionJoin(gsap, workflow, record, record.firstElementChild);
   assert.equal(tweens.length, 2);
   const [trail, content] = tweens;
   assert.equal(trail.target, workflow);
   assert.equal(trail.from.y, 0);
   assert.equal(trail.to.y(), win.innerHeight * 0.18);
-  assert.equal(trail.to.scrollTrigger.trigger, notes);
+  assert.equal(trail.to.scrollTrigger.trigger, record);
   assert.equal(trail.to.scrollTrigger.start, 'top bottom');
   assert.equal(trail.to.scrollTrigger.end, 'top top');
   assert.equal(trail.to.scrollTrigger.scrub, true);
-  assert.equal(content.target, stage);
+  assert.equal(content.target, shell);
   assert.equal(content.from.y(), win.innerHeight * 0.12);
   assert.equal(content.to.y, 0);
-  assert.equal(content.to.scrollTrigger.trigger, notes);
+  assert.equal(content.to.scrollTrigger.trigger, record);
   assert.equal(content.to.scrollTrigger.start, 'top bottom');
   assert.equal(content.to.scrollTrigger.end, 'top top');
   assert.equal(content.to.scrollTrigger.scrub, true);
+});
+
+
+test('Code and Thrive trails behind All projects as it rises', () => {
+  const { context, gsap, win } = fixture();
+  const codeThrive = new Node();
+  const index = new Node();
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateSectionJoin(gsap, codeThrive, index, null);
+  assert.equal(tweens.length, 1);
+  const [trail] = tweens;
+  assert.equal(trail.target, codeThrive);
+  assert.equal(trail.from.y, 0);
+  assert.equal(trail.to.y(), win.innerHeight * 0.18);
+  assert.equal(trail.to.scrollTrigger.trigger, index);
+  assert.equal(trail.to.scrollTrigger.start, 'top bottom');
+  assert.equal(trail.to.scrollTrigger.end, 'top top');
+  assert.equal(trail.to.scrollTrigger.scrub, true);
 });
 
 test('the about section trails behind Recent work as it rises', () => {
@@ -467,21 +445,29 @@ test('Recent work mockups travel 9% inside their frames as the cards scroll', ()
   assert.equal(standard.to['--image-offset'], '5%');
 });
 
-test('the homepage fades both sides of the Project notes boundary to white as the CTA enters', () => {
+test('The record and Project notes change background color together as they scroll', () => {
   const { context, gsap } = fixture();
-  const notes = new Node(), cta = new Node();
+  const record = new Node();
+  const notes = new Node();
   let tween;
-  gsap.fromTo = (targets, from, to) => { tween = { targets, from, to }; };
-  context.fadeNotesToWhite(gsap, notes, cta);
-  assert.deepEqual([...tween.targets], [notes, cta]);
-  assert.equal(tween.from['--notes-fade'], 0);
-  assert.equal(tween.to['--notes-fade'], 1);
+  gsap.fromTo = (target, from, to) => { tween = { target, from, to }; };
+  context.animateNotesColor(gsap, record, notes);
+  assert.equal(tween.target.length, 2);
+  assert.equal(tween.target[0], record);
+  assert.equal(tween.target[1], notes);
+  assert.equal(tween.from.backgroundColor, '#080808');
+  assert.equal(tween.to.backgroundColor, '#993f08');
   assert.equal(tween.to.ease, 'none');
   const { scrollTrigger } = tween.to;
-  assert.equal(scrollTrigger.trigger, cta);
+  assert.equal(scrollTrigger.trigger, record);
+  assert.equal(scrollTrigger.endTrigger, notes);
   assert.equal(scrollTrigger.start, 'top bottom');
-  assert.equal(scrollTrigger.end, 'top center');
+  assert.equal(scrollTrigger.end, 'bottom bottom');
   assert.equal(scrollTrigger.scrub, 1);
+  const only = new Node();
+  context.animateNotesColor(gsap, null, only);
+  assert.equal(tween.target, only);
+  assert.equal(tween.to.scrollTrigger.trigger, only);
 });
 
 test('the last Work slide trails behind the call to action as it rises', () => {

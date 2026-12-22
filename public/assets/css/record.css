@@ -1,3 +1,8 @@
+/* Start at the same base color as Project notes so the join has no step. */
+[data-record-parallax] {
+  background: #080808;
+}
+
 [data-theme="dark"] [data-record-parallax] {
   --color-ink: var(--color-page);
   --color-paper: #fff;

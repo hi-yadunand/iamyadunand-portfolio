@@ -151,9 +151,18 @@ The new palette expands from the pointer coordinates to the farthest viewport
 corner. Keyboard activation uses the button center. Visitors who prefer
 reduced motion or lack View Transitions support see an immediate change.
 
-The navbar is transparent. Its one-pixel outline, portrait, name and menu
-icon adapt to the section behind them using difference blending. Opening
-the menu dims the page and blurs the content beneath the expanded panel.
+The compact navbar and expanded menu share a translucent tint, 40px
+backdrop blur and a one-pixel edge inspired by [Sunday](https://www.sunday.ai/).
+The edge is 10% charcoal in light mode and 20% white in dark mode.
+Opening the menu also dims the page.
+
+The [Liquid Glass](https://github.com/bilalgursen/liquid-glass) renderer
+adds light and refraction behind the controls. Its three source files and
+MIT license live in `components/liquid-glass`. Two multiline patterns in
+`dom-snapshot.ts` use ES2017-compatible character classes. The renderer
+loads after the opening animation. CSS keeps the frosted glass visible
+while it loads and on devices without WebGL2.
+
 The favicon retains its original white circle in a lossless WebP.
 The theme selector slides its highlight independently of the circular reveal.
 
@@ -196,20 +205,22 @@ validation details.
 
 ## Homepage section transitions
 
-The record slides over Code and Thrive at full width. All Projects enters at
-70% width with rounded top corners. When its top edge reaches 16% of the
-viewport height, it expands over the next 48% of a viewport of scroll travel.
-Its corners flatten as it reaches full width. Reduced motion keeps both sections
-at full width in normal flow.
+The homepage order is Hero, About, Recent work, Code and Thrive, All projects,
+How I work, The record and Project notes. All projects keeps its full width
+while its contents zoom in from 70% as it enters. Reduced motion keeps the
+sections in normal flow.
 
 About trails while Recent work rises over it. Recent work trails while Code
-and Thrive rises over it. Workflow trails while Project notes rises over it.
-At the end of Work, extra space separates the reel from the footer call to
-action. The last project slide trails while the call to action rises over it.
-In each join the next section is painted above the trailing one. About,
-Workflow and the Work ending also move the next section's content in from a
-little lower and end at their normal positions; Code and Thrive slides its
-content in on entry. Reduced motion keeps the sections in normal flow.
+and Thrive rises over it. Code and Thrive trails while All projects rises over
+it. How I work trails while The record rises over it. The record and Project notes
+share the same background color, so their join has no parallax and no color
+step. At the end of Work, extra space separates the
+reel from the footer call to action. The last project slide trails while the
+call to action rises over it. In each join the next section is painted above
+the trailing one. About, How I work, The record and the Work ending also move
+the next section's content in from a little lower and end at their normal
+positions; Code and Thrive slides its content in on entry. Reduced motion
+keeps the sections in normal flow.
 
 Inside the Recent work cards, each project image shifts from -9% to 9% of its
 height against the card as the card crosses the viewport. The image stays
@@ -225,16 +236,18 @@ closes as the next opens. Scrolling back reverses the line reveals,
 card highlights and expanding orange glow. The accordion uses one ScrollTrigger
 with 220 ms of smoothing and measures each note's height separately.
 
-The background follows the reference's radial gradient with burnt orange
-(`#993f08`) in place of blue. The rim expands throughout the scroll and the
-white center grows during the last 30%. A separate white highlight travels
-up each opening card and fades in place as the card closes. On desktop the
-cards blur the gradient behind them.
+The background follows the color change on produx.design. One shared tween
+moves both The record and Project notes from near-black (`#080808`) to burnt
+orange (`#993f08`). It starts when The record enters the viewport and ends
+when the notes leave it, scrubbed with no white center. Both sections always
+have the same color, so the join between them shows no visible difference. A
+separate white highlight travels up each opening card and fades in place as
+the card closes. On desktop the cards blur the background behind them.
 
-The homepage continues that glow into “Let's create what's next.” As the
-top of the call to action moves from the bottom of the viewport to the
-center, both sides of the boundary fade to white. The panel stays white
-in both themes. Reduced motion uses a static blend at the end of the notes.
+The white “Let's create what's next.” panel follows the notes in normal flow.
+Extra space separates the orange notes from the panel and shows the page
+background. The panel stays white in both themes. Reduced motion keeps the
+notes at the near-black base color.
 
 Clicking a project name or focusing it with the keyboard moves to the
 middle of its reading interval. All notes appear in full when JavaScript

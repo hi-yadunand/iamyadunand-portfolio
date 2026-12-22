@@ -44,13 +44,15 @@ test('scrolling hides and reveals the bar without changing its theme', () => {
   assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('the navbar has a transparent face and a contrasting edge that follows the menu collapse', () => {
+test('both menu states keep frosted glass and a theme-aware hairline during collapse', () => {
   const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
   const shared = css.match(/header\[data-header\], #site-menu \{([^}]*)\}/)[1];
-  assert.match(shared, /background: transparent;/);
-  assert.doesNotMatch(shared, /backdrop-filter:/);
-  assert.match(css, /header\[data-header\] \{[^}]*mix-blend-mode: difference/);
-  assert.match(css, /box-shadow: inset 0 0 0 1px var\(--nav-line\)/);
+  assert.match(shared, /--nav-glass: blur\(40px\)/);
+  assert.match(shared, /backdrop-filter: var\(--nav-glass\)/);
+  assert.match(shared, /background: var\(--nav-tint\)/);
+  assert.match(shared, /--nav-line: rgb\(26 26 26 \/ 10%\)/);
+  assert.match(css, /--nav-line: rgb\(255 255 255 \/ 20%\)/);
+  assert.match(css, /border: 1px solid var\(--nav-line\)/);
   assert.match(css, /animation: menu-edge-in var\(--menu-flow\) var\(--menu-delay\)/);
 });
 
@@ -187,6 +189,7 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
   assert.match(homeHeader, /aria-controls="site-menu"/);
   assert.match(homeMenu, /aria-label="Close menu"/);
   for (const bar of [homeHeader, homeMenu]) {
+    assert.match(bar, /class="nav-glass" data-glass-host="" aria-hidden="true"/);
     assert.match(bar, /class="nav-icon"[^>]*><i><\/i><i><\/i><\/span>/);
   }
   assert.doesNotMatch(homeMenu, /data-clock|Write me/);

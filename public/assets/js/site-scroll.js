@@ -163,7 +163,7 @@ function measureNoteLines(paragraph) {
   });
 }
 
-function animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta) {
+function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   const cards = [...section.querySelectorAll(".project-note")];
   if (cards.length < 2) return;
   const buttons = cards.map(card => card.querySelector("button"));
@@ -207,8 +207,6 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta) {
   // Derive both from scroll position, including when reversing or jumping.
   function render() {
     const travel = position.progress * pass;
-    section.style.setProperty("--spread", position.progress);
-    cta?.style.setProperty("--spread", position.progress);
     section.style.setProperty("--progress", Math.min(1, travel / cards.length));
     // Center the first reading interval at the pin, regardless of note count.
     const time = Math.max(0, firstRest + (travel - 1) / pinned * (duration - firstRest));
@@ -264,8 +262,7 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta) {
     controller.abort();
     restoreText();
     section.removeAttribute("data-tracked");
-    cta?.style.removeProperty("--spread");
-    for (const name of ["--count", "--progress", "--spread"]) section.style.removeProperty(name);
+    for (const name of ["--count", "--progress"]) section.style.removeProperty(name);
     cards.forEach((card, index) => {
       card.style.removeProperty("--open");
       card.style.removeProperty("--glow");
@@ -277,11 +274,21 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis, cta) {
   };
 }
 
-function fadeNotesToWhite(gsap, notes, cta) {
-  gsap.fromTo([notes, cta], { "--notes-fade": 0 }, {
-    "--notes-fade": 1,
+function animateNotesColor(gsap, record, notes) {
+  // The record and Project notes share one background tween, so the join
+  // between them never shows a color step. The shift starts as The record
+  // enters the viewport and ends when the notes leave it.
+  const start = record ?? notes;
+  gsap.fromTo(record ? [record, notes] : notes, { backgroundColor: "#080808" }, {
+    backgroundColor: "#993f08",
     ease: "none",
-    scrollTrigger: { trigger: cta, start: "top bottom", end: "top center", scrub: 1 },
+    scrollTrigger: {
+      trigger: start,
+      endTrigger: notes,
+      start: "top bottom",
+      end: "bottom bottom",
+      scrub: 1,
+    },
   });
 }
 
@@ -301,30 +308,6 @@ function animateSectionJoin(gsap, previous, next, stage = next.querySelector(".p
       scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
     });
   }
-}
-
-function animateRecordEntry(gsap, outgoing, panel, trigger, frame) {
-  gsap.fromTo(outgoing, { scale: 1 }, {
-    scale: 0.84,
-    ease: "none",
-    scrollTrigger: { trigger, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
-  });
-
-  gsap.fromTo(frame, { "--record-dim": 0 }, {
-    "--record-dim": 0.55,
-    ease: "none",
-    scrollTrigger: { trigger, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
-  });
-
-  const distance = () => Math.min(
-    window.innerHeight * 0.085,
-    Number.parseFloat(window.getComputedStyle(panel).paddingTop) * 0.75,
-  );
-  gsap.fromTo(panel.firstElementChild, { y: distance }, {
-    y: () => -distance(),
-    ease: "none",
-    scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
-  });
 }
 
 function animateFooter(gsap, backdrop) {
@@ -786,43 +769,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     }, { once: true });
   }
 
-  const transition = document.querySelector("[data-record-transition]");
-  if (transition) {
-    const outgoing = transition.querySelector(".record-transition__outgoing");
-    const incoming = transition.querySelector(".record-transition__incoming");
-    const record = incoming.firstElementChild;
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      transition.setAttribute("data-record-transition-active", "");
-      const measure = () => {
-        const pinTop = Math.min(0, window.innerHeight - outgoing.offsetHeight);
-        transition.style.setProperty("--record-transition-pin-top", `${pinTop}px`);
-      };
-      measure();
-      const resize = "ResizeObserver" in window ? new ResizeObserver(measure) : null;
-      resize?.observe(outgoing);
-      window.addEventListener("resize", measure);
-
-      animateRecordEntry(gsap, outgoing, record, incoming, transition);
-
-      const revealFocusedService = (event) => {
-        const top = incoming.getBoundingClientRect().top;
-        if (event.target.matches(":focus-visible") && top < window.innerHeight) {
-          scrollToSitePosition(window.scrollY + top - window.innerHeight, true);
-        }
-      };
-      outgoing.addEventListener("focusin", revealFocusedService);
-      return () => {
-        resize?.disconnect();
-        window.removeEventListener("resize", measure);
-        outgoing.removeEventListener("focusin", revealFocusedService);
-        transition.removeAttribute("data-record-transition-active");
-        transition.style.removeProperty("--record-transition-pin-top");
-      };
-    });
-    signal.addEventListener("abort", () => media.revert(), { once: true });
-  }
-
   const projectIndex = document.querySelector(".project-index");
   if (projectIndex) {
     const media = gsap.matchMedia();
@@ -830,20 +776,21 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
+  const workflowSection = document.querySelector(".workflow");
+  const recordSection = document.querySelector("[data-record-parallax]");
+  if (workflowSection && recordSection) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      animateSectionJoin(gsap, workflowSection, recordSection, recordSection.firstElementChild));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
   const notes = document.querySelector(".project-notes");
   if (notes) {
     const media = gsap.matchMedia();
-    const cta = document.querySelector(".portfolio-cta");
     media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
-      animateProjectNotes(notes, gsap, ScrollTrigger, lenis, cta));
-    if (cta) {
-      media.add("(prefers-reduced-motion: no-preference)", () => fadeNotesToWhite(gsap, notes, cta));
-    }
-    const workflowSection = document.querySelector(".workflow");
-    if (workflowSection) {
-      media.add("(prefers-reduced-motion: no-preference)", () =>
-        animateSectionJoin(gsap, workflowSection, notes));
-    }
+      animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
+    media.add("(prefers-reduced-motion: no-preference)", () => animateNotesColor(gsap, recordSection, notes));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
@@ -856,12 +803,19 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  const codeThrive = document.querySelector(".record-transition__outgoing");
+  const codeThrive = document.querySelector("[data-code-thrive]");
   if (recentWork && codeThrive) {
     const media = gsap.matchMedia();
     // Code and Thrive already slides its own content in on entry.
     media.add("(prefers-reduced-motion: no-preference)", () =>
       animateSectionJoin(gsap, recentWork, codeThrive, null));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  if (codeThrive && projectIndex) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      animateSectionJoin(gsap, codeThrive, projectIndex, null));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

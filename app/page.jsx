@@ -123,8 +123,8 @@ export default function HomePage() {
         <div>
           <SelectedProjects />
         </div>
-        <div data-record-transition="">
-          <section className="record-transition__outgoing mt-24 md:mt-40" data-swap="" data-section-slide="" aria-labelledby="code-thrive-highlight-title">
+        <div>
+          <section className="mt-24 md:mt-40" data-code-thrive="" data-swap="" data-section-slide="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
@@ -172,35 +172,6 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          <div className="record-transition__incoming">
-            <section data-record-parallax="" className="mt-24 bg-ink py-16 text-paper md:mt-40 md:py-24" aria-labelledby="record-title">
-              <div className="shell">
-                <div className="record-grid">
-                  <div className="record-grid__intro">
-                    <BlurReveal id="record-title" as="h2" inView waitForPreloader className="display record-grid__title">
-                      Building ideas into digital experiences.
-                    </BlurReveal>
-                    <p className="label record-grid__caption">
-                      <span className="text-signal">A–06</span>
-                      <span>The record</span>
-                    </p>
-                  </div>
-                  {recordStats.map(({ label, value, prefix, suffix, icon, image }) => (
-                    <div key={label} className="record-grid__stat">
-                      <img className="record-grid__image" src={`/images/stats/${image}.webp`} alt="" width="960" height="1200" loading="lazy" decoding="async" />
-                      <p className="display record-grid__value" aria-hidden="true">
-                        {prefix}<span data-count={value}>{value}</span>{suffix}
-                      </p>
-                      <p className="label record-grid__caption">
-                        <span><span className="sr-only">{value}{suffix} </span>{label}</span>
-                        <Icon icon={icon} size={40} className="record-grid__icon" />
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-          </div>
         </div>
         <section id="all-projects" className="project-index" aria-labelledby="all-projects-title">
           <div className="project-index__content">
@@ -214,6 +185,33 @@ export default function HomePage() {
           </div>
         </section>
         <Workflow />
+        <section data-record-parallax="" className="py-16 text-paper md:py-24" aria-labelledby="record-title">
+          <div className="shell">
+            <div className="record-grid">
+              <div className="record-grid__intro">
+                <BlurReveal id="record-title" as="h2" inView waitForPreloader className="display record-grid__title">
+                  Building ideas into digital experiences.
+                </BlurReveal>
+                <p className="label record-grid__caption">
+                  <span className="text-signal">A–06</span>
+                  <span>The record</span>
+                </p>
+              </div>
+              {recordStats.map(({ label, value, prefix, suffix, icon, image }) => (
+                <div key={label} className="record-grid__stat">
+                  <img className="record-grid__image" src={`/images/stats/${image}.webp`} alt="" width="960" height="1200" loading="lazy" decoding="async" />
+                  <p className="display record-grid__value" aria-hidden="true">
+                    {prefix}<span data-count={value}>{value}</span>{suffix}
+                  </p>
+                  <p className="label record-grid__caption">
+                    <span><span className="sr-only">{value}{suffix} </span>{label}</span>
+                    <Icon icon={icon} size={40} className="record-grid__icon" />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
         <ProjectNotes />
       </main>
     </SiteFrame>

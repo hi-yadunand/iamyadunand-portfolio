@@ -1,12 +1,9 @@
-/* Both sections use the same glow across the homepage handoff. */
-.project-notes, .portfolio-cta {
+/* The background color shifts from near-black to burnt orange on scroll. */
+.project-notes {
   --notes-base: #080808;
-  --spread: .5;
-  /* With reduced motion the gradient itself blends into the white panel. */
-  --notes-fade: 1;
 }
 
-[data-theme="dark"] :is(.project-notes, .portfolio-cta) {
+[data-theme="dark"] .project-notes {
   --notes-base: var(--color-page);
 }
 
@@ -35,41 +32,9 @@
   padding: var(--edge-space) var(--gutter);
 }
 
-/* The center stays half a viewport below the seam on either side of it. */
-.project-notes__stage::before, .portfolio-cta::before {
-  --orange: calc(20% + 60% * var(--spread));
-  --fade: min(100%, calc(50% + 80% * var(--spread)));
-  --white: max(0%, calc(var(--orange) - (1 - var(--spread)) * 100% / .3));
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle 150svh at 50% calc(var(--seam) + 50svh),
-    #fff var(--white), #993f08 var(--orange), transparent var(--fade)) var(--notes-base);
-  pointer-events: none;
-}
-
-.project-notes__stage::before { --seam: 100%; }
-
-.project-notes__stage::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 30svh;
-  z-index: -1;
-  background: linear-gradient(transparent, rgb(255 255 255 / 15%) 25%, rgb(255 255 255 / 85%) 75%, #fff);
-  opacity: var(--notes-fade);
-  pointer-events: none;
-}
-
 .portfolio-cta {
   background: #fff;
   color: #111;
-}
-
-.portfolio-cta::before {
-  --seam: 0%;
-  opacity: calc(1 - var(--notes-fade));
 }
 
 #project-notes-heading {

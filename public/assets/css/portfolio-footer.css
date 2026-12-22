@@ -10,8 +10,9 @@
   background: var(--portfolio-footer-surface);
 }
 
-/* Leave more air between the Work reel and the closing call to action. */
-main:has([data-project-reel]) + .portfolio-outro {
+/* Leave more air between the Work reel or Project notes and the call to action. */
+main:has([data-project-reel]) + .portfolio-outro,
+main:has(.project-notes) + .portfolio-outro {
   margin-top: clamp(7rem, 18svh, 14rem);
 }
 

@@ -29,6 +29,20 @@ header[data-header], #site-menu {
   color: #fff;
 }
 
+/* Blend the refracting rim with the native blur, which also covers WebGL startup. */
+.nav-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.nav-glass[data-glass-ready] { opacity: .65; }
+
 /* A separate hairline follows the animated crop without moving the controls. */
 header[data-header]::before, #site-menu::before {
   content: "";
