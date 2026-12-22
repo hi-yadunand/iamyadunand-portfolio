@@ -1,4 +1,5 @@
 .section {
+  padding-top: clamp(7rem, 24svh, 18rem);
   --about-gap: clamp(6rem, 10vw, 9rem);
   background: var(--color-page);
   color: var(--color-ink);

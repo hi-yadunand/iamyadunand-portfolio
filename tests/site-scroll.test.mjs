@@ -29,7 +29,7 @@ class Node extends Events {
   }
   focus(options) { this.focused = options; }
 }
-function fixture({ projectIndex = null, reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
+function fixture({ workflow = null, reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
   const win = new Events(), doc = new Events(), motion = new Events(); motion.matches = reduced;
   const root = new Node(), body = new Node(), main = new Node(), target = new Node();
   if (nativeTransitions) root.setAttribute('data-native-page-transitions', '');
@@ -41,8 +41,8 @@ function fixture({ projectIndex = null, reel = null, reduced = false, url = 'htt
   doc.querySelectorAll = () => [];
   doc.querySelector = selector => {
     if (selector === 'main') return main;
-    if (selector === '.project-index') return projectIndex;
-    if (selector === '[data-code-thrive]') return projectIndex?.previousElementSibling;
+    if (selector === '.workflow') return workflow;
+    if (selector === '[data-code-thrive]') return workflow?.previousElementSibling;
     if (selector === '[data-project-reel]') return reel;
     if (selector === '[data-menu-toggle]') return { click() { root.removeAttribute('data-menu-open'); } };
     return null;
@@ -345,16 +345,16 @@ test('How I work trails behind The record as it rises', () => {
 });
 
 
-test('only Code and Thrive moves as All projects enters at full size', () => {
+test('only Code and Thrive moves as How I work enters at full size', () => {
   const codeThrive = new Node();
-  const index = Object.assign(new Node(), { previousElementSibling: codeThrive, firstElementChild: new Node() });
-  const { tweens, win } = fixture({ projectIndex: index });
+  const workflow = Object.assign(new Node(), { previousElementSibling: codeThrive });
+  const { tweens, win } = fixture({ workflow });
   assert.equal(tweens.length, 1);
   const [trail] = tweens;
   assert.equal(trail.target, codeThrive);
   assert.equal(trail.from.y, 0);
   assert.equal(trail.to.y(), win.innerHeight * 0.18);
-  assert.equal(trail.to.scrollTrigger.trigger, index);
+  assert.equal(trail.to.scrollTrigger.trigger, workflow);
   assert.equal(trail.to.scrollTrigger.start, 'top bottom');
   assert.equal(trail.to.scrollTrigger.end, 'top top');
   assert.equal(trail.to.scrollTrigger.scrub, true);

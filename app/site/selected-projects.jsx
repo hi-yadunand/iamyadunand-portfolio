@@ -1,5 +1,3 @@
-import { ProjectPreviews } from "../../components/ui/project-previews";
-import { projectPreviews } from "../work/showcase";
 import { RobotConcept } from "./robot-concept";
 import { projects, projectSlug } from "./projects";
 
@@ -48,7 +46,6 @@ function ProjectCard({ project, layout, description, href = project.href }) {
           <img className="absolute inset-0 project-mockup" src={project.cover} alt={project.coverAlt}
             width="2400" height="1800" loading="lazy" decoding="async" />
         )}
-        <ProjectPreviews images={projectPreviews(project)} />
       </div>
       <div className="project-card__tags">
         <span>{project.label}</span>
@@ -72,7 +69,7 @@ export function SelectedProjects() {
             <span><span>Selected</span></span>{" "}
             <span><span>projects</span></span>
           </h2>
-          <a href="/work">View all works</a>
+          <a href="/work">View all projects</a>
         </div>
         <div className="selected-projects__grid">
           {selected.map(card => <ProjectCard key={card.project.href} {...card} />)}

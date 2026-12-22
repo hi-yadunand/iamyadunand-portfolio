@@ -94,7 +94,6 @@
   width: 100%;
   aspect-ratio: var(--frame);
   background: #171717;
-  border-radius: 0;
 }
 
 .project-mockup {
@@ -195,16 +194,9 @@
     50% { background-position: left bottom; background-size: 0 1px; }
   }
 
-  .project-card, .project-card__caption, .project-card__view, .project-card__caption::before {
-    transition: opacity .45s, clip-path .55s, padding-left .5s, width .5s, filter .6s;
+  .project-card__caption, .project-card__view, .project-card__caption::before {
+    transition: opacity .45s, clip-path .55s, padding-left .5s, width .5s;
     transition-timing-function: var(--motion-ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .selected-projects__grid:has(.project-card:hover) .project-card:not(:hover, :focus-visible) {
-      filter: blur(4px) brightness(.4);
-      opacity: .5;
-    }
   }
 }
 

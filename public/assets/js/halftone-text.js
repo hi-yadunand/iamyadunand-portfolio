@@ -68,11 +68,11 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
     const fontAt = (size) => `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
 
     if (fitWidth) {
-      maskContext.font = fontAt(100);
-      const size = 100 * (width - 6) / maskContext.measureText(label).width;
-      maskContext.font = fontAt(size);
-      const metrics = maskContext.measureText(label);
-      maskContext.fillText(label, (width - metrics.width) / 2, height);
+      // Match the SVG's textLength and baseline so letters stay put on hover.
+      maskContext.font = fontAt(fontSize);
+      if ("letterSpacing" in maskContext) maskContext.letterSpacing = style.letterSpacing;
+      maskContext.scale(width / maskContext.measureText(label).width, height / text.ownerSVGElement.viewBox.baseVal.height);
+      maskContext.fillText(label, 0, text.y.baseVal.getItem(0).value);
       return;
     }
 

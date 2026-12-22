@@ -44,14 +44,15 @@ test('scrolling hides and reveals the bar without changing its theme', () => {
   assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('both menu states keep frosted glass and a theme-aware hairline during collapse', () => {
+test('both menu states keep white frosted glass and a dark logo during collapse', () => {
   const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
   const shared = css.match(/header\[data-header\], #site-menu \{([^}]*)\}/)[1];
   assert.match(shared, /--nav-glass: blur\(40px\)/);
   assert.match(shared, /backdrop-filter: var\(--nav-glass\)/);
   assert.match(shared, /background: var\(--nav-tint\)/);
   assert.match(shared, /--nav-line: rgb\(26 26 26 \/ 10%\)/);
-  assert.match(css, /--nav-line: rgb\(255 255 255 \/ 20%\)/);
+  assert.match(shared, /--nav-tint: rgb\(255 255 255 \/ 50%\)/);
+  assert.doesNotMatch(css, /invert\(|--nav-tint: rgb\(26/);
   assert.match(css, /border: 1px solid var\(--nav-line\)/);
   assert.match(css, /animation: menu-edge-in var\(--menu-flow\) var\(--menu-delay\)/);
 });

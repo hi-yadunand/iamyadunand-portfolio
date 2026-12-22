@@ -17,14 +17,11 @@ export function ProjectPreviews({ images }) {
       setFrame(-1);
     }
     function start(event) {
-      if (event.pointerType === "touch" || !images.length) return;
+      if (event.pointerType === "touch" || !motion.matches || !images.length) return;
       stop();
       setLoaded(true);
-      setFrame(0);
-      if (motion.matches) {
-        // Include the original cover in each pass through the gallery.
-        timer = setInterval(() => setFrame(i => i + 1 === images.length ? -1 : i + 1), 1500);
-      }
+      // Start on the cover and return to it after the last gallery image.
+      timer = setInterval(() => setFrame(i => i + 1 === images.length ? -1 : i + 1), 1500);
     }
     const controller = new AbortController();
     const options = { signal: controller.signal };

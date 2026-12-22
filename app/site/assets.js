@@ -17,7 +17,7 @@ const beacon = {
 };
 
 export function scriptsFor(page) {
-  const modules = routeModules[page].map(name => ({
+  const modules = [...routeModules[page], "footer-halftone"].map(name => ({
     src: `/assets/js/${name}.js`,
     afterPreloader: name === "hero-waves" || name === "contact-gradient-ascii",
   }));
