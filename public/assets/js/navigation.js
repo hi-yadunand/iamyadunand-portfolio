@@ -21,6 +21,8 @@ export function initNavigation(signal) {
   }
 
   window.addEventListener('scroll', update, { passive: true, signal });
+  // Keep the glass bar reachable when the reader stops on a section.
+  window.addEventListener('scrollend', update, { signal });
   window.addEventListener('resize', update, { signal });
   window.addEventListener('pageshow', update, { signal });
   document.addEventListener('portfolio:preloader-complete', update, { signal });

@@ -95,3 +95,12 @@ export const showcase = [...keys].filter(key => Object.hasOwn(projects, key)).ma
     ...detail,
   };
 });
+
+// Keep the cover visible until the first alternate is ready.
+export function projectPreviews(project) {
+  const detail = showcase.find(entry => entry.href === project.href);
+  if (!detail) return [];
+  const images = new Set([detail.image, ...detail.gallery.map(item => item.src)]);
+  images.delete(project.cover ?? project.image);
+  return [...images];
+}

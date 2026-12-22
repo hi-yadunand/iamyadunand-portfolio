@@ -65,6 +65,10 @@ test('restored scroll positions keep the compact brand and menu available', () =
   assert(!attributes.has('data-hidden'));
   scrollTo(720);
   assert(attributes.has('data-hidden'));
+  window.dispatchEvent(new Event('scrollend'));
+  assert(!attributes.has('data-hidden'), 'the bar returns when scrolling settles');
+  scrollTo(850);
+  assert(attributes.has('data-hidden'));
   window.scrollY = 0;
   window.dispatchEvent(new Event('pageshow'));
   assert(!attributes.has('data-hidden'));
@@ -189,7 +193,7 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
   assert.match(homeHeader, /aria-controls="site-menu"/);
   assert.match(homeMenu, /aria-label="Close menu"/);
   for (const bar of [homeHeader, homeMenu]) {
-    assert.match(bar, /class="nav-glass" data-glass-host="" aria-hidden="true"/);
+    assert.doesNotMatch(bar, /data-glass-host/);
     assert.match(bar, /class="nav-icon"[^>]*><i><\/i><i><\/i><\/span>/);
   }
   assert.doesNotMatch(homeMenu, /data-clock|Write me/);

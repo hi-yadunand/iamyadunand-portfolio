@@ -152,12 +152,6 @@
   scroll-behavior: auto !important;
 }
 
-@font-face {
-  font-family: "Akkurat Mono";
-  src: url("/fonts/AkkuratMono.woff2") format("woff2");
-  font-display: swap;
-}
-
 .btn, .btn:hover, .contact-form__send {
   border-radius: 999px;
   min-height: 3.25rem;
@@ -172,7 +166,7 @@
 .portfolio-cta .btn-solid { padding-inline: .875rem; }
 
 .button-label {
-  font: 400 .75rem/1.6 "Akkurat Mono", monospace;
+  font: 400 .75rem/1.6 var(--font-sans);
   letter-spacing: .02em;
   text-transform: uppercase;
 }
@@ -323,23 +317,4 @@ html:not(.motion) [data-motion-reveal],
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-/* Theme changes use the pointer origin instead of the page navigation wipe. */
-html[data-theme-transition] * {
-  transition-duration: 0s !important;
-}
-
-html[data-theme-transition]::view-transition-old(root) {
-  animation: none;
-  clip-path: none;
-}
-
-html[data-theme-transition]::view-transition-new(root) {
-  animation: theme-reveal 680ms cubic-bezier(.35, 0, .2, 1) both;
-}
-
-@keyframes theme-reveal {
-  from { clip-path: circle(0 at var(--theme-origin)); }
-  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
 }

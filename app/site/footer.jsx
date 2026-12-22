@@ -1,6 +1,5 @@
 import { GithubIcon, LinkedinIcon, NewTwitterIcon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
-import { ThemeSwitcher } from "./theme-switcher";
 import { ButtonLabel } from "./button-label";
 
 export const socials = [
@@ -30,43 +29,48 @@ export function FooterCallToAction({ projectsHref }) {
   );
 }
 
-export function PortfolioFooter({ showThemeSwitcher }) {
+export function PortfolioFooter() {
   return (
     <footer data-profile-footer="">
-      <div className="portfolio-footer__background" aria-hidden="true" />
       <div className="portfolio-footer__content">
-        <a href="/" className="portfolio-footer__mark" aria-label="Yadunand Pavithran, home">
-          <img src="/images/profile/iamyadunand_white_stroke.webp" width="384" height="384" alt="" loading="lazy" decoding="async" />
-        </a>
-        <p className="portfolio-footer__wordmark">
-          <a href="mailto:yadunandpavithran05@gmail.com" className="portfolio-footer__talk-link">
-            <span className="portfolio-footer__talk-text">Let's talk</span>
-            <canvas className="portfolio-footer__halftone" aria-hidden="true" />
-          </a>
-        </p>
-        <nav aria-label="Footer" className="portfolio-footer__nav">
-          <a href="/">Home</a>
-          <a href="/work">Work</a>
-          <a href="/services">Services</a>
-          <a href="/#about">About me</a>
-          <a href="/contact">Contact</a>
-        </nav>
-        <div className="portfolio-footer__info">
-          <p>Yadunand<br />Pavithran</p>
-          <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
-        </div>
-        <div className="portfolio-footer__legal">
-          <p>Legal</p>
-          <a href="/privacy">Privacy Policy</a>
-          <div className="portfolio-footer__socials">
-            {socials.map(({ label, href, icon }) => (
-              <a key={href} href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
-                <Icon icon={icon} size={18} strokeWidth={1.8} />
-              </a>
-            ))}
+        <div className="portfolio-footer__columns">
+          <nav aria-label="Footer">
+            <h2>Menu/</h2>
+            <a href="/work">[ Work ]</a>
+            <a href="/services">[ Services ]</a>
+            <a href="/#about">[ About me ]</a>
+            <a href="/contact">[ Contact ]</a>
+          </nav>
+          <div>
+            <h2>Based in/</h2>
+            <p>India</p>
+          </div>
+          <div>
+            <h2>Contact/</h2>
+            <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
+            <a href="/contact#brief">[ Start a project ]</a>
+          </div>
+          <div>
+            <h2>Socials/</h2>
+            <div className="portfolio-footer__socials">
+              {socials.map(({ label, href, icon }) => (
+                <a key={href} href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
+                  <Icon icon={icon} size={20} strokeWidth={1.8} />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-        {showThemeSwitcher && <ThemeSwitcher />}
+        <a href="/" className="portfolio-footer__wordmark" aria-label="Yadunand Pavithran, home">
+          <svg viewBox="0 0 1000 152" aria-hidden="true">
+            <text y="140" fontSize="188" letterSpacing="-9" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="currentColor">YADUNAND</text>
+          </svg>
+        </a>
+        <div className="portfolio-footer__legal">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="https://buymeacoffee.com/yadunand" target="_blank" rel="noopener noreferrer">Support</a>
+          <p>© {new Date().getFullYear()} Yadunand Pavithran. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );

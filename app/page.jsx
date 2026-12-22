@@ -5,6 +5,8 @@ import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "./site/site-frame";
+import { Showreel } from "./site/showreel";
+import { projectPreviews } from "./work/showcase";
 import { Workflow } from "./site/workflow";
 import { ProjectNotes } from "./site/project-notes";
 import { ButtonLabel } from "./site/button-label";
@@ -18,6 +20,7 @@ export const metadata = pageMetadata.home;
 
 const projectIndex = Object.values(projects).map(project => ({
   title: project.title,
+  previews: projectPreviews(project),
   image: project.cover ?? project.image,
   imageSize: project.cover ? { width: 2400, height: 1800 } : project.imageSize,
   href: `/work?project=${encodeURIComponent(projectSlug(project))}`,
@@ -98,8 +101,7 @@ export default function HomePage() {
         <div>
           <section className={about.section} data-about-section="" aria-labelledby="about-label">
             <div className={about.media} data-about-media="">
-              <img src={projects.zappo.cover} alt={projects.zappo.coverAlt}
-                width="2400" height="1800" loading="lazy" decoding="async" />
+              <Showreel />
             </div>
             <div id="about" className={about.story}>
               <div className={about.stage}>

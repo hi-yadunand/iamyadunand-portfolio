@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { baseRuntime, scriptsFor } from '../app/site/assets.js';
 import { boot } from '../app/site/boot.js';
 import { projects, projectSlug } from '../app/site/projects.js';
-import { showcase } from '../app/work/showcase.js';
+import { showcase, projectPreviews } from '../app/work/showcase.js';
 
 const root = fileURLToPath(new URL('../out/', import.meta.url));
 const routes = ['work', 'services', 'contact', 'privacy'];
@@ -66,7 +66,7 @@ test('The record sits below How I work and above Project notes', () => {
   assert(!home.includes('data-record-transition'));
 });
 
-test('How I work renders readable steps and continuous static ribbons before scripts load', () => {
+test('How I work renders readable steps independently of its decorative shader', () => {
   const home = source('index.html');
   const section = home.match(/<section aria-labelledby="workflow-title"[\s\S]*?<\/section>/)[0];
   const rows = [...section.matchAll(/<li class="workflow__step">([\s\S]*?)<\/li>/g)];
@@ -74,26 +74,26 @@ test('How I work renders readable steps and continuous static ribbons before scr
     ['Discover', 'Design', 'Develop', 'Deploy', 'Refine &amp; Repeat']);
   assert.doesNotMatch(section, /opacity:\s*0[;"]|visibility:\s*hidden/);
 
-  for (const layout of ['wide', 'side']) {
-    let last;
-    const joins = [];
-    for (const [, row] of rows) {
-      const parts = [...row.matchAll(/<svg class="workflow__ribbon workflow__ribbon--(\w+)"[^>]*viewBox="0 0 (\d+) (\d+)"[^>]*>(?:<use [^>]*><\/use>)?<path [^>]* d="([^"]+)"[^>]*stroke-dashoffset="0"/g)]
-        .filter(part => part[1] === layout);
-      assert(parts.length > 0);
-      for (const [, , width, height, curve] of parts) {
-        const points = curve.match(/-?\d+(?:\.\d+)?/g).map(Number);
-        if (last) {
-          assert.deepEqual(points.slice(0, 2), last, layout + ' ribbon join');
-          joins.push(last[0] / Number(width));
-        }
-        last = points.slice(-2);
-        if (last[1] === Number(height)) last[1] = 0;
-      }
+  assert.match(section, /<canvas class="workflow__canvas" aria-hidden="true"/);
+});
+
+test('project alternates come from their own galleries and exclude the initial image', () => {
+  for (const project of Object.values(projects)) {
+    const detail = showcase.find(entry => entry.href === project.href);
+    const previews = projectPreviews(project);
+    assert(previews.length, project.title);
+    assert(!previews.includes(project.cover ?? project.image));
+    for (const src of previews) {
+      assert(src === detail.image || detail.gallery.some(item => item.src === src));
+      assert(existsSync(path.join(root, src)), src);
     }
-    assert(joins.some(x => x < 0), layout + ' returns from the left');
-    assert(joins.some(x => x > 1), layout + ' returns from the right');
   }
+});
+
+test('the showreel offers a WebM source, MP4 fallback and poster', () => {
+  const video = source('index.html').match(/<video[^>]*>[\s\S]*?<\/video>/)[0];
+  assert.match(video, /poster="[^"]+\.webp"/);
+  assert.deepEqual(tags(video).filter(t => t.tag === 'source').map(t => t.attrs.type), ['video/webm', 'video/mp4']);
 });
 
 test('Project notes renders the five selected write-ups before scroll enhancement', () => {
@@ -114,7 +114,9 @@ test('Project notes renders the five selected write-ups before scroll enhancemen
 
 test('Selected projects keeps the Work link and six distinct project destinations', () => {
   const section = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
-  const [all, ...cards] = tags(section).filter(({ tag }) => tag === 'a');
+  const links = tags(section).filter(({ tag }) => tag === 'a');
+  const [all, ...cards] = links.slice(0, -1);
+  assert.equal(links.at(-1).attrs.href, '/contact#brief');
   assert.equal(all.attrs.href, '/work');
   assert.deepEqual(cards.map(({ attrs }) => attrs.href), [
     'https://zappoapp.com/', projects.codeAndThrive.href, projects.swarp.href,
@@ -361,16 +363,13 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('footers offer accessible theme choices except on the dark-only contact page', () => {
+test('every page renders dark with a plain Support link and no theme picker', () => {
   for (const file of htmlFiles) {
-    const footer = source(file).match(/<footer[^>]*>[\s\S]*?<\/footer>/)?.[0];
-    if (routeFor(file) === 'contact') {
-      assert.doesNotMatch(footer, /theme-switcher/);
-      continue;
-    }
-    assert(footer.includes('role="group" aria-label="Color theme"'), file);
-    const choices = [...footer.matchAll(/<button type="button" value="(light|dark)" aria-label="([^"]+)" aria-pressed="(true|false)"><svg\b[^>]*>[\s\S]*?<\/svg><\/button>/g)];
-    assert.deepEqual(choices.map(match => match.slice(1)), [['light', 'Light', 'true'], ['dark', 'Dark', 'false']], file);
+    const html = source(file);
+    assert.match(html, /<html[^>]+data-theme="dark"/, file);
+    const footer = html.match(/<footer[^>]*>[\s\S]*?<\/footer>/)[0];
+    assert.doesNotMatch(footer, /theme-switcher|Color theme/);
+    assert.match(footer, /href="https:\/\/buymeacoffee\.com\/yadunand"[^>]*>Support<\/a>/);
   }
 });
 

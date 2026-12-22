@@ -93,7 +93,7 @@ function animateImages(gsap, images) {
     const trigger = image.closest("[data-swap-img]") ? image.closest("[data-swap]")
       : image.closest("[data-process-img]") ? image.closest("[data-process]")
       : image.parentElement;
-    const travel = image.matches(".code-thrive-highlight__image, .workflow__device, .project-mockup") ? 9 : 5;
+    const travel = image.matches(".code-thrive-highlight__image, .project-mockup") ? 9 : 5;
     gsap.fromTo(image, { "--image-offset": `-${travel}%` }, {
       "--image-offset": `${travel}%`,
       ease: "none",
@@ -103,7 +103,7 @@ function animateImages(gsap, images) {
 }
 
 function animateHomeSections(gsap, hero) {
-  // Give the title and the incoming photo different speeds on the same scroll.
+  // Give the title and the incoming showreel different speeds on the same scroll.
   const intro = hero.querySelector(".helix-hero__intro");
   gsap.timeline({
     scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
@@ -113,9 +113,9 @@ function animateHomeSections(gsap, hero) {
     .to(hero.querySelector(".helix-hero__footer"), { opacity: 0, ease: "sine.out", duration: 0.34 }, 0);
 
   const media = document.querySelector("[data-about-media]");
-  const photo = media.firstElementChild;
-  const zoom = () => Math.min(0.3, media.clientWidth / photo.offsetWidth - 1);
-  gsap.fromTo(photo, { scale: () => 1 + zoom(), yPercent: -12 }, {
+  const video = media.firstElementChild;
+  const zoom = () => Math.min(0.3, media.clientWidth / video.offsetWidth - 1);
+  gsap.fromTo(video, { scale: () => 1 + zoom(), yPercent: -12 }, {
     scale: () => 1 - zoom(), yPercent: 12, ease: "none",
     scrollTrigger: {
       trigger: media, start: "top bottom", end: "bottom top",
@@ -133,6 +133,14 @@ function animateHomeSections(gsap, hero) {
     .from(header.querySelector("a"), {
       y: 18, rotation: -2, opacity: 0, filter: "blur(4px)", duration: .8, ease: "power3.out",
     }, 0);
+
+  const headline = document.querySelector(".project-statement__headline");
+  if (headline) {
+    gsap.fromTo(headline, { "--read": "-12%" }, {
+      "--read": "112%", ease: "none",
+      scrollTrigger: { trigger: headline, start: "top 85%", end: "bottom 45%", scrub: true },
+    });
+  }
 
   for (const card of document.querySelectorAll("[data-project-entrance]")) {
     // Start at the image edge so the caption is readable as it enters.
@@ -340,96 +348,6 @@ function animateFooter(gsap, backdrop) {
       invalidateOnRefresh: true,
     },
   });
-}
-
-// Each offscreen bend is split at its outermost point. Find where the
-// rounded tip clears the viewport so the hidden turn takes no scroll time.
-function ribbonRange(path) {
-  const length = path.getTotalLength();
-  const { a, e } = path.getScreenCTM();
-  const radius = parseFloat(getComputedStyle(path).strokeWidth) / 2;
-  const left = -e / a - radius;
-  const right = (document.documentElement.clientWidth - e) / a + radius;
-
-  function edgeDistance(end) {
-    const x = path.getPointAtLength(end).x;
-    if (x >= left && x <= right) return end;
-
-    let outside = end;
-    let inside = length - end;
-    while (Math.abs(outside - inside) > 0.1) {
-      const mid = (outside + inside) / 2;
-      const point = path.getPointAtLength(mid).x;
-      if (x < left ? point < left : point > right) outside = mid;
-      else inside = mid;
-    }
-    return outside;
-  }
-
-  const start = edgeDistance(0);
-  const end = edgeDistance(length);
-  return { from: start ? 1 - start / length : 1.001, to: 1 - end / length, length: end - start };
-}
-
-const WORKFLOW_ANCHOR = 74;
-
-function animateWorkflow(gsap, workflow, layout, onRefresh) {
-  const mobile = layout === "side";
-  const section = workflow.closest(".workflow");
-  const steps = workflow.querySelectorAll(".workflow__step");
-  // Reserve extra scroll distance and move the composition through it on
-  // the ribbon timeline. The page keeps its normal wheel and touch behavior.
-  gsap.set(section, { "--extra-rows": steps.length * (mobile ? 0.3 : 0.5) });
-  // Ease through the longer phone bends without stopping at the joins.
-  const sweep = mobile ? t => t - 0.05 * Math.sin(2 * Math.PI * t) : "none";
-  const timeline = gsap.timeline({
-    scrollTrigger: {
-      trigger: section,
-      start: () => `top+=${workflow.offsetTop} ${WORKFLOW_ANCHOR}%`,
-      end: `bottom ${WORKFLOW_ANCHOR}%`,
-      scrub: true,
-      onRefresh,
-      invalidateOnRefresh: true,
-    },
-  });
-  timeline.fromTo(section.querySelectorAll(":scope > :not(svg)"), { y: 0 }, {
-    y: () => parseFloat(getComputedStyle(section).paddingBottom),
-    ease: "none",
-    duration: steps.length,
-  }, 0);
-
-  // Give each equal-height row one timeline unit. Split that unit by arc
-  // length so the tip keeps its speed when it passes onto a new layer.
-  steps.forEach((step, index) => {
-    const paths = [...step.querySelectorAll(`.workflow__ribbon--${layout} [data-workflow-path]`)];
-    const ranges = paths.map(ribbonRange);
-    const total = ranges.reduce((sum, range) => sum + range.length, 0);
-    let start = index;
-    paths.forEach((path, part) => {
-      const duration = ranges[part].length / total;
-      // GSAP invalidates both values on resize, including tablet rotation.
-      timeline.fromTo(path, { attr: { "stroke-dashoffset": () => ribbonRange(path).from } },
-        { attr: { "stroke-dashoffset": () => ribbonRange(path).to }, ease: sweep, duration }, start);
-      start += duration;
-    });
-    timeline.fromTo(step.querySelector(".workflow__copy"),
-      { opacity: 0.65, y: 10 },
-      { opacity: 1, y: 0, ease: "sine.out", duration: 0.38 }, index + 0.06);
-    timeline.fromTo(step.querySelector(".workflow__visual"),
-      { scale: 0.93, y: 16 },
-      { scale: 1, y: 0, ease: "sine.inOut", duration: 0.5 }, index + 0.18);
-  });
-
-  // On phones the artwork sits below the copy, later along the curve.
-  timeline
-    .fromTo(workflow.querySelector(".workflow__device--design .workflow__details"),
-      { opacity: 0 }, { opacity: 1, duration: 0.35 }, mobile ? 1.37 : 1.24)
-    .fromTo(workflow.querySelector(".workflow__device--develop .workflow__screen"),
-      { "--preview-reveal": "0%" },
-      { "--preview-reveal": "100%", ease: "sine.inOut", duration: 0.46 }, mobile ? 2.31 : 2.17)
-    .fromTo(workflow.querySelector(".workflow__phone"),
-      { opacity: 0, yPercent: 14 },
-      { opacity: 1, yPercent: 0, ease: "sine.out", duration: 0.35 }, mobile ? 3.42 : 3.29);
 }
 
 // Match the reference's exponential response (per second). Lenis multiplies
@@ -664,8 +582,8 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (projectReel) initProjectReel(projectReel, lenis, motion, signal, finishInitialAlignment);
 
   const images = document.querySelectorAll(
-    ".project-mockup, .project-robot__body, .record-grid__image, .hover-reel__preview img, " +
-    ".portfolio-cta__link img, .code-thrive-highlight__image, .workflow__device, " +
+    ".project-mockup, .project-robot__body, .record-grid__image, " +
+    ".portfolio-cta__link img, .code-thrive-highlight__image, " +
     ".helix-hero__portrait, .contact-intro__portrait, [data-process] img"
   );
   if (images.length) {
@@ -715,52 +633,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  const workflow = document.querySelector("[data-workflow]");
-  if (workflow) {
-    const media = gsap.matchMedia();
-    // ScrollTrigger removes pins above the workflow before matchMediaInit.
-    // Keep the original bounds, including the handoff to Project Notes.
-    let bounds;
-    let scrollY = window.scrollY;
-    const rememberBounds = ({ start, end }) => {
-      const anchor = window.innerHeight * WORKFLOW_ANCHOR / 100;
-      bounds = { top: start + anchor, bottom: end + anchor };
-    };
-    window.addEventListener("scroll", () => {
-      if (!motion.matches) scrollY = window.scrollY;
-    }, { passive: true, signal });
-    media.add("(prefers-reduced-motion: no-preference) and (width >= 56rem)", () => animateWorkflow(gsap, workflow, "wide", rememberBounds));
-    media.add("(prefers-reduced-motion: no-preference) and (width < 56rem)", () => animateWorkflow(gsap, workflow, "side", rememberBounds));
-
-    const section = workflow.closest(".workflow");
-    const track = () => {
-      const { top, bottom } = section.getBoundingClientRect();
-      return { top: top + workflow.offsetTop, bottom };
-    };
-    let reduced = motion.matches;
-    const keepReadingPosition = () => {
-      if (reduced === motion.matches) return;
-      reduced = motion.matches;
-      const { top, bottom } = reduced && bounds
-        ? { top: bounds.top - scrollY, bottom: bounds.bottom - scrollY }
-        : track();
-      if (top >= window.innerHeight || bottom <= 0) return;
-      requestAnimationFrame(() => {
-        if (signal.aborted) return;
-        const anchor = window.innerHeight * WORKFLOW_ANCHOR / 100;
-        const progress = Math.max(0, Math.min(1, (anchor - top) / (bottom - top)));
-        const next = track();
-        const shift = next.top - top + progress * ((next.bottom - next.top) - (bottom - top));
-        if (shift) lenis.scrollTo(window.scrollY + shift, { immediate: true });
-      });
-    };
-    gsap.addEventListener("matchMediaInit", keepReadingPosition);
-    signal.addEventListener("abort", () => {
-      gsap.removeEventListener("matchMediaInit", keepReadingPosition);
-      media.revert();
-    }, { once: true });
-  }
-
   const workflowSection = document.querySelector(".workflow");
   const recordSection = document.querySelector("[data-record-parallax]");
   if (workflowSection && recordSection) {
@@ -775,7 +647,16 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
       animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
-    media.add("(prefers-reduced-motion: no-preference)", () => animateNotesColor(gsap, recordSection, notes));
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      animateNotesColor(gsap, recordSection, notes);
+      const cta = document.querySelector(".portfolio-cta");
+      if (cta) {
+        gsap.fromTo([notes, cta], { "--cta-fade": 0 }, {
+          "--cta-fade": 1, ease: "none",
+          scrollTrigger: { trigger: cta, start: "top bottom", end: "top 27%", scrub: true },
+        });
+      }
+    });
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

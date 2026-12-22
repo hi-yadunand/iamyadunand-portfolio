@@ -15,7 +15,7 @@ export function SiteFrame({ page, children, preloader = <Preloader /> }) {
         {page === "contact" ? children : (
           <FooterCallToAction projectsHref={page === "work" ? "#all-projects" : "/work"} />
         )}
-        <PortfolioFooter showThemeSwitcher={page !== "contact"} />
+        <PortfolioFooter />
       </div>
       <SiteRuntime scripts={scriptsFor(page)} />
     </>

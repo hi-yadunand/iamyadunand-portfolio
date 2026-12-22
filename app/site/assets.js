@@ -1,13 +1,12 @@
 export const baseStylesheet = "/_astro/BaseLayout.B-BnKKTW.css";
 export const baseRuntime = "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js";
 
-const commonFooter = ["footer-halftone"];
 const routeModules = {
-  home: ["helix-hero", "hero-waves", ...commonFooter],
-  work: commonFooter,
-  services: ["service-cards", ...commonFooter],
-  contact: [...commonFooter, "contact-gradient-ascii", "contact-form"],
-  privacy: commonFooter,
+  home: ["helix-hero", "hero-waves"],
+  work: [],
+  services: ["service-cards"],
+  contact: ["contact-gradient-ascii", "contact-form"],
+  privacy: [],
 };
 
 const beacon = {
@@ -30,7 +29,6 @@ export function scriptsFor(page) {
 const routeStyles = {
   home: [
     "project-cards",
-    "https://fonts.googleapis.com/css2?family=Anton&display=swap",
     "helix-hero", "code-thrive-highlight", "record", "portfolio-footer", "project-notes", "workflow",
   ],
   work: ["project-cards", "portfolio-footer"],

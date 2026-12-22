@@ -1,13 +1,8 @@
 /* The background color shifts from near-black to burnt orange on scroll. */
 .project-notes {
-  --notes-base: #080808;
-}
-
-[data-theme="dark"] .project-notes {
-  --notes-base: var(--color-page);
-}
-
-.project-notes {
+  --notes-base: #993f08;
+  --outro-gap: clamp(7rem, 18svh, 14rem);
+  padding-bottom: var(--outro-gap);
   --gutter: clamp(1rem, 1.32vw, 2rem);
   --gap: clamp(7px, .66vw, 16px);
   --row: clamp(3rem, min(4.4vw, 7.65svh), 6rem);
@@ -32,8 +27,19 @@
   padding: var(--edge-space) var(--gutter);
 }
 
+/* Continue the scroll colour through the extra space after the sticky stage. */
+.project-notes::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--outro-gap);
+  background: linear-gradient(transparent, white);
+  opacity: var(--cta-fade, 1);
+  pointer-events: none;
+}
+
 .portfolio-cta {
-  background: #fff;
+  background: color-mix(in srgb, #993f08, #fff calc(100% * var(--cta-fade, 1)));
   color: #111;
 }
 
@@ -190,7 +196,7 @@
 
 /* All notes stay in normal flow until the scroll controller is ready. */
 .project-notes[data-tracked] {
-  height: calc(var(--count) * 100svh);
+  height: calc(var(--count) * 100svh + var(--outro-gap));
 }
 
 .project-notes[data-tracked] .project-notes__stage {

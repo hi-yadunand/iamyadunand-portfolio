@@ -1,3 +1,5 @@
+import { ProjectPreviews } from "../../components/ui/project-previews";
+import { projectPreviews } from "../work/showcase";
 import { RobotConcept } from "./robot-concept";
 import { projects, projectSlug } from "./projects";
 
@@ -46,6 +48,7 @@ function ProjectCard({ project, layout, description, href = project.href }) {
           <img className="absolute inset-0 project-mockup" src={project.cover} alt={project.coverAlt}
             width="2400" height="1800" loading="lazy" decoding="async" />
         )}
+        <ProjectPreviews images={projectPreviews(project)} />
       </div>
       <div className="project-card__tags">
         <span>{project.label}</span>
@@ -73,6 +76,15 @@ export function SelectedProjects() {
         </div>
         <div className="selected-projects__grid">
           {selected.map(card => <ProjectCard key={card.project.href} {...card} />)}
+        </div>
+        <div className="project-statement">
+          <p className="project-statement__headline">
+            A player wants to find a free court. A photographer wants you to stop at one frame.
+          </p>
+          <div className="project-statement__details">
+            <p>On Zappo, I put the search first. On Swarp, I gave the opening photograph the whole screen. I start each project by asking what deserves that space.</p>
+            <a href="/contact#brief">Let’s talk</a>
+          </div>
         </div>
       </div>
     </section>

@@ -853,32 +853,17 @@ test('early entry helper only fades intentional arrivals and never strands a dir
   }
 });
 
-test('the head restores the saved theme before the first paint and tolerates blocked storage', () => {
-  for (const saved of ['dark', 'light', null, 'invalid', 'blocked']) {
-    const f = fixture();
-    f.context.localStorage = { getItem(key) {
-      if (saved === 'blocked') throw new Error('Storage blocked');
-      return key === 'portfolio-theme' ? saved : null;
-    } };
-    f.context.matchMedia = () => ({ matches: true });
-    vm.runInContext(boot, f.context);
-    assert.equal(f.root.getAttribute('data-theme'), saved === 'dark' ? 'dark' : null);
-    assert(f.root.hasAttribute('class:motion'));
-  }
-});
-
-test('contact opens dark before paint without accessing the saved theme', () => {
-  for (const path of ['/contact', '/contact/#brief', '/contact.html', '/contact/index.html']) {
+test('the head leaves the server-rendered dark theme alone on every route', () => {
+  for (const path of ['/', '/work', '/services', '/contact', '/privacy']) {
     const f = fixture({ url: 'https://portfolio.test' + path });
+    f.root.setAttribute('data-theme', 'dark');
     let accessed = false;
-    f.context.localStorage = {
-      getItem() { accessed = true; return 'light'; },
-      setItem() { accessed = true; },
-    };
+    f.context.localStorage = { getItem() { accessed = true; return 'light'; } };
     f.context.matchMedia = () => ({ matches: true });
     vm.runInContext(boot, f.context);
     assert.equal(f.root.getAttribute('data-theme'), 'dark', path);
     assert.equal(accessed, false, path);
+    assert(f.root.hasAttribute('class:motion'));
   }
 });
 
