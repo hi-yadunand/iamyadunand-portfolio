@@ -1,4 +1,6 @@
 [data-recent-work] {
+  position: relative;
+  z-index: 1;
   padding-block: clamp(5rem, 9vw, 10rem);
   background: #000;
   color: #fff;

@@ -275,21 +275,20 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   };
 }
 
-function animateSectionJoin(gsap, workflow, notes) {
-  // Let the workflow trail while Project notes rises over it.
-  gsap.fromTo(workflow, { y: 0 }, {
+function animateSectionJoin(gsap, previous, next, stage = next.querySelector(".project-notes__stage")) {
+  // Let the previous section trail while the next one rises over it.
+  gsap.fromTo(previous, { y: 0 }, {
     y: () => window.innerHeight * 0.18,
     ease: "none",
-    scrollTrigger: { trigger: notes, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
   });
 
-  // The notes content follows the black panel with a little depth.
-  const stage = notes.querySelector(".project-notes__stage");
+  // The next section's content follows the panel with a little depth.
   if (stage) {
     gsap.fromTo(stage, { y: () => window.innerHeight * 0.12 }, {
       y: 0,
       ease: "none",
-      scrollTrigger: { trigger: notes, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
     });
   }
 }
@@ -828,6 +827,15 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
       media.add("(prefers-reduced-motion: no-preference)", () =>
         animateSectionJoin(gsap, workflowSection, notes));
     }
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  const recentWork = document.querySelector("[data-recent-work]");
+  const aboutSection = document.querySelector("[data-about-section]");
+  if (recentWork && aboutSection) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      animateSectionJoin(gsap, aboutSection, recentWork, recentWork.firstElementChild));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

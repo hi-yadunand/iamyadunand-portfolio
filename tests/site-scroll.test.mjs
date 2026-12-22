@@ -394,6 +394,32 @@ test('the workflow trails behind Project notes as it rises', () => {
   assert.equal(content.to.scrollTrigger.scrub, true);
 });
 
+test('the about section trails behind Recent work as it rises', () => {
+  const { context, gsap, win } = fixture();
+  const about = new Node();
+  const recent = new Node();
+  const shell = new Node();
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  context.animateSectionJoin(gsap, about, recent, shell);
+  assert.equal(tweens.length, 2);
+  const [trail, content] = tweens;
+  assert.equal(trail.target, about);
+  assert.equal(trail.from.y, 0);
+  assert.equal(trail.to.y(), win.innerHeight * 0.18);
+  assert.equal(trail.to.scrollTrigger.trigger, recent);
+  assert.equal(trail.to.scrollTrigger.start, 'top bottom');
+  assert.equal(trail.to.scrollTrigger.end, 'top top');
+  assert.equal(trail.to.scrollTrigger.scrub, true);
+  assert.equal(content.target, shell);
+  assert.equal(content.from.y(), win.innerHeight * 0.12);
+  assert.equal(content.to.y, 0);
+  assert.equal(content.to.scrollTrigger.trigger, recent);
+  assert.equal(content.to.scrollTrigger.start, 'top bottom');
+  assert.equal(content.to.scrollTrigger.end, 'top top');
+  assert.equal(content.to.scrollTrigger.scrub, true);
+});
+
 test('the white panel pulls in as its bottom edge reveals the footer', () => {
   const { context, gsap } = fixture();
   const backdrop = new Node();

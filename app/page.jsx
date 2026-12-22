@@ -18,7 +18,6 @@ export const metadata = pageMetadata.home;
 
 const projectIndex = Object.values(projects).map(project => ({
   title: project.title,
-  year: project.year,
   image: project.cover ?? project.image,
   imageSize: project.cover ? { width: 2400, height: 1800 } : project.imageSize,
   href: `/work?project=${encodeURIComponent(projectSlug(project))}`,
@@ -97,7 +96,7 @@ export default function HomePage() {
           </section>
         </div>
         <div>
-          <section className={about.section} aria-labelledby="about-label">
+          <section className={about.section} data-about-section="" aria-labelledby="about-label">
             <div className={about.media} data-about-media="">
               <img src={projects.zappo.cover} alt={projects.zappo.coverAlt}
                 width="2400" height="1800" loading="lazy" decoding="async" />

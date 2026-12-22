@@ -200,6 +200,11 @@ viewport height, it expands over the next 48% of a viewport of scroll travel.
 Its corners flatten as it reaches full width. Reduced motion keeps both sections
 at full width in normal flow.
 
+About trails while Recent work rises over it. Workflow trails while Project
+notes rises over it. In both joins the next section moves its content in from
+a little lower and ends at its normal position. Reduced motion keeps both
+sections in normal flow.
+
 ## Home project notes
 
 A–09 adapts the accordion from the supplied ICOMAT homepage. All five
