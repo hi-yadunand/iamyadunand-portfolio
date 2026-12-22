@@ -192,8 +192,8 @@ against a `#111` backdrop.
 The corner sizes in `app/globals.css` follow the scale used on
 [Sunday](https://www.sunday.ai/). At the default font size, inset images use
 4 px, thumbnails 6 px, controls 8 px, cards and navigation 12 px, and page
-transitions 16 px. Recent work and gallery images use the width of their
-own column to vary the radius between 8 and 16 px. Large sections use
+transitions 16 px. Gallery images use the width of their own column to vary the radius between
+8 and 16 px. Selected projects uses square corners. Large sections use
 12–24 px depending on viewport width.
 
 Native cross-document View Transitions preserve overlapping viewport snapshots
@@ -206,9 +206,8 @@ validation details.
 ## Homepage section transitions
 
 The homepage order is Hero, About, Recent work, Code and Thrive, All projects,
-How I work, The record and Project notes. All projects keeps its full width
-while its contents zoom in from 70% as it enters. Reduced motion keeps the
-sections in normal flow.
+How I work, The record and Project notes. All projects stays at full size
+throughout the scroll. Reduced motion keeps the sections in normal flow.
 
 About trails while Recent work rises over it. Recent work trails while Code
 and Thrive rises over it. Code and Thrive trails while All projects rises over
@@ -221,6 +220,11 @@ the trailing one. About, How I work, The record and the Work ending also move
 the next section's content in from a little lower and end at their normal
 positions; Code and Thrive slides its content in on entry. Reduced motion
 keeps the sections in normal flow.
+
+The homepage Recent work section is headed “Selected projects”. Its 12-column
+grid pairs a large and a small card, then centers a wide card. The second
+pair reverses the sizes. Tablets stagger the cards and phones stack them.
+Hovering a project brings it forward and dims the others.
 
 Inside the Recent work cards, each project image shifts from -9% to 9% of its
 height against the card as the card crosses the viewport. The image stays

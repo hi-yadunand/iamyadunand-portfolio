@@ -8,7 +8,6 @@
 
 .project-index__content {
   padding-top: clamp(5rem, 9vw, 8rem);
-  transform-origin: top center;
 }
 
 .hover-reel {

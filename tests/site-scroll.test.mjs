@@ -29,7 +29,7 @@ class Node extends Events {
   }
   focus(options) { this.focused = options; }
 }
-function fixture({ reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
+function fixture({ projectIndex = null, reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
   const win = new Events(), doc = new Events(), motion = new Events(); motion.matches = reduced;
   const root = new Node(), body = new Node(), main = new Node(), target = new Node();
   if (nativeTransitions) root.setAttribute('data-native-page-transitions', '');
@@ -41,6 +41,8 @@ function fixture({ reel = null, reduced = false, url = 'https://portfolio.test/i
   doc.querySelectorAll = () => [];
   doc.querySelector = selector => {
     if (selector === 'main') return main;
+    if (selector === '.project-index') return projectIndex;
+    if (selector === '[data-code-thrive]') return projectIndex?.previousElementSibling;
     if (selector === '[data-project-reel]') return reel;
     if (selector === '[data-menu-toggle]') return { click() { root.removeAttribute('data-menu-open'); } };
     return null;
@@ -66,6 +68,9 @@ function fixture({ reel = null, reduced = false, url = 'https://portfolio.test/i
     destroy() { this.destroyed++; }
   }
   const gsap = { ticker: { add: fn => callbacks.add(fn), remove: fn => callbacks.delete(fn), lagSmoothing() {} }, delayedCall(seconds, fn) { const call = { seconds, fn, killed: false, kill() { this.killed = true; } }; delayed.push(call); return call; } };
+  const tweens = [];
+  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
+  gsap.matchMedia = () => ({ add: (_, setup) => setup(), revert() {} });
   const ScrollTrigger = { update() {}, refresh() {} };
   class ResizeObserver { constructor(fn) { this.fn = fn; } observe() {} disconnect() { this.disconnected = true; } }
   win.ResizeObserver = ResizeObserver;
@@ -75,7 +80,7 @@ function fixture({ reel = null, reduced = false, url = 'https://portfolio.test/i
   const lenis = context.api.initSiteScroll({ Lenis, gsap, ScrollTrigger });
   const link = href => { const node = new Node(); node.setAttribute('href', href); return node; };
   const click = (node, extras = {}) => { const event = { button: 0, target: node, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extras }; doc.fire('click', event); return event; };
-  return { win, doc, root, body, main, target, motion, location, history, assigned, entries, instances, frames, timers, animations, callbacks, storage, sessionStorage, lenis, api: context.api, link, click, context, Lenis, gsap, ScrollTrigger,
+  return { win, doc, root, body, main, target, tweens, motion, location, history, assigned, entries, instances, frames, timers, animations, callbacks, storage, sessionStorage, lenis, api: context.api, link, click, context, Lenis, gsap, ScrollTrigger,
     refresh() { const call = delayed.at(-1); if (call && !call.killed) { call.killed = true; call.fn(); } },
     frame() { const jobs = [...frames.values()]; frames.clear(); jobs.forEach(fn => fn()); } };
 }
@@ -312,24 +317,6 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   assert(cards.every(card => !card.copy.parentElement.hasAttribute('aria-hidden')));
 });
 
-test('All projects stays full width while its content zooms in on entry', () => {
-  const { context, gsap } = fixture();
-  const index = new Node();
-  index.firstElementChild = new Node();
-  let entry;
-  gsap.fromTo = (target, from, to) => { entry = { target, from, to }; };
-  context.animateProjectIndex(gsap, index);
-  const { target, from, to } = entry;
-  assert.equal(target, index.firstElementChild);
-  assert.equal(from.scale, 0.7);
-  assert.equal(to.scale, 1);
-  assert.equal(to.clearProps, 'transform');
-  assert.equal(to.scrollTrigger.trigger, index);
-  assert.equal(to.scrollTrigger.start, 'top bottom');
-  assert.equal(to.scrollTrigger.end, 'top top');
-  assert.equal(to.scrollTrigger.scrub, true);
-});
-
 test('How I work trails behind The record as it rises', () => {
   const { context, gsap, win } = fixture();
   const workflow = new Node();
@@ -358,13 +345,10 @@ test('How I work trails behind The record as it rises', () => {
 });
 
 
-test('Code and Thrive trails behind All projects as it rises', () => {
-  const { context, gsap, win } = fixture();
+test('only Code and Thrive moves as All projects enters at full size', () => {
   const codeThrive = new Node();
-  const index = new Node();
-  const tweens = [];
-  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
-  context.animateSectionJoin(gsap, codeThrive, index, null);
+  const index = Object.assign(new Node(), { previousElementSibling: codeThrive, firstElementChild: new Node() });
+  const { tweens, win } = fixture({ projectIndex: index });
   assert.equal(tweens.length, 1);
   const [trail] = tweens;
   assert.equal(trail.target, codeThrive);

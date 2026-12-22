@@ -123,19 +123,27 @@ function animateHomeSections(gsap, hero) {
     },
   });
 
+  const header = document.querySelector(".selected-projects__header");
+  if (!header) return;
+
+  gsap.timeline({ scrollTrigger: { trigger: header, start: "top 65%", once: true } })
+    .from(header.querySelectorAll("h2 span > span"), {
+      yPercent: 100, rotation: -6, opacity: 0, stagger: .07, duration: 1.4, ease: "power3.out",
+    })
+    .from(header.querySelector("a"), {
+      y: 18, rotation: -2, opacity: 0, filter: "blur(4px)", duration: .8, ease: "power3.out",
+    }, 0);
+
   for (const card of document.querySelectorAll("[data-project-entrance]")) {
+    // Start at the image edge so the caption is readable as it enters.
     const preview = card.querySelector("[data-project-preview]");
-    gsap.fromTo(card, {
-      y: () => Math.min(preview.offsetHeight * 0.25, window.innerHeight * 0.16),
-      scale: 0.96, opacity: 0.35,
-    }, {
-      y: 0, scale: 1, opacity: 1, clearProps: "transform,opacity", ease: "sine.out",
-      scrollTrigger: {
-        trigger: card.parentElement, start: "top bottom",
-        end: () => `top+=${preview.offsetHeight / 2} 57%`,
-        scrub: true, invalidateOnRefresh: true,
-      },
-    });
+    gsap.timeline({ scrollTrigger: { trigger: preview, start: "bottom bottom", once: true } })
+      .from(card.querySelectorAll("h3, p"), {
+        y: 18, opacity: 0, stagger: .1, duration: .9, ease: "power3.out",
+      })
+      .from(card.querySelectorAll(".project-card__tags span"), {
+        y: 14, rotation: -2, opacity: 0, filter: "blur(4px)", duration: .65, stagger: .05, ease: "power3.out",
+      }, .15);
   }
 }
 
@@ -328,22 +336,6 @@ function animateFooter(gsap, backdrop) {
       trigger: backdrop,
       start: "bottom 72%",
       end: "bottom 53%",
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
-}
-
-function animateProjectIndex(gsap, index) {
-  // Keep the panel full bleed while its contents approach the reader.
-  gsap.fromTo(index.firstElementChild, { scale: 0.7 }, {
-    scale: 1,
-    clearProps: "transform",
-    ease: "none",
-    scrollTrigger: {
-      trigger: index,
-      start: "top bottom",
-      end: "top top",
       scrub: true,
       invalidateOnRefresh: true,
     },
@@ -769,13 +761,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     }, { once: true });
   }
 
-  const projectIndex = document.querySelector(".project-index");
-  if (projectIndex) {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => animateProjectIndex(gsap, projectIndex));
-    signal.addEventListener("abort", () => media.revert(), { once: true });
-  }
-
   const workflowSection = document.querySelector(".workflow");
   const recordSection = document.querySelector("[data-record-parallax]");
   if (workflowSection && recordSection) {
@@ -812,6 +797,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
+  const projectIndex = document.querySelector(".project-index");
   if (codeThrive && projectIndex) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () =>

@@ -112,6 +112,21 @@ test('Project notes renders the five selected write-ups before scroll enhancemen
   assert.deepEqual(keys, ['zappo', 'codeAndThrive', 'tenorra', 'zion', 'lobiatek']);
 });
 
+test('Selected projects keeps the Work link and six distinct project destinations', () => {
+  const section = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
+  const [all, ...cards] = tags(section).filter(({ tag }) => tag === 'a');
+  assert.equal(all.attrs.href, '/work');
+  assert.deepEqual(cards.map(({ attrs }) => attrs.href), [
+    'https://zappoapp.com/', projects.codeAndThrive.href, projects.swarp.href,
+    projects.tarsx.href, projects.smoothInnerwears.href, projects.startupGrow.href,
+  ]);
+  for (const { attrs } of cards) {
+    assert(section.includes(`<h3 id="${attrs['aria-labelledby']}"`));
+    assert.equal(attrs.target, '_blank');
+    assert.match(attrs.rel, /noopener/);
+  }
+});
+
 test('device mockups carry through to Recent work and the gallery alongside the site captures', () => {
   const recent = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
   const cards = tags(recent).filter(({ attrs }) => attrs.class?.includes('project-mockup'));

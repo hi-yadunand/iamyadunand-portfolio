@@ -132,8 +132,6 @@ export const projects = {
   },
 };
 
-export const recentWebsites = [projects.swarp, projects.smoothInnerwears];
-
 export function projectSlug(project) {
   return project.title.toLowerCase().replaceAll(" ", "-");
 }

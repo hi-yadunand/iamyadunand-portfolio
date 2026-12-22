@@ -21,9 +21,9 @@
 
 :root {
   --font-sans: "PP Neue Montreal", ui-sans-serif, system-ui, sans-serif;
-  --color-page: #fff;
+  --color-page: #0E0E0E;
   --color-paper: #f4f4f4;
-  --color-ink: #111;
+  --color-ink: #E4E4E4;
   --color-line: #1111111f;
   --color-signal: #D73F1B;
   --corner-inset: 0.25rem;
@@ -38,9 +38,9 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-page: #000000;
+  --color-page: #0E0E0E;
   --color-paper: #212120;
-  --color-ink: #f6f4ee;
+  --color-ink: #E4E4E4;
   --color-graphite: #b7b5af;
   --color-line: #ffffff29;
   --color-line-light: #11111130;

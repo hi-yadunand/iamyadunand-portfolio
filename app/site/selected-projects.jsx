@@ -1,96 +1,78 @@
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
-import Icon from "../../components/Icon";
-import Reveal from "../../components/Reveal";
-import { BlurReveal } from "@/components/ui/blur-reveal";
 import { RobotConcept } from "./robot-concept";
-import { projects, recentWebsites } from "./projects";
-import { ButtonLabel } from "./button-label";
+import { projects, projectSlug } from "./projects";
 
-function ProjectMockup({ project }) {
+const selected = [
+  {
+    project: projects.zappo,
+    href: "https://zappoapp.com/",
+    layout: "large",
+    description: "Find a local court, book a time or join a game that needs another player.",
+  },
+  {
+    project: projects.codeAndThrive,
+    layout: "small",
+    description: "A studio site that pairs each service with a client project.",
+  },
+  {
+    project: projects.swarp,
+    layout: "wide",
+    description: "A fashion photography portfolio that moves between black-and-white portraits and a showreel.",
+  },
+  {
+    project: projects.tarsx,
+    layout: "small",
+    description: "A Raspberry Pi robot that holds a conversation using Python and AI.",
+  },
+  {
+    project: projects.smoothInnerwears,
+    layout: "large",
+    description: "A mobile catalogue for retailers to browse collections and ask about individual styles.",
+  },
+  {
+    project: projects.startupGrow,
+    layout: "wide",
+    description: "A studio portfolio where founders can explore past launches and send a project brief.",
+  },
+];
+
+function ProjectCard({ project, layout, description, href = project.href }) {
+  const slug = project.device === "robot" ? "tarsx" : projectSlug(project);
   return (
-    <img className="absolute inset-0 project-mockup" src={project.cover} alt={project.coverAlt}
-      width="2400" height="1800" loading="lazy" decoding="async" />
+    <a id={`selected-${slug}`} href={href} target="_blank" rel="noopener noreferrer"
+      className={`project-card project-card--${layout}`} data-project-entrance=""
+      aria-labelledby={`title-${slug}`}>
+      <div data-project-preview="">
+        {project.device === "robot" ? <RobotConcept /> : (
+          <img className="absolute inset-0 project-mockup" src={project.cover} alt={project.coverAlt}
+            width="2400" height="1800" loading="lazy" decoding="async" />
+        )}
+      </div>
+      <div className="project-card__tags">
+        <span>{project.label}</span>
+        <span>{project.year}</span>
+      </div>
+      <div className="project-card__caption">
+        <h3 id={`title-${slug}`}>{project.title}</h3>
+        <p>{description}</p>
+        <span className="project-card__view" aria-hidden="true">View project</span>
+      </div>
+    </a>
   );
 }
 
 export function SelectedProjects() {
   return (
     <section data-recent-work="" aria-labelledby="selected-projects-title">
-      <div className="shell">
-        <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
-          <p className="flex gap-4">
-            <span className="text-signal">A–03</span>
-            <span>Recent Works</span>
-          </p>
-        </Reveal>
-        <BlurReveal as="h2" id="selected-projects-title" inView waitForPreloader className="display mt-10 text-display-xl md:mt-16">Recent work</BlurReveal>
-        <div className="mt-12 grid gap-x-6 gap-y-12 md:mt-20 md:grid-cols-12 md:gap-y-20">
-          <div id="selected-zappo" className="md:col-span-7">
-            <a href="https://zappoapp.com/" target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
-              <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[4/3]">
-                <ProjectMockup project={projects.zappo} />
-              </div>
-              <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">01</span>ZAPPO<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
-                <p className="label shrink-0 text-graphite">Development · 2026</p>
-              </div>
-            </a>
-          </div>
-          <div id="selected-code-and-thrive" className="md:col-span-4 md:col-start-9 md:mt-56">
-            <a href={projects.codeAndThrive.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
-              <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
-                <ProjectMockup project={projects.codeAndThrive} />
-              </div>
-              <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">02</span>Code &amp; Thrive<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
-                <p className="label shrink-0 text-graphite">Design &amp; Code · 2025</p>
-              </div>
-            </a>
-          </div>
-          {recentWebsites.map((project, index) => (
-            <div key={project.href} className={index === 0 ? "md:col-span-6" : "md:col-span-5 md:col-start-8 md:mt-32"}>
-              <a href={project.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
-                <div data-project-preview="" className="relative overflow-hidden aspect-[16/11]">
-                  <ProjectMockup project={project} />
-                </div>
-                <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                  <p className="project-card__name flex gap-4">
-                    <span className="label pt-0.5 text-signal">{String(index + 3).padStart(2, "0")}</span>
-                    {project.title}
-                    <span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
-                  </p>
-                  <p className="label shrink-0 text-graphite">{[project.label, project.year].filter(Boolean).join(" · ")}</p>
-                </div>
-              </a>
-            </div>
-          ))}
-          <div id="selected-tarsx" className="md:col-span-4 md:col-start-2 md:-mt-16">
-            <a href={projects.tarsx.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
-              <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[3/4]">
-                <RobotConcept />
-              </div>
-              <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">05</span>TARSX Robot<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
-                <p className="label shrink-0 text-graphite">Robotics · 2024</p>
-              </div>
-            </a>
-          </div>
-          <div id="selected-startup-grow" className="md:col-span-6 md:col-start-7 md:mt-32">
-            <a href={projects.startupGrow.href} target="_blank" rel="noopener noreferrer" className="group block" data-project-entrance="up">
-              <div data-project-preview="" className="relative overflow-hidden bg-ink/5 aspect-[16/11]">
-                <ProjectMockup project={projects.startupGrow} />
-              </div>
-              <div className="project-card__caption mt-3 flex items-baseline justify-between gap-6 text-sm font-medium tracking-[-0.01em]">
-                <p className="project-card__name flex gap-4"><span className="label pt-0.5 text-signal">06</span>Startup Grow<span className="project-card__arrow icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span></p>
-                <p className="label shrink-0 text-graphite">Full Stack · 2026</p>
-              </div>
-            </a>
-          </div>
+      <div className="selected-projects">
+        <div className="selected-projects__header">
+          <h2 id="selected-projects-title">
+            <span><span>Selected</span></span>{" "}
+            <span><span>projects</span></span>
+          </h2>
+          <a href="/work">View all works</a>
         </div>
-        <div data-reveal="" className="mt-14 flex justify-center md:mt-20">
-          <a href="/work" className="btn btn-work">
-            <ButtonLabel>All projects</ButtonLabel>
-          </a>
+        <div className="selected-projects__grid">
+          {selected.map(card => <ProjectCard key={card.project.href} {...card} />)}
         </div>
       </div>
     </section>
