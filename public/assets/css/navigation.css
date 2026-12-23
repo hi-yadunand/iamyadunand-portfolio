@@ -425,3 +425,12 @@ html:has(#site-menu[open]) {
     transform: none;
   }
 }
+
+/* Theme switch beside "Start a project" in the open menu. */
+.menu-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.menu-theme { font-size: .875rem; }
+.menu-theme:is(:hover, :focus-visible) { color: var(--color-signal); }

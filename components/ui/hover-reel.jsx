@@ -5,7 +5,8 @@ import "./hover-reel.css";
 
 function highlightDivider(event) {
   if (event.pointerType !== "mouse") return;
-  event.currentTarget.style.setProperty("--reel-pointer", `${event.clientX}px ${event.clientY}px`);
+  // The glow's centre sits right of the pointer, so the line reaches further right.
+  event.currentTarget.style.setProperty("--reel-pointer", `${event.clientX + 200}px ${event.clientY}px`);
 }
 
 export function HoverReel({ projects, className = "" }) {

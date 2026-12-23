@@ -34,7 +34,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: radial-gradient(circle 100px at var(--reel-pointer, -100px -100px), var(--color-signal), transparent) fixed;
+  background: radial-gradient(ellipse 300px 100px at var(--reel-pointer, -400px -100px), var(--color-signal), transparent) fixed;
 }
 
 .hover-reel__title {

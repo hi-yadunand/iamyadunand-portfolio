@@ -1,5 +1,6 @@
 import { ButtonLabel } from "./button-label";
 import { socials } from "./footer";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const links = [
   { page: "home", href: "/", label: "Home" },
@@ -58,9 +59,12 @@ export function SiteHeader({ page }) {
                   <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                 ))}
               </div>
-              <a className="btn" href="/contact#brief">
-                <ButtonLabel>Start a project</ButtonLabel>
-              </a>
+              <div className="menu-actions">
+                <ThemeToggle className="menu-theme" />
+                <a className="btn" href="/contact#brief">
+                  <ButtonLabel>Start a project</ButtonLabel>
+                </a>
+              </div>
             </div>
           </div>
         </div>

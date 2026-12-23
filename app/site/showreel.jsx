@@ -60,7 +60,6 @@ export function Showreel() {
     if (!frame || !video) return;
     const reel = frame.parentElement;
     const media = reel?.parentElement;
-    const desktop = matchMedia("(min-width: 1024px)");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     // Seconds for the scrubbed animation to catch the scroll, like the
     // reference site's ScrollTrigger scrub.
@@ -98,38 +97,29 @@ export function Showreel() {
       }
     }
 
-    // Progress of the pinned range on desktop (contain) or the cover range on
-    // narrow screens. The video joins as soon as the small frame starts to grow.
+    // Progress through the pinned range, on every screen size.
     function read() {
       if (!media) return 0;
       const rect = media.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const span = rect.height - viewportHeight;
-      return clamp(desktop.matches
-        ? (span > 0 ? -rect.top / span : 0)
-        : (viewportHeight - rect.top) / (viewportHeight + rect.height));
+      const span = rect.height - window.innerHeight;
+      return clamp(span > 0 ? -rect.top / span : 0);
     }
 
     function render(now) {
       request = 0;
       if (!driven()) return;
-      const rect = media?.getBoundingClientRect();
-      if (rect) {
-        const viewportHeight = window.innerHeight;
-        const wide = desktop.matches;
-        const span = rect.height - viewportHeight;
-        target = clamp(wide ? (span > 0 ? -rect.top / span : 0)
-          : (viewportHeight - rect.top) / (viewportHeight + rect.height));
+      if (media) {
+        target = read();
         const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
         last = now;
         progress += (target - progress) * (1 - Math.exp(-dt / SCRUB));
         if (Math.abs(target - progress) < 0.0005) progress = target;
         // Ranges come from the reference: tiles gather first, then the poster
         // holds while it is complete, then the frame expands and the video plays.
-        const tileStart = wide ? 0 : 0.15 * Math.min(rect.height, viewportHeight) / (viewportHeight + rect.height);
-        const tileEnd = wide ? 0.58 : 0.42;
-        const expandStart = wide ? 0.64 : 0.48;
-        const expandEnd = wide ? 1 : 0.82;
+        const tileStart = 0;
+        const tileEnd = 0.58;
+        const expandStart = 0.64;
+        const expandEnd = 1;
         frame.style.setProperty("--tile-progress", clamp((progress - tileStart) / (tileEnd - tileStart)).toFixed(4));
         frame.style.setProperty("--expand-progress", clamp((progress - expandStart) / (expandEnd - expandStart)).toFixed(4));
         setExpanded(progress >= expandStart);

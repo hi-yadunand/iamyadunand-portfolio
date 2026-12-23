@@ -93,17 +93,19 @@
   [data-scroll-video] .cornerBottomLeft { border-bottom-left-radius: calc(var(--corner-media) / var(--reel-start, 1)); }
   [data-scroll-video] .cornerBottomRight { border-bottom-right-radius: calc(var(--corner-media) / var(--reel-start, 1)); }
 
+  /* Pinned on every screen: the reel holds while scroll gathers the tiles and opens the video. */
+  .media { height: 450svh; }
+
+  .reel {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   @media (min-width: 1024px) {
     .media { height: 650svh; }
-
-    .reel {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      padding: 0;
-      grid-template-rows: minmax(0, 1fr);
-    }
-
     [data-scroll-video] .viewport { --reel-start: .694; }
   }
 }

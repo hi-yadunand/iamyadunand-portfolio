@@ -193,9 +193,13 @@ function animateWorkflow(gsap, track) {
 
   for (const step of track.querySelectorAll(".workflow__step")) {
     const copy = step.querySelectorAll("h3, p");
+    const marker = step.querySelector(".workflow__marker");
     gsap.set(copy, { opacity: 0, y: 24, filter: "blur(4px)" });
+    gsap.set(marker, { "--sweep": 0 });
     gsap.timeline({ scrollTrigger: { trigger: step, start: "top 92%", end: "top 55%", scrub: 1 } })
-      .from(step.querySelector(".workflow__marker"), { opacity: 0, scale: 0, duration: .6, ease: "power3.out" })
+      .from(marker, { opacity: 0, scale: 0, duration: .6, ease: "power3.out" })
+      // The orange light crosses the glass as the number lands.
+      .to(marker, { "--sweep": 1, duration: .8, ease: "power1.inOut" }, .25)
       .to(copy, {
         opacity: 1, y: 0, filter: "blur(0px)", duration: .65, stagger: .15, ease: "power3.out",
       }, .2);

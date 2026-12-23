@@ -6,7 +6,7 @@ import { THEME_COOKIE, readCookie, writeCookie } from "./preferences";
 const current = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
 /** Switches the whole site between the light and dark themes and remembers the choice in a cookie. */
-export function ThemeToggle() {
+export function ThemeToggle({ className = "" }) {
   const [theme, setTheme] = useState("light");
 
   useEffect(() => {
@@ -18,6 +18,10 @@ export function ThemeToggle() {
       html.setAttribute("data-theme", saved);
     }
     setTheme(current());
+    // Keep every switch (menu and footer) in step when either one changes the theme.
+    const observer = new MutationObserver(() => setTheme(current()));
+    observer.observe(html, { attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
   }, []);
 
   const toggle = () => {
@@ -34,7 +38,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className={`theme-toggle ${className}`.trim()}
       onClick={toggle}
       aria-pressed={light}
       aria-label={light ? "Switch to dark theme" : "Switch to light theme"}
@@ -48,7 +52,6 @@ export function ThemeToggle() {
           )}
         </span>
       </span>
-      <span>{light ? "Light" : "Dark"}</span>
     </button>
   );
 }

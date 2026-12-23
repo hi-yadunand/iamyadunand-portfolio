@@ -341,7 +341,11 @@ test('How I work starts with the object alone, then reveals the intro and each s
   });
   const track = Object.assign(new Node(), { querySelector: () => stage, querySelectorAll: () => steps });
   const initial = new Map(), triggers = [];
-  gsap.set = (targets, props) => targets.forEach(target => initial.set(target, props.opacity));
+  const sweeps = new Map();
+  gsap.set = (targets, props) => {
+    if ('--sweep' in props) sweeps.set(targets, props['--sweep']);
+    else targets.forEach(target => initial.set(target, props.opacity));
+  };
   gsap.timeline = ({ scrollTrigger }) => {
     triggers.push(scrollTrigger);
     return { from() { return this; }, to() { return this; } };
@@ -353,6 +357,8 @@ test('How I work starts with the object alone, then reveals the intro and each s
   assert.equal(triggers[0].trigger, track);
   assert.equal(triggers[0].start, 'top top');
   assert.deepEqual(triggers.slice(1).map(trigger => trigger.trigger), steps);
+  assert.equal(sweeps.size, steps.length, 'each number starts before its orange sweep');
+  assert([...sweeps.values()].every(value => value === 0));
   assert(triggers.every(trigger => trigger.scrub));
   cleanup();
   assert(!track.hasAttribute('data-staged'));

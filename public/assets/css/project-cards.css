@@ -108,10 +108,14 @@
   line-height: 1.25;
 }
 
+/* Chips sit on the project image, so they stay light-on-dark in both themes. */
 .project-card__tags span {
   padding: .69vw;
-  border: 1px solid #ffffff20;
-  background: #0008;
+  border: 1px solid #ffffff26;
+  border-radius: var(--corner-inset);
+  background: #0009;
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 
@@ -120,14 +124,16 @@
   padding-left: 1.52vw;
 }
 
+/* Orange dot that stretches into a line on hover. */
 .project-card__caption::before {
   content: "";
   position: absolute;
   top: .8vw;
   left: 0;
   width: .55vw;
-  aspect-ratio: 1;
-  border: 1px solid #666;
+  height: .55vw;
+  border-radius: var(--corner-pill);
+  background: var(--color-signal);
 }
 
 .project-card__caption h3 {
@@ -170,12 +176,9 @@
   }
 
   .project-card:is(:hover, :focus-visible) .project-card__caption::before {
-    opacity: 1;
-    top: 1em;
+    top: calc(1.075vw - 1px);
     width: calc(1.52vw + .25em);
-    height: 1px;
-    border: 0;
-    background: #ff6027;
+    height: 2px;
   }
 }
 
@@ -191,7 +194,7 @@
   }
 
   .project-card__caption, .project-card__view, .project-card__caption::before {
-    transition: opacity .45s, clip-path .55s, padding-left .5s, width .5s;
+    transition: opacity .45s, clip-path .55s, padding-left .5s, width .5s, height .5s, top .5s;
     transition-timing-function: var(--motion-ease-out);
   }
 
