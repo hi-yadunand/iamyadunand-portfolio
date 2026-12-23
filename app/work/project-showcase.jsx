@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
+import posthog from "posthog-js";
 import { TitleReveal } from "@/components/ui/title-reveal";
 import { attachElasticScroll, atBottom } from "../site/elastic-scroll";
 import { ButtonLabel } from "../site/button-label";
@@ -140,7 +141,8 @@ function ProjectDetails({ index, origin, onClose }) {
           </dl>
           <div className={styles.caption}>
             <TitleReveal as="h2" id="project-title" entrance>{project.title}</TitleReveal>
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn">
+            <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn"
+              onClick={() => posthog.capture("project_link_clicked", { project_title: project.title, project_label: project.label, destination: project.href })}>
               <ButtonLabel>{project.linkLabel ?? (project.href.includes("/case-studies/") ? "Case study" : "Visit site")}</ButtonLabel>
             </a>
           </div>
@@ -182,6 +184,8 @@ export function ProjectShowcase() {
     const url = new URL(location.href);
     url.searchParams.set("project", projectSlug(showcase[index]));
     history.pushState({ fromShowcase: true }, "", url);
+    posthog.capture("project_opened", { project_title: showcase[index].title, project_label: showcase[index].label, project_position: index + 1 });
+    posthog.logger?.info("project details opened", { project_title: showcase[index].title, project_position: index + 1 });
     setSelected(index);
   }
 

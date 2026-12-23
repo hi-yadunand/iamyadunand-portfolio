@@ -10,3 +10,4 @@
 /freebuff-sites-build/
 /.open-next/
 /.wrangler/
+.env.local

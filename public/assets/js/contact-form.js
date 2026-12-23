@@ -64,14 +64,27 @@ if (form) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const href = buildProjectEmail(new FormData(form));
+    const formData = new FormData(form);
+    const href = buildProjectEmail(formData);
     try {
       window.location.assign(href);
       status.textContent = 'Continue in your email app to send your message. If nothing opens, email me directly using the address beside the form.';
     } catch {
+      try { window.posthog?.logger?.warn('contact form mailto handoff failed'); } catch {}
       status.textContent = 'Please email me directly at yadunandpavithran05@gmail.com. Your details are still here to copy.';
       return;
     }
+    // Details only; the visitor's name, email and message are never sent as event properties.
+    try {
+      window.posthog?.capture('contact_form_submitted', {
+        services: formData.getAll('services'),
+        budget: String(formData.get('budget') || '') || null,
+        has_company: !!String(formData.get('company') || '').trim(),
+        has_deadline: !!String(formData.get('deadline') || '').trim(),
+        message_length: String(formData.get('message') || '').trim().length,
+      });
+      window.posthog?.logger?.info('contact form draft handed off to email app', { has_company: !!String(formData.get('company') || '').trim() });
+    } catch {}
     celebrateDraft(form.querySelector('[type="submit"]'));
   });
 }
