@@ -75,6 +75,8 @@ export interface HalftoneWordmarkFooterProps {
   beam?: string
   /** Extra controls on the left of the bottom row, such as a theme switch. */
   actions?: React.ReactNode
+  /** Small links shown just above the divider line, e.g. a privacy link. */
+  legal?: { label: string; href: string }[]
   /** Extra root class names. */
   className?: string
 }
@@ -193,6 +195,12 @@ const HWF_CSS = `
   border-top: 0.5px solid color-mix(in srgb, var(--hwf-ink) 16%, transparent);
   font-family: var(--hwf-mono); font-size: var(--type-label, 10.5px); letter-spacing: var(--tracking-label, .18em); text-transform: uppercase;
 }
+.hwf-legal {
+  position: relative; z-index: 1; display: flex; gap: 24px;
+  margin: clamp(28px, 4vw, 56px) clamp(20px, 3.4vw, 44px) 0;
+  font-family: var(--hwf-mono); font-size: var(--type-label, 10.5px); letter-spacing: var(--tracking-label, .18em); text-transform: uppercase; line-height: 1.75;
+}
+.hwf-legal + .hwf-rule { margin-top: 12px; }
 .hwf-actions { margin-right: auto; display: flex; align-items: center; gap: 12px; }
 .hwf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 720px) {
@@ -224,6 +232,7 @@ export default function HalftoneWordmarkFooter({
   height = "560px",
   beam,
   actions,
+  legal,
   className = "",
 }: HalftoneWordmarkFooterProps) {
   const colors = { ...(PRESETS[preset] || PRESETS.night), ...(palette || {}) }
@@ -563,6 +572,11 @@ export default function HalftoneWordmarkFooter({
           </nav>
         ))}
       </div>
+      {legal?.length ? (
+        <nav className="hwf-legal hwf-col" aria-label="Legal">
+          {legal.map((l) => <a key={l.label} href={l.href}>{l.label}</a>)}
+        </nav>
+      ) : null}
       <div className="hwf-rule">
         {actions ? <div className="hwf-actions">{actions}</div> : null}
         {backToTop ? (
