@@ -22,10 +22,12 @@ const CORNERS = {
   27: about.cornerBottomRight,
 };
 // Fixed pseudo-random start points keep server and browser tiles identical.
+// Rounded, because Node and browsers differ in Math.sin's last digits.
 const scatter = (seed) => {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return value - Math.floor(value);
+  return Math.round((value - Math.floor(value)) * 1e4) / 1e4;
 };
+const fixed = (value) => Number(value.toFixed(3));
 const TILES = Array.from({ length: COLS * ROWS }, (_, index) => {
   const lead = LEADS[index];
   const startX = lead ? lead.x : scatter(index) * 1000 - 500;
@@ -38,11 +40,11 @@ const TILES = Array.from({ length: COLS * ROWS }, (_, index) => {
       "--tile-col": String(index % COLS),
       "--tile-row": String(Math.floor(index / COLS)),
       // Lenis-free percentages of the tile itself, like GSAP xPercent/yPercent.
-      "--tile-x": `${2 * startX}%`,
-      "--tile-y": `${3 * startY}%`,
+      "--tile-x": `${fixed(2 * startX)}%`,
+      "--tile-y": `${fixed(3 * startY)}%`,
       "--tile-scale": lead ? "1" : "0.2",
-      "--tile-blur": `${blur}px`,
-      "--tile-rotate": `${rotate}deg`,
+      "--tile-blur": `${fixed(blur)}px`,
+      "--tile-rotate": `${fixed(rotate)}deg`,
       "--tile-opacity": lead ? "0.8" : "0",
     },
   };

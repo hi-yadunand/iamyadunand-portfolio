@@ -92,7 +92,7 @@ export default function ContactPage() {
               <button className="contact-form__send" type="submit">
                 <ButtonLabel>Send message</ButtonLabel>
               </button>
-              <p id="contact-form-note" className="contact-form__note">Opens your email app with your project details ready to send.</p>
+              <p id="contact-form-note" className="contact-form__note">Opens your email app with your project details ready to send. See how I handle your data in the <a href="/privacy">privacy policy</a>.</p>
               <p className="contact-form__status" data-form-status="" role="status" aria-live="polite" />
             </Reveal>
           </form>

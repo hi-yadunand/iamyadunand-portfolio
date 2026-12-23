@@ -11,9 +11,23 @@ export const boot = String.raw`(function () {
         }
       } catch (e) {}
       var h = document.documentElement;
-      // Saved colour theme; dark unless the visitor picked light.
+      // Saved colour theme lives in a first-party cookie; light unless the visitor picked dark.
       try {
-        if (localStorage.getItem("yadunand-theme") === "light") h.setAttribute("data-theme", "light");
+        var savedTheme = (document.cookie || "").match(/(?:^|;\s*)yadunand-theme=(light|dark)(?:;|$)/);
+        var theme = savedTheme && savedTheme[1];
+        if (!theme) {
+          // One-time move of a choice saved by the older localStorage version.
+          try {
+            var legacyTheme = localStorage.getItem("yadunand-theme");
+            localStorage.removeItem("yadunand-theme");
+            if (legacyTheme === "light" || legacyTheme === "dark") {
+              theme = legacyTheme;
+              document.cookie = "yadunand-theme=" + theme + "; Max-Age=31536000; Path=/; SameSite=Lax" +
+                (location.protocol === "https:" ? "; Secure" : "");
+            }
+          } catch (e) {}
+        }
+        h.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
       } catch (e) {}
       var hasMotion = matchMedia("(prefers-reduced-motion: no-preference)").matches;
       if (hasMotion) h.classList.add("motion");

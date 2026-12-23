@@ -47,6 +47,7 @@ export function PortfolioFooter() {
         { title: "Connect", links: [
           { label: "Start a project", href: "/contact#brief" },
           { label: "Privacy", href: "/privacy" },
+          { label: "Cookies", href: "/privacy#cookies" },
           { label: "Support", href: "https://buymeacoffee.com/yadunand" },
         ] },
         { title: "Contact", links: [

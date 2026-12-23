@@ -371,12 +371,12 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('every page renders dark by default with a plain Support link and a footer theme switch', () => {
+test('every page renders light by default with a plain Support link and a footer theme switch', () => {
   for (const file of htmlFiles) {
     const html = source(file);
-    assert.match(html, /<html[^>]+data-theme="dark"/, file);
+    assert.match(html, /<html[^>]+data-theme="light"/, file);
     const footer = html.match(/<footer[^>]*>[\s\S]*?<\/footer>/)[0];
-    assert.match(footer, /class="theme-toggle"[^>]*aria-label="Switch to light theme"/);
+    assert.match(footer, /class="theme-toggle"[^>]*aria-label="Switch to dark theme"/);
     assert.match(footer, /yadunand/i);
     assert.match(footer, /buymeacoffee\.com\/yadunand/);
     assert.match(footer, />Support</);

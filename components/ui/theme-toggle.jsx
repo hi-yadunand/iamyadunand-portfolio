@@ -1,29 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { THEME_COOKIE, readCookie, writeCookie } from "./preferences";
 
-const KEY = "yadunand-theme";
+const current = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
-/** Switches the whole site between the dark and light themes and remembers the choice. */
+/** Switches the whole site between the light and dark themes and remembers the choice in a cookie. */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     // The head script applies the saved theme before paint; re-apply it here in
-    // case a client re-render put the server's data-theme="dark" back.
-    let saved = null;
-    try { saved = localStorage.getItem(KEY); } catch {}
+    // case a client re-render put the server's data-theme="light" back.
+    const saved = readCookie(THEME_COOKIE);
     const html = document.documentElement;
-    if (saved === "light" && html.getAttribute("data-theme") !== "light") html.setAttribute("data-theme", "light");
-    setTheme(html.getAttribute("data-theme") === "light" ? "light" : "dark");
+    if ((saved === "dark" || saved === "light") && html.getAttribute("data-theme") !== saved) {
+      html.setAttribute("data-theme", saved);
+    }
+    setTheme(current());
   }, []);
 
   const toggle = () => {
-    const next = theme === "light" ? "dark" : "light";
+    const next = current() === "light" ? "dark" : "light";
     const html = document.documentElement;
     html.setAttribute("data-theme-switching", "");
     html.setAttribute("data-theme", next);
-    try { localStorage.setItem(KEY, next); } catch {}
+    try { writeCookie(THEME_COOKIE, next); } catch {}
     setTheme(next);
     window.setTimeout(() => html.removeAttribute("data-theme-switching"), 500);
   };

@@ -269,3 +269,10 @@
     transition: none;
   }
 }
+
+.contact-form__note a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.contact-form__note a:hover { color: var(--color-signal); }

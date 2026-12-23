@@ -878,15 +878,25 @@ test('early entry helper only fades intentional arrivals and never strands a dir
   }
 });
 
-test('the head applies a saved light theme before paint and stays dark otherwise', () => {
+test('the head applies the theme cookie before paint and defaults to light', () => {
   for (const path of ['/', '/projects', '/services', '/contact', '/privacy']) {
-    for (const [saved, expected] of [['light', 'light'], ['dark', 'dark'], [null, 'dark']]) {
+    for (const [cookie, legacy, expected] of [
+      ['yadunand-theme=dark', null, 'dark'], ['a=1; yadunand-theme=light', null, 'light'],
+      ['', null, 'light'], ['', 'dark', 'dark'], ['yadunand-theme=light', 'dark', 'light'],
+    ]) {
       const f = fixture({ url: 'https://portfolio.test' + path });
-      f.root.setAttribute('data-theme', 'dark');
-      f.context.localStorage = { getItem: key => (key === 'yadunand-theme' ? saved : null) };
+      f.root.setAttribute('data-theme', 'light');
+      const writes = [];
+      Object.defineProperty(f.context.document, 'cookie', { configurable: true, get: () => cookie, set: v => writes.push(v) });
+      let stored = legacy;
+      f.context.localStorage = { getItem: key => (key === 'yadunand-theme' ? stored : null), removeItem: () => { stored = null; } };
       f.context.matchMedia = () => ({ matches: true });
       vm.runInContext(boot, f.context);
-      assert.equal(f.root.getAttribute('data-theme'), expected, path + ' ' + saved);
+      assert.equal(f.root.getAttribute('data-theme'), expected, path + ' ' + cookie + ' ' + legacy);
+      if (!cookie && legacy) {
+        assert.match(writes[0], /^yadunand-theme=dark; Max-Age=31536000; Path=\/; SameSite=Lax(; Secure)?$/);
+        assert.equal(stored, null, 'the legacy localStorage value moves to the cookie');
+      }
       assert(f.root.hasAttribute('class:motion'));
     }
   }
