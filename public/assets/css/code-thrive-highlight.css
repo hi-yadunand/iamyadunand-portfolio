@@ -1,3 +1,7 @@
+[data-code-thrive] {
+  padding-block: var(--space-section);
+}
+
 .code-thrive-highlight__frame {
   aspect-ratio: 3 / 4;
   border-radius: var(--corner-panel);

@@ -1,6 +1,7 @@
 [data-record-parallax] {
   position: relative;
   z-index: 1;
+  padding-block: var(--space-section);
   background: var(--color-page);
 }
 
@@ -13,7 +14,7 @@
 /* The record paints its type in "paper"; on the light theme that is near-black. */
 [data-theme="light"] [data-record-parallax] {
   --color-ink: var(--color-page);
-  --color-paper: #0E0E0E;
+  --color-paper: #262626;
   --color-line-light: var(--color-line);
 }
 
@@ -44,9 +45,9 @@
 
 .record-grid__title {
   max-inline-size: 16ch;
-  font-size: clamp(2.5rem, 5.8vw, 7.5rem);
-  line-height: .92;
-  letter-spacing: -.045em;
+font-size: var(--type-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
   text-wrap: balance;
 }
 
@@ -72,7 +73,7 @@
   display: flex;
   align-items: end;
   gap: clamp(0.5rem, 1vw, 1rem);
-  font-size: clamp(0.6875rem, 0.95vw, 0.875rem);
+  font-size: var(--type-label);
   line-height: 1.25;
   color: color-mix(in srgb, var(--color-paper) 78%, var(--color-ink));
 }

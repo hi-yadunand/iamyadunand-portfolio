@@ -96,10 +96,10 @@ test('one Lenis ticker smooths the wheel and leaves ordinary swipes native', () 
   const f = fixture();
   assert.equal(f.api.initSiteScroll({ Lenis: f.Lenis, gsap: f.gsap, ScrollTrigger: f.ScrollTrigger }), f.lenis);
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 1);
-  assert.equal(f.lenis.options.lerp, 0.11); assert.equal(f.lenis.options.wheelMultiplier, 0.8);
+  assert.equal(f.lenis.options.lerp, 0.075); assert.equal(f.lenis.options.wheelMultiplier, 0.7);
   assert.equal(f.lenis.options.autoRaf, false);
   assert.equal(f.lenis.options.duration, undefined, 'wheel input uses damping');
-  assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.syncTouchLerp, 0.11);
+  assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.syncTouchLerp, 0.075);
   assert.equal(f.lenis.options.allowNestedScroll, 'smooth'); assert.equal(f.lenis.options.anchors, false);
   [...f.callbacks][0](2); assert.equal(f.lenis.lastFrame, 2000);
   assert.equal(f.lenis.onEvent.name, 'scroll'); assert.equal(f.lenis.onEvent.fn, f.ScrollTrigger.update);
@@ -125,7 +125,7 @@ test('background dragging follows the pointer, bounds flicks and stops coasting 
   f.lenis.targetScroll = 400;
   pointer('pointerup', 200, 32);
   assert.equal(f.lenis.calls.at(-1).value, 400 + f.win.innerHeight * 0.65);
-  assert.equal(f.lenis.calls.at(-1).options.lerp, 0.11);
+  assert.equal(f.lenis.calls.at(-1).options.lerp, 0.075);
 
   pointer('pointerdown', 200, 1000);
   pointer('pointermove', 500, 1050);
@@ -168,7 +168,7 @@ test('slide alignment carries forward momentum and lands without overshoot', () 
     for (let i = 1; i <= 100; i++) assert(easing(i / 100) >= easing((i - 1) / 100));
     if (projected === 100) {
       const initialSpeed = easing(0.00001) * 600 / (0.00001 * duration);
-      const wheelSpeed = projected * 0.11 * 60;
+      const wheelSpeed = projected * 0.075 * 60;
       assert(Math.abs(initialSpeed - wheelSpeed) < 1);
     }
   }

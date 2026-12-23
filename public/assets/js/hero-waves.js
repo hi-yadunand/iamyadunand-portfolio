@@ -41,18 +41,43 @@ function createRenderer(gl) {
   const scene = uniform("u_scene");
   const space = uniform("u_space");
   const cursor = uniform("u_cursor");
-  gl.uniform3fv(uniform("u_colors[0]"), [1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  const colors = uniform("u_colors[0]");
   gl.uniform4f(uniform("u_shape"), 1.32, 0.49, 0.84, 0.01);
-  gl.uniform4f(uniform("u_surface"), 1.73, 1.08, 0.11, 2);
-  gl.uniform3f(uniform("u_finish"), 2.27, 0, 0.12);
+  // detail, contrast, brightness, saturation: neutral contrast and brightness
+  // keep the top of the field exactly the page colour.
+  gl.uniform4f(uniform("u_surface"), 1.73, 1, 0, 1.3);
+  // hue, vignette, grain: no hue shift, so the accent stays orange.
+  gl.uniform3f(uniform("u_finish"), 0, 0, 0.12);
   gl.uniform4f(uniform("u_transform"), 4984, 3.37, 0.4, 1);
 
-  return (seconds, pointerX, pointerY, presence) => {
+  // Orange waves rising into the page colour, so the hero follows the theme.
+  const setColors = () => {
+    const accent = hexToRgb(cssColor("--color-signal")) || [1, 0.369, 0.122];
+    const page = hexToRgb(cssColor("--color-page")) || [1, 1, 1];
+    gl.uniform3fv(colors, [...accent, ...page, ...page, ...page]);
+  };
+  setColors();
+
+  const render = (seconds, pointerX, pointerY, presence) => {
     gl.uniform4f(scene, gl.drawingBufferWidth, gl.drawingBufferHeight, seconds * -0.67, 4);
     gl.uniform4f(space, -0.13, 0.05, pointerX, pointerY);
     gl.uniform4f(cursor, presence, 2, 0.54, 0.56);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  render.setColors = setColors;
+  return render;
+}
+
+function cssColor(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/** "#ff5e1f" / "#fff" → [r, g, b] in 0–1, or null. */
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || "");
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/./g, c => c + c) : m[1];
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 }
 
 function initWaves(canvas, gl) {
@@ -145,4 +170,10 @@ function initWaves(canvas, gl) {
   new ResizeObserver(sync).observe(stage);
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", sync);
+  // Recolour on a theme switch; redraw once even when the loop is idle.
+  new MutationObserver(() => {
+    if (!render) return;
+    render.setColors();
+    render(seconds, pointerX, pointerY, motion.matches ? 0 : presence);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }

@@ -76,7 +76,7 @@ export function SelectedProjects() {
           <TitleReveal as="p" className="project-statement__headline">
             A player wants to find a free court. A photographer wants you to stop at one frame.
           </TitleReveal>
-          <div className="project-statement__details">
+          <div className="project-statement__details" data-fade-text="">
             <p>On Zappo, I put the search first. On Swarp, I gave the opening photograph the whole screen. I start each project by asking what deserves that space.</p>
             <a href="/contact#brief">Let’s talk</a>
           </div>

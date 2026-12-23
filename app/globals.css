@@ -22,38 +22,90 @@
 :root {
   --font-mono: var(--font-sans);
   --font-sans: "PP Neue Montreal", ui-sans-serif, system-ui, sans-serif;
-  --color-signal: #D73F1B;
-  --corner-inset: 0.25rem;
-  --corner-thumbnail: 0.375rem;
-  --corner-control: 0.5rem;
-  --corner-panel: 0.75rem;
-  --corner-page: 1rem;
-  --corner-section: clamp(var(--corner-panel), 2vw, 1.5rem);
-  /* Big-typography display scale (overrides the base stylesheet). */
-  --text-display-lg: clamp(3rem, 7.4vw, 9.5rem);
-  --text-display-xl: clamp(3.5rem, 10.5vw, 14rem);
-  /* Media frames follow their own column, even in mixed-width grids. */
-  --corner-media: clamp(var(--corner-control), var(--corner-thumbnail) + 1cqi, var(--corner-page));
+  /* Brand accent (Cloudflare-style orange) and its lighter step. */
+  --color-signal: #ff5e1f;
+  --color-signal-soft: #ff7038;
+
+  /* Radius: 3/6px small parts, 8px cards and media, 20px large panels, pills for buttons. */
+  --corner-inset: 3px;
+  --corner-thumbnail: 6px;
+  --corner-control: 8px;
+  --corner-panel: 8px;
+  --corner-page: 8px;
+  --corner-section: 20px;
+  --corner-media: 8px;
+  --corner-pill: 9999px;
+
+  /* Type scale: every piece of text uses one of these five sizes. */
+  --type-title: clamp(2.75rem, 6.5vw, 8rem);        /* section titles */
+  --type-heading: clamp(2rem, 4.2vw, 5.25rem);      /* lists of names, statements */
+  --type-subtitle: clamp(1.375rem, 2.2vw, 2.5rem);  /* card, step and item titles */
+  --type-body: clamp(1rem, 1.1vw, 1.25rem);         /* sentences */
+  --type-label: clamp(.75rem, .8vw, .875rem);       /* eyebrows, captions, meta, footer */
+  --leading-title: .99;
+  --leading-body: 1.35;
+  --tracking-title: -.025em;
+  --tracking-label: .04em;
+
+  /* Display utilities used in the markup map onto the same scale. */
+  --text-display-xl: var(--type-title);
+  --text-display-lg: var(--type-title);
+  --text-display-md: var(--type-heading);
+  --text-display-sm: var(--type-subtitle);
+
+  /* One vertical rhythm: the space above and below every section. */
+  --space-section: clamp(7rem, 20svh, 16rem);
 }
 
+/* Dark: #0e0e0e canvas, white ink, #bcbcbc muted, #2b2b2b hairlines. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-page: #0E0E0E;
-  --color-paper: #212120;
-  --color-ink: #E4E4E4;
-  --color-graphite: #b7b5af;
-  --color-line: #ffffff29;
-  --color-line-light: #11111130;
+  --color-page: #0e0e0e;
+  --color-paper: #1a1a1a;
+  --color-ink: #ffffff;
+  --color-graphite: #bcbcbc;
+  --color-line: #2b2b2b;
+  --color-line-light: #2b2b2b;
 }
 
+/* Light: white canvas, #262626 ink (never pure black), #727272 muted, #eee hairlines. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-page: #E4E4E4;
-  --color-paper: #F2F2F0;
-  --color-ink: #0E0E0E;
-  --color-graphite: #5c5a55;
-  --color-line: #0e0e0e1f;
-  --color-line-light: #0e0e0e24;
+  --color-page: #ffffff;
+  --color-paper: #f4f4f4;
+  --color-ink: #262626;
+  --color-graphite: #727272;
+  --color-line: #eeeeee;
+  --color-line-light: #e6e6e6;
+}
+
+/* Shared text roles, so labels and sentences match on every page. */
+:root .label {
+  font-size: var(--type-label);
+  letter-spacing: var(--tracking-label);
+}
+
+:root .display {
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-title);
+}
+
+/* Apple-style text fade. GSAP scrubs --text-enter (0 → 1 as a line arrives)
+   and --text-exit (0 → 1 as it leaves the top); titles rise in per word and
+   only use the exit. Without motion both stay at rest, fully visible. */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion :is([data-title-reveal], [data-fade-text]) {
+    --text-shift: clamp(1rem, 2.2vw, 2rem);
+    opacity: calc(var(--text-enter, 1) - var(--text-exit, 0));
+    translate: 0 calc((1 - var(--text-enter, 1)) * var(--text-shift) - var(--text-exit, 0) * var(--text-shift));
+    filter: blur(calc((1 - var(--text-enter, 1) + var(--text-exit, 0)) * 6px));
+    will-change: opacity, translate, filter;
+  }
+
+  /* "exit" lines are on screen at load (like the hero line) and only fade out. */
+  html.motion [data-fade-text]:not([data-fade-text="exit"]) {
+    --text-enter: 0;
+  }
 }
 
 /* Colours ease across a theme switch instead of snapping. */

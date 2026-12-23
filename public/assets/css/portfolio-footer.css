@@ -3,8 +3,8 @@
   /* Footer palette, dark by default. Hex only: the halftone canvas reads these. */
   --footer-bg: #050302;
   --footer-ink: #E4E4E4;
-  --footer-warm: #FF693F;
-  --footer-beam: 215, 63, 27;
+  --footer-warm: #ff7038;
+  --footer-beam: 255, 94, 31;
   --footer-beam-strength: .6;
   --portfolio-footer-surface: var(--footer-bg);
 }
@@ -37,43 +37,28 @@ main:has([data-project-reel]) + .portfolio-outro {
 
 .portfolio-cta__scene {
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  min-height: 100vh;
-  min-height: 100dvh;
+  grid-template-rows: auto auto auto;
   text-align: center;
-  padding: clamp(5.75rem, 12svh, 10rem) var(--footer-gutter) clamp(1rem, 5.75svh, 4rem);
-}
-
-.portfolio-cta .label {
-  font-size: clamp(1.125rem, min(2.4vw, 3.6svh), 2.5rem);
-  line-height: 1;
-  letter-spacing: -.01em;
+  /* Same rhythm as every other section, so the close of the page breathes. */
+  padding: var(--space-section) var(--footer-gutter);
 }
 
 .portfolio-cta h2 {
-  margin: clamp(.75rem, 3svh, 2rem) 0 clamp(1.25rem, 5svh, 4.5rem);
-  font-size: clamp(2.75rem, min(9.5vw, 15svh), 12rem);
-  line-height: .9;
-  letter-spacing: -.03em;
+  margin: clamp(.625rem, 2.5svh, 1.5rem) 0 clamp(2rem, 6svh, 5rem);
+  font-size: var(--type-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
 }
 
 .portfolio-cta__links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(6.5rem, 1fr);
+  grid-auto-rows: clamp(16rem, 58svh, 44rem);
   gap: var(--footer-gutter);
 }
 
 @media (max-width: 64rem) and (orientation: portrait), (max-width: 29rem) {
-  .portfolio-cta__scene {
-    padding-block: clamp(5.75rem, 12svh, 9rem) var(--footer-gutter);
-  }
-
-  .portfolio-cta h2 {
-    font-size: clamp(3rem, 14vw, 6.5rem);
-  }
-
-  .portfolio-cta__links { grid-template-columns: 1fr; }
+  .portfolio-cta__links { grid-template-columns: 1fr; grid-auto-rows: clamp(14rem, 40svh, 24rem); }
 }
 
 .portfolio-cta__link {
@@ -81,8 +66,9 @@ main:has([data-project-reel]) + .portfolio-outro {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: calc(var(--footer-gutter) / 2);
-  background: var(--color-paper);
+  border-radius: var(--corner-media);
+  /* A dark frame in both themes, so the photos never wash out on light. */
+  background: #0e0e0e;
 }
 
 .portfolio-cta__link img {

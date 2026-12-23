@@ -1,5 +1,5 @@
 .workflow {
-  padding-top: clamp(5rem, 12svh, 10rem);
+  padding-top: var(--space-section);
   position: relative;
   z-index: 1;
   background: var(--color-page);
@@ -26,9 +26,9 @@
 
 .workflow__intro h2 {
   margin-top: 1.25rem;
-  font-size: clamp(2.75rem, 6vw, 9rem);
-  line-height: .9;
-  letter-spacing: -.045em;
+font-size: var(--type-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
 }
 
 .workflow__intro h2 span { display: inline-block; }
@@ -60,7 +60,7 @@
 .workflow__steps {
   position: relative;
   display: grid;
-  gap: clamp(4rem, 22svh, 16rem);
+  gap: clamp(6rem, 32svh, 22rem);
   padding: 3rem 5.55vw 35svh;
 }
 
@@ -76,14 +76,14 @@
 .workflow__step:nth-child(odd) { justify-self: end; }
 .workflow__step:nth-child(even) { flex-direction: row-reverse; }
 .workflow__step h3 {
-  font: 400 clamp(1.8rem, 2.7vw, 4rem)/1 var(--font-sans);
-  letter-spacing: -.035em;
+  font: 400 var(--type-subtitle)/1.05 var(--font-sans);
+  letter-spacing: var(--tracking-title);
 }
 
 .workflow__step p {
   margin-top: 1rem;
-  font-size: clamp(1rem, 1.25vw, 1.7rem);
-  line-height: 1.32;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: color-mix(in srgb, var(--color-ink) 82%, var(--color-signal));
 }
 
@@ -97,7 +97,7 @@
   border: 1px solid color-mix(in srgb, var(--color-ink) 60%, transparent);
   background: color-mix(in srgb, var(--color-ink) 9%, transparent) content-box;
   backdrop-filter: blur(10px);
-  font-size: clamp(.85rem, 1vw, 1.25rem);
+  font-size: var(--type-label);
   font-variant-numeric: tabular-nums;
 }
 

@@ -142,15 +142,15 @@
   max-width: 100%;
   padding-inline: 4vw;
   text-align: center;
-  font: 400 min(9vw, 11rem)/1 var(--font-sans);
-  letter-spacing: -.045em;
+  font: 400 var(--type-title)/var(--leading-title) var(--font-sans);
+  letter-spacing: var(--tracking-title);
   overflow-wrap: anywhere;
 }
 
 .title em {
   font-style: italic;
-  color: #f4803a;
-  -webkit-text-fill-color: #f4803a;
+  color: var(--color-signal);
+  -webkit-text-fill-color: var(--color-signal);
   background: none;
 }
 
@@ -163,19 +163,19 @@
 }
 
 .label {
-  font: italic 400 clamp(1.25rem, 3vw, 1.75rem)/1.2 var(--font-sans);
+  font: italic 400 var(--type-subtitle)/1.1 var(--font-sans);
 }
 
 .bio {
   color: var(--color-graphite);
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  line-height: 1.4;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
 }
 
 .work { margin-top: 1.25rem; }
 
 @media (min-width: 1100px) {
-  .title { font-size: min(9vw, 19svh); }
+  .title { font-size: min(var(--type-title), 19svh); }
 
   .panels {
     width: min(69.5vw, 90rem);
@@ -185,13 +185,11 @@
   }
 
   .label {
-    font-size: clamp(1.125rem, 1.25vw, 1.75rem);
     padding: 2.08vw;
   }
 
   .bio {
     padding: 2.08vw 2.78vw;
-    font-size: clamp(.9375rem, 1.05vw, 1.375rem);
   }
 }
 

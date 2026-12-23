@@ -9,6 +9,19 @@ const SCROLL_TO_MOTION = {
 };
 const TRANSITION_EASE = "cubic-bezier(0.42, 0, 0.42, 1)";
 
+function documentTop(element) {
+  let top = 0;
+  for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+  return top;
+}
+
+function stickyAncestor(element) {
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    if (getComputedStyle(node).position === "sticky") return node;
+  }
+  return null;
+}
+
 export function anchorTarget(doc, hash) {
   if (!hash || hash === "#") return 0;
   let id;
@@ -347,10 +360,11 @@ function animateFooter(gsap, backdrop) {
   });
 }
 
-// Match the PRODUX reference site's wheel response. Lenis multiplies its lerp
+// A heavy, gliding wheel: a slower ease and shorter wheel steps, so the
+// scroll-driven sections play out over more travel. Lenis multiplies its lerp
 // by 60 before applying the actual elapsed time for each frame.
-const WHEEL_LERP = 0.11;
-const WHEEL_MULTIPLIER = 0.8;
+const WHEEL_LERP = 0.075;
+const WHEEL_MULTIPLIER = 0.7;
 const DRAG_LERP = 12 / 60;
 const KEY_DISTANCE = {
   ArrowDown: 0.6, KeyS: 0.6, ArrowUp: -0.6, KeyW: -0.6, PageDown: 0.9, PageUp: -0.9,
@@ -689,6 +703,45 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
             end: slide ? "top top" : "top 68%", scrub: .25,
           },
         });
+      }
+    });
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
+  // Apple-style text: titles and key lines fade out (rise, blur) as they leave
+  // the top of the screen, and plain [data-fade-text] lines also fade in.
+  // Both are scrubbed, so scrolling back plays them in reverse.
+  const fadeTexts = document.querySelectorAll('[data-title-reveal], [data-fade-text]');
+  if (fadeTexts.length) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      for (const text of fadeTexts) {
+        // Inside a sticky stage the text never moves up on its own; fade it as
+        // the section that holds the stage scrolls away instead.
+        // Only a screen-sized sticky stage counts; a tall sticky section still
+        // scrolls its text past the top normally.
+        const sticky = stickyAncestor(text);
+        const pinned = sticky && sticky.offsetHeight <= window.innerHeight * 1.2;
+        const holder = pinned && (sticky.parentElement?.closest("section, [data-helix-hero]") || sticky.parentElement);
+        gsap.fromTo(text, { "--text-exit": 0 }, {
+          "--text-exit": 1, ease: "none",
+          scrollTrigger: holder
+            ? { trigger: holder, start: "bottom 95%", end: "bottom 40%", scrub: .35 }
+            : {
+                trigger: text,
+                // Fade once the line passes 22% from the top, but never before the
+                // first scroll: page titles already sit above that line at load.
+                start: () => Math.max(1, documentTop(text) - window.innerHeight * .22),
+                end: "bottom top", scrub: .35,
+              },
+        });
+        const fade = text.getAttribute("data-fade-text");
+        if (fade !== null && fade !== "exit") {
+          gsap.fromTo(text, { "--text-enter": 0 }, {
+            "--text-enter": 1, ease: "none",
+            scrollTrigger: { trigger: text, start: "top 95%", end: "top 70%", scrub: .35 },
+          });
+        }
       }
     });
     signal.addEventListener("abort", () => media.revert(), { once: true });

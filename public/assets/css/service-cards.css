@@ -53,7 +53,7 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
 }
 
 .service-card__title {
-  font-size: clamp(1.25rem, 2.65vw, 2.5rem);
+  font-size: var(--type-subtitle);
   font-weight: 600;
   line-height: 1.05;
 }
@@ -106,7 +106,7 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
 .service-card__content p {
   max-width: 72ch;
   color: var(--color-graphite);
-  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-size: var(--type-body);
   line-height: 1.45;
 }
 
@@ -121,7 +121,7 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
   border-radius: var(--corner-inset);
   background: var(--service-card-muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--type-label);
 }
 
 @media (prefers-reduced-motion: reduce) {

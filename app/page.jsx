@@ -1,5 +1,5 @@
 import {
-  ArrowDown02Icon, ArrowUpRight01Icon, Clock01Icon, CodeSquareIcon, Globe02Icon, Layers01Icon,
+  ArrowUpRight01Icon, Clock01Icon, CodeSquareIcon, Globe02Icon, Layers01Icon,
 } from "@hugeicons/core-free-icons";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
@@ -80,7 +80,6 @@ export default function HomePage() {
           <section className="helix-hero" data-helix-hero="" data-nav-intro="" aria-labelledby="home-title">
             <div className="helix-hero__stage">
               <canvas className="helix-hero__waves" aria-hidden="true" />
-              <span className="helix-hero__wave-base" aria-hidden="true" />
               <div className="helix-hero__intro">
                 <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
                   <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">
@@ -94,8 +93,7 @@ export default function HomePage() {
               </div>
               <ScrollCompanion />
               <div className="helix-hero__footer shell">
-                <p>Creating experiences through code.</p>
-                <span className="helix-hero__hint" aria-hidden="true">Scroll to explore <span className="icon-slot"><Icon icon={ArrowDown02Icon} size={18} /></span></span>
+                <p data-fade-text="exit">Creating experiences through code.</p>
               </div>
             </div>
           </section>
@@ -115,7 +113,7 @@ export default function HomePage() {
               </div>
               <div className={about.panels}>
                 <p className={about.label} id="about-label">About me</p>
-                <div className={about.bio}>
+                <div className={about.bio} data-fade-text="">
                   <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
                   <a href="/projects" className={`btn ${about.work}`}>
                     <ButtonLabel>Explore my projects</ButtonLabel>
@@ -129,7 +127,7 @@ export default function HomePage() {
           <SelectedProjects />
         </div>
         <Workflow />
-        <section data-record-parallax="" className="py-16 text-paper md:py-24" aria-labelledby="record-title">
+        <section data-record-parallax="" className="text-paper" aria-labelledby="record-title">
           <div className="shell">
             <div className="record-grid">
               <div className="record-grid__intro">
@@ -168,7 +166,7 @@ export default function HomePage() {
           </div>
         </section>
         <div>
-          <section className="mt-24 md:mt-40" data-code-thrive="" data-swap="" data-section-slide="" aria-labelledby="code-thrive-highlight-title">
+          <section data-code-thrive="" data-swap="" data-section-slide="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
@@ -189,7 +187,7 @@ export default function HomePage() {
                           <span className="display text-display-md code-thrive-highlight__name group-data-active:translate-x-3">{title}</span>
                           <span aria-hidden="true" className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                         </a>
-                        <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden">{description}</p>
+                        <p data-fade-text="" className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden">{description}</p>
                         <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
                           <img src={src} alt={alt} width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
                         </div>

@@ -76,7 +76,7 @@
   z-index: 3;
   max-width: min(42%, 32rem);
   color: #fff9;
-  font-size: clamp(0.75rem, 0.9vw, 0.875rem);
+  font-size: var(--type-label);
   line-height: 1.4;
   text-align: left;
 }
@@ -88,7 +88,7 @@
   z-index: 3;
   max-width: min(22rem, calc(100% - 3rem));
   color: #fffc;
-  font-size: clamp(0.875rem, 1.1vw, 1.125rem);
+  font-size: var(--type-body);
   line-height: 1.4;
 }
 

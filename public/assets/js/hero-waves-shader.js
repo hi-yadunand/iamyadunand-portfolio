@@ -217,9 +217,9 @@ void main() {
   // Keep presets that read uv (rather than p) in the same warped space.
   uv = p * min(u_resolution.x, u_resolution.y) / u_resolution.xy + 0.5;
   p *= u_scale;
-  // Above the maximum wave height even the trough is solid white.
+  // Above the maximum wave height even the trough is the plain page colour.
   if (uv.y > 1.0 / (u_colorCount - 1.0) + 0.08 + u_intensity * 0.3) {
-    gl_FragColor = vec4(1.0);
+    gl_FragColor = vec4(u_colors[1], 1.0);
     return;
   }
   // Field transform: rotate, pan, pointer push, slow drift.
@@ -254,9 +254,12 @@ void main() {
   }
   if (u_cursorPresence > 0.001 && u_cursorEffect > 3.5)
     col += (vec3(0.18) + col * 0.12) * cursorMask * u_cursorStrength;
+  // Grain lives in the colour only; it fades out where the field reaches the
+  // plain page colour, so there is no seam against the rest of the page.
   if (u_grain > 0.0001)
     col += (grainHash(
-      gl_FragCoord.xy + vec2(u_seed * 17.0, u_seed * 31.0)) - 0.5) * u_grain;
+      gl_FragCoord.xy + vec2(u_seed * 17.0, u_seed * 31.0)) - 0.5) * u_grain
+      * smoothstep(0.0, 0.25, length(col - u_colors[1]));
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;

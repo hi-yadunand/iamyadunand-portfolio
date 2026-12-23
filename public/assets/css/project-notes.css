@@ -6,13 +6,13 @@
   --gutter: clamp(1rem, 1.32vw, 2rem);
   --gap: clamp(7px, .66vw, 16px);
   --row: clamp(3rem, min(4.4vw, 7.65svh), 6rem);
-  --edge-space: clamp(5rem, 16svh, 12rem);
+  --edge-space: var(--space-section);
   --progress: 0;
   position: relative;
   z-index: 1;
   background: linear-gradient(var(--color-page), var(--notes-orange));
   color: #e0d6cf;
-  font: 400 clamp(.9375rem, min(1.19vw, 2.45svh), 1.625rem)/1.16 var(--font-sans);
+  font: 400 var(--type-body)/var(--leading-body) var(--font-sans);
   text-rendering: geometricPrecision;
 }
 
@@ -29,9 +29,9 @@
 
 #project-notes-heading {
   font: inherit;
-  font-size: clamp(2.75rem, 5.8vw, 9rem);
-  line-height: .9;
-  letter-spacing: -.045em;
+font-size: var(--type-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
 }
 
 .project-notes__label {
@@ -44,7 +44,7 @@
 
 .project-notes__label span {
   margin-right: .55em;
-  font-size: .7em;
+  font-size: var(--type-label);
 }
 
 .project-notes__label svg {
@@ -168,7 +168,7 @@
   margin-top: clamp(1rem, 3.5svh, 2.5rem);
   border-radius: 4px;
   padding: .25em .4em;
-  font-size: max(10px, .62em);
+  font-size: var(--type-label);
   line-height: 1.1;
   letter-spacing: .005em;
   text-transform: uppercase;
