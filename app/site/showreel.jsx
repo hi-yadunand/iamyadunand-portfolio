@@ -189,7 +189,7 @@ export function Showreel() {
       <div className={about.viewport} data-showreel-viewport="">
         <video ref={videoRef} aria-label="Yadunand Pavithran’s project showreel"
           muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" poster={POSTER}
-          width="1280" height="720">
+          width="1920" height="1080">
           <source src="/videos/yadunand-showreel.mp4" type="video/mp4" />
         </video>
         <span className={about.tiles} style={{ "--showreel-poster": `url(${POSTER})` }} aria-hidden="true">
