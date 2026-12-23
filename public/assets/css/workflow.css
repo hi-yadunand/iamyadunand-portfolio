@@ -39,7 +39,7 @@
 
 .workflow__track[data-staged] .workflow__steps {
   /* Give the object and intro their own scroll interval before the steps. */
-  padding-top: 125svh;
+  padding-top: 200svh;
 }
 
 .workflow__canvas {

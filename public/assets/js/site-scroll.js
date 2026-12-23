@@ -163,10 +163,12 @@ function animateWorkflow(gsap, track) {
 
   // Only start revealing the heading once the object has settled in the viewport.
   gsap.set(lines, { opacity: 0, yPercent: 65, filter: "blur(5px)" });
+  // Stay pinned for twice the stage height and scrub with the same lag as the
+  // showreel, so a fast scroll still reveals the heading calmly.
   gsap.timeline({
     scrollTrigger: {
-      trigger: track, start: "top top", end: () => "+=" + stage.offsetHeight * 1.25,
-      scrub: .25, invalidateOnRefresh: true,
+      trigger: track, start: "top top", end: () => "+=" + stage.offsetHeight * 2,
+      scrub: 1, invalidateOnRefresh: true,
     },
   })
     .to(lines, {
@@ -179,7 +181,7 @@ function animateWorkflow(gsap, track) {
   for (const step of track.querySelectorAll(".workflow__step")) {
     const copy = step.querySelectorAll("h3, p");
     gsap.set(copy, { opacity: 0, y: 24, filter: "blur(4px)" });
-    gsap.timeline({ scrollTrigger: { trigger: step, start: "top 94%", end: "top 68%", scrub: .2 } })
+    gsap.timeline({ scrollTrigger: { trigger: step, start: "top 92%", end: "top 55%", scrub: 1 } })
       .from(step.querySelector(".workflow__marker"), { opacity: 0, scale: 0, duration: .6, ease: "power3.out" })
       .to(copy, {
         opacity: 1, y: 0, filter: "blur(0px)", duration: .65, stagger: .15, ease: "power3.out",
@@ -345,10 +347,14 @@ function animateFooter(gsap, backdrop) {
   });
 }
 
-// Match the reference's exponential response (per second). Lenis multiplies
-// its lerp by 60 before applying the actual elapsed time for each frame.
-const WHEEL_LERP = 6 / 60;
+// Match the PRODUX reference site's wheel response. Lenis multiplies its lerp
+// by 60 before applying the actual elapsed time for each frame.
+const WHEEL_LERP = 0.11;
+const WHEEL_MULTIPLIER = 0.8;
 const DRAG_LERP = 12 / 60;
+const KEY_DISTANCE = {
+  ArrowDown: 0.6, KeyS: 0.6, ArrowUp: -0.6, KeyW: -0.6, PageDown: 0.9, PageUp: -0.9,
+};
 
 // Join the wheel's exponential coast to a slide without stopping between them.
 // A cubic with zero end speed and a starting slope in [0, 3] cannot overshoot.
@@ -525,6 +531,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   const lenis = new Lenis({
     // Dampen continuous wheel input without restarting a timed ease on every event.
     lerp: WHEEL_LERP,
+    wheelMultiplier: WHEEL_MULTIPLIER,
     syncTouchLerp: WHEEL_LERP,
     smoothWheel: !motion.matches,
     syncTouch: !motion.matches && Boolean(projectReel),
@@ -887,14 +894,20 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     if (!navigating) leave(url, link.closest("#site-menu"));
   }, { signal });
 
+  // Smooth keyboard scrolling follows the reference site: arrows and W/S move
+  // 0.6 screens, PageUp/PageDown 0.9 screens, and Home/End jump to the edges.
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
-        lenis.isStopped || lenis.isScrolling !== "smooth" ||
-        !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"].includes(event.key) ||
-        event.target?.closest?.("input, textarea, select, button, [contenteditable]")) return;
-    // Cancel pending wheel/anchor inertia, then let the browser perform its
-    // native keyboard scroll/focus action. Never prevent the key event.
-    syncNativePosition();
+        lenis.isStopped || motion.matches ||
+        event.target?.closest?.("input, textarea, select, [contenteditable], dialog, [role=dialog], [data-lenis-prevent]")) return;
+    const distance = KEY_DISTANCE[event.code];
+    const target = distance !== undefined ? lenis.targetScroll + window.innerHeight * distance
+      : event.code === "Home" ? 0
+      : event.code === "End" ? lenis.limit
+      : null;
+    if (target === null) return;
+    event.preventDefault();
+    lenis.scrollTo(Math.max(0, Math.min(target, lenis.limit)));
   }, { signal });
 
   const markInteraction = () => { userInteracted = true; finishInitialAlignment(); };

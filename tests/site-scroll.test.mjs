@@ -60,11 +60,18 @@ function fixture({ workflow = null, reel = null, reduced = false, url = 'https:/
   };
   body.getAnimations = () => [];
   class Lenis {
-    constructor(options) { this.options = options; this.calls = []; this.time = 20; this.destroyed = 0; instances.push(this); }
+    constructor(options) {
+      this.options = options; this.calls = []; this.time = 20; this.destroyed = 0;
+      this.targetScroll = 0; this.limit = 2100; instances.push(this);
+    }
     on(name, fn) { this.onEvent = { name, fn }; }
     raf(time) { this.lastFrame = time; }
     resize() { this.resizes = (this.resizes || 0) + 1; }
-    scrollTo(value, options) { this.calls.push({ value, options }); if (typeof value === 'number') win.scrollY = value; options.onComplete?.(); }
+    scrollTo(value, options) {
+      this.calls.push({ value, options });
+      if (typeof value === 'number') { win.scrollY = value; this.targetScroll = value; }
+      options?.onComplete?.();
+    }
     destroy() { this.destroyed++; }
   }
   const gsap = { ticker: { add: fn => callbacks.add(fn), remove: fn => callbacks.delete(fn), lagSmoothing() {} }, delayedCall(seconds, fn) { const call = { seconds, fn, killed: false, kill() { this.killed = true; } }; delayed.push(call); return call; } };
@@ -89,9 +96,10 @@ test('one Lenis ticker smooths the wheel and leaves ordinary swipes native', () 
   const f = fixture();
   assert.equal(f.api.initSiteScroll({ Lenis: f.Lenis, gsap: f.gsap, ScrollTrigger: f.ScrollTrigger }), f.lenis);
   assert.equal(f.instances.length, 1); assert.equal(f.callbacks.size, 1);
-  assert.equal(f.lenis.options.lerp, 6 / 60); assert.equal(f.lenis.options.autoRaf, false);
+  assert.equal(f.lenis.options.lerp, 0.11); assert.equal(f.lenis.options.wheelMultiplier, 0.8);
+  assert.equal(f.lenis.options.autoRaf, false);
   assert.equal(f.lenis.options.duration, undefined, 'wheel input uses damping');
-  assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.syncTouchLerp, 6 / 60);
+  assert.equal(f.lenis.options.syncTouch, false); assert.equal(f.lenis.options.syncTouchLerp, 0.11);
   assert.equal(f.lenis.options.allowNestedScroll, 'smooth'); assert.equal(f.lenis.options.anchors, false);
   [...f.callbacks][0](2); assert.equal(f.lenis.lastFrame, 2000);
   assert.equal(f.lenis.onEvent.name, 'scroll'); assert.equal(f.lenis.onEvent.fn, f.ScrollTrigger.update);
@@ -117,7 +125,7 @@ test('background dragging follows the pointer, bounds flicks and stops coasting 
   f.lenis.targetScroll = 400;
   pointer('pointerup', 200, 32);
   assert.equal(f.lenis.calls.at(-1).value, 400 + f.win.innerHeight * 0.65);
-  assert.equal(f.lenis.calls.at(-1).options.lerp, 6 / 60);
+  assert.equal(f.lenis.calls.at(-1).options.lerp, 0.11);
 
   pointer('pointerdown', 200, 1000);
   pointer('pointermove', 500, 1050);
@@ -160,7 +168,8 @@ test('slide alignment carries forward momentum and lands without overshoot', () 
     for (let i = 1; i <= 100; i++) assert(easing(i / 100) >= easing((i - 1) / 100));
     if (projected === 100) {
       const initialSpeed = easing(0.00001) * 600 / (0.00001 * duration);
-      assert(Math.abs(initialSpeed - 600) < 1);
+      const wheelSpeed = projected * 0.11 * 60;
+      assert(Math.abs(initialSpeed - wheelSpeed) < 1);
     }
   }
 });
@@ -795,13 +804,40 @@ test('homepage reload stays at the hero through loader layout changes, then rele
   assert.equal(interrupted.history.scrollRestoration, 'auto');
 });
 
-test('keyboard scrolling can interrupt smoothing without preventing native keys or changing form editing', () => {
-  const f = fixture(); f.lenis.isScrolling = 'smooth'; f.win.scrollY = 300;
-  const event = { key: 'PageDown', target: { closest: () => null }, defaultPrevented: false };
-  f.doc.fire('keydown', event); assert.equal(f.lenis.calls.at(-1).value, 300); assert.equal(event.defaultPrevented, false);
+test('keyboard scrolling glides like the reference site and keeps form editing native', () => {
+  const press = (f, code, extras = {}) => {
+    const event = {
+      code, target: { closest: () => null }, defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; }, ...extras,
+    };
+    f.doc.fire('keydown', event);
+    return event;
+  };
+  const f = fixture();
+  f.lenis.targetScroll = 300; f.win.scrollY = 300;
+  assert.equal(press(f, 'ArrowDown').defaultPrevented, true);
+  assert.equal(f.lenis.calls.at(-1).value, 300 + f.win.innerHeight * 0.6);
+  assert.equal(f.lenis.calls.at(-1).options, undefined, 'the default Lenis lerp smooths keyboard input');
+  for (const [code, start, expected] of [
+    ['KeyW', 300, 0], ['ArrowUp', 900, 360], ['KeyS', 300, 840],
+    ['PageDown', 300, 300 + f.win.innerHeight * 0.9], ['PageUp', 900, 90],
+    ['End', 0, f.lenis.limit], ['Home', 800, 0], ['PageDown', 2000, f.lenis.limit],
+  ]) {
+    f.lenis.targetScroll = start;
+    press(f, code);
+    assert.equal(f.lenis.calls.at(-1).value, expected, code);
+  }
   const count = f.lenis.calls.length;
-  f.doc.fire('keydown', { ...event, target: { closest: () => ({}) } });
-  assert.equal(f.lenis.calls.length, count);
+  for (const extras of [
+    { target: { closest: () => ({}) } }, { ctrlKey: true }, { metaKey: true }, { altKey: true },
+    { defaultPrevented: true }, { code: 'KeyA' }, { code: 'Tab' },
+  ]) press(f, extras.code || 'ArrowDown', extras);
+  assert.equal(f.lenis.calls.length, count, 'form fields, shortcuts, handled keys and other keys stay native');
+  f.lenis.isStopped = true; press(f, 'ArrowDown'); f.lenis.isStopped = false;
+  assert.equal(f.lenis.calls.length, count, 'a stopped scroll engine leaves keys to the browser');
+  const reduced = fixture({ reduced: true });
+  press(reduced, 'ArrowDown');
+  assert.equal(reduced.lenis.calls.length, 0, 'reduced motion keeps native keyboard scrolling');
 });
 
 test('hidden tabs and bfcache pause/resume one ticker; permanent departure cleans up', async () => {

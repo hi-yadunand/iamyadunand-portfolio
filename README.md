@@ -58,7 +58,9 @@ API with a CSS fallback.
 
 `public/assets/js/site-scroll.js` runs Lenis and GSAP ScrollTrigger on the same
 frame clock. Use `onSiteScroll(render)` for animations that follow the page
-position. Lenis smooths wheel input and mouse drags on page backgrounds.
+position. On every page, Lenis smooths wheel input and mouse drags on page
+backgrounds with the reference site's settings (`lerp` 0.11, wheel multiplier
+0.8). Arrow, W/S, PageUp/PageDown and Home/End keys also scroll through Lenis.
 Swipes use native momentum except on Work, where the gallery uses the
 projected end of a gesture to settle on a slide. Other sections move with
 the scroll position and never snap.

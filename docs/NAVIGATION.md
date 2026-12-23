@@ -64,7 +64,9 @@ were retained; unused legacy scripts were not loaded or removed.
 `assets/js/site-scroll.js` owns the application-level Lenis configuration. Every
 document creates one instance from the installed Lenis package. Wheel input
 uses damping so successive events keep moving without restarting an easing
-curve. In-page links use a 1.05-second eased scroll.
+curve, with the PRODUX reference settings (`lerp` 0.11, wheel multiplier 0.8).
+Arrow, W/S, PageUp/PageDown and Home/End keys also scroll through Lenis like the
+reference. In-page links use a 1.05-second eased scroll.
 
 One GSAP ticker callback passes milliseconds to Lenis; Lenis scroll events update
 the same ScrollTrigger instance. `autoRaf: false` prevents another scrolling
@@ -123,9 +125,10 @@ new generated build does not overwrite it.
 - Native history restoration is not replaced by a manual position store. A
   single one-shot frame after traversal synchronizes Lenis with the browser's
   restored position and cancels an obsolete programmatic scroll.
-- Keyboard scrolling/focus keys can cancel pending smooth inertia before the
-  browser performs its native action; no key events are prevented. Form controls
-  and editable content retain normal editing behaviour.
+- Arrow/W/S, PageUp/PageDown and Home/End keys scroll smoothly through Lenis
+  on every page like the reference site. Form controls, editable content,
+  dialogs, nested-scroll areas and modified keys keep native behaviour, and keys
+  already handled by the project gallery stay untouched.
 - Query strings and hashes remain part of the destination URL.
 - External links, downloads, assets, mail/telephone links, non-self targets,
   modified clicks, middle clicks and component-prevented clicks stay native.

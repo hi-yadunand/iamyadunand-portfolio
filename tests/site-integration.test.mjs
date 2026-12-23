@@ -91,12 +91,12 @@ test('project alternates come from their own galleries and exclude the initial i
   }
 });
 
-test('the showreel offers a WebM source, MP4 fallback and poster', () => {
+test('the showreel offers an MP4 source and poster', () => {
   const video = source('index.html').match(/<video[^>]*>[\s\S]*?<\/video>/)[0];
   assert.doesNotMatch(video, /\scontrols\b/i);
   for (const attribute of ['muted', 'loop', 'playsinline']) assert(video.toLowerCase().includes(attribute));
   assert.match(video, /poster="[^"]+\.webp"/);
-  assert.deepEqual(tags(video).filter(t => t.tag === 'source').map(t => t.attrs.type), ['video/webm', 'video/mp4']);
+  assert.deepEqual(tags(video).filter(t => t.tag === 'source').map(t => t.attrs.type), ['video/mp4']);
 });
 
 test('Project notes renders the four selected write-ups before scroll enhancement', () => {

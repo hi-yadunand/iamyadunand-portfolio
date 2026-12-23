@@ -9,18 +9,30 @@ export function WorkflowCanvas() {
     const canvas = ref.current;
     const track = canvas.closest("[data-workflow]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    // Seconds for the scrubbed shape to catch the scroll, like the showreel.
+    const SCRUB = 0.25;
     let visible = false;
     let disposed = false;
     let requested = false;
     let frame;
     let scene;
+    let current = null;
+    let last = 0;
 
-    function draw() {
+    function draw(now) {
       frame = null;
+      if (disposed) return;
       const { top, height } = track.getBoundingClientRect();
-      const progress = (innerHeight - top) / (innerHeight + height);
-      scene.render(Math.max(0, Math.min(1, progress)));
+      const target = Math.max(0, Math.min(1, (innerHeight - top) / (innerHeight + height)));
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (current === null || reduced.matches) current = target;
+      else current += (target - current) * (1 - Math.exp(-dt / SCRUB));
+      if (Math.abs(target - current) < 0.0005) current = target;
+      scene.render(current);
       canvas.dataset.ready = "";
+      if (current !== target && visible && !reduced.matches) frame = requestAnimationFrame(draw);
+      else last = 0;
     }
 
     function schedule() {

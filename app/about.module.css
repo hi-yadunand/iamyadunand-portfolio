@@ -13,49 +13,98 @@
   overflow: clip;
 }
 
-.reel video {
+.showreel {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.viewport {
+  position: relative;
   width: 91.8%;
-  height: auto;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
   border-radius: var(--corner-media);
+}
+
+.viewport video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
   pointer-events: none;
 }
 
-.reel video::-webkit-media-controls { display: none; }
+.viewport video::-webkit-media-controls { display: none; }
+
+.tiles { display: none; }
+
+.tile {
+  position: absolute;
+  left: calc(var(--tile-col) * 100% / 7);
+  top: calc(var(--tile-row) * 100% / 4);
+  width: calc(100% / 7 + .5px);
+  height: calc(100% / 4 + .5px);
+  background-image: var(--showreel-poster);
+  background-repeat: no-repeat;
+  background-size: calc(700% + 4px) calc(400% + 2px);
+  background-position: calc(var(--tile-col) * 100% / 6) calc(var(--tile-row) * 100% / 3);
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+
+.cornerTopLeft { border-top-left-radius: inherit; }
+.cornerTopRight { border-top-right-radius: inherit; }
+.cornerBottomLeft { border-bottom-left-radius: inherit; }
+.cornerBottomRight { border-bottom-right-radius: inherit; }
 
 @media (min-width: 1024px) {
-  .reel video { width: 69.4%; }
+  .viewport { width: 69.4%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .media { view-timeline-name: --showreel; }
+  /* The script scrubs these paused animations with a smoothed scroll progress. */
+  [data-scroll-video] .viewport {
+    width: 100%;
+    --reel-start: .918;
+    animation: expand-reel 1s cubic-bezier(.83, 0, .17, 1) both paused;
+    animation-delay: calc(var(--expand-progress, 0) * -1s);
+  }
 
-    .reel video {
-      width: 100%;
-      animation: expand-reel cubic-bezier(.83, 0, .17, 1) both;
-      animation-timeline: --showreel;
-      animation-range: entry 15% cover 60%;
-      --reel-start: .918;
+  [data-scroll-video] .tiles {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transition: opacity .45s ease;
+  }
+
+  [data-scroll-video] .viewport video { opacity: 0; transition: opacity .45s ease; }
+  [data-scroll-video][data-expanded] .viewport video { opacity: 1; }
+  [data-scroll-video][data-expanded] .tiles { opacity: 0; }
+
+  [data-scroll-video] .tile {
+    animation: tile-gather 1s cubic-bezier(.22, .61, .36, 1) both paused;
+    animation-delay: calc(var(--tile-progress, 0) * -1s);
+  }
+
+  /* Keep the four outer corners of the tile poster as round as the video. */
+  [data-scroll-video] .cornerTopLeft { border-top-left-radius: calc(var(--corner-media) / var(--reel-start, 1)); }
+  [data-scroll-video] .cornerTopRight { border-top-right-radius: calc(var(--corner-media) / var(--reel-start, 1)); }
+  [data-scroll-video] .cornerBottomLeft { border-bottom-left-radius: calc(var(--corner-media) / var(--reel-start, 1)); }
+  [data-scroll-video] .cornerBottomRight { border-bottom-right-radius: calc(var(--corner-media) / var(--reel-start, 1)); }
+
+  @media (min-width: 1024px) {
+    .media { height: 650svh; }
+
+    .reel {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding: 0;
+      grid-template-rows: minmax(0, 1fr);
     }
 
-    @media (min-width: 1024px) {
-      .media { height: 250svh; }
-
-      .reel {
-        position: sticky;
-        top: 0;
-        height: 100svh;
-        padding: 0;
-        grid-template-rows: minmax(0, 1fr);
-      }
-
-      .reel video {
-        --reel-start: .694;
-        animation-range: contain 0% contain 100%;
-      }
-    }
+    [data-scroll-video] .viewport { --reel-start: .694; }
   }
 }
 
@@ -67,6 +116,20 @@
   to {
     transform: scale(1);
     border-radius: 0;
+  }
+}
+
+@keyframes tile-gather {
+  0% {
+    opacity: var(--tile-opacity);
+    transform: translate(var(--tile-x), var(--tile-y)) rotate(var(--tile-rotate)) scale(var(--tile-scale));
+    filter: blur(var(--tile-blur));
+  }
+  20% { opacity: var(--tile-opacity); }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0px);
   }
 }
 
