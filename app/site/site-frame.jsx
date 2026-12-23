@@ -13,7 +13,7 @@ export function SiteFrame({ page, children, preloader = <Preloader /> }) {
       {page !== "contact" && children}
       <div className="portfolio-outro">
         {page === "contact" ? children : (
-          <FooterCallToAction projectsHref={page === "work" ? "#all-projects" : "/work"} />
+          <FooterCallToAction projectsHref={page === "projects" ? "#all-projects" : "/projects"} />
         )}
         <PortfolioFooter />
       </div>

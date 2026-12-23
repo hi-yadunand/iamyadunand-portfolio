@@ -32,8 +32,8 @@
   }
 }
 
-/* Paint Code and Thrive above Recent work while both sections join. */
 [data-code-thrive] {
+  padding-bottom: clamp(6rem, 12vw, 10rem);
   position: relative;
   z-index: 2;
   isolation: isolate;

@@ -1,7 +1,8 @@
-export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = false }) {
+export function initHalftone(wordmark, text, { colors, padding = 0 }) {
   const canvas = wordmark?.querySelector("canvas");
   const context = canvas?.getContext("2d");
   if (!text || !context) return;
+  const fitWidth = Boolean(text.ownerSVGElement);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const mask = document.createElement("canvas");
   const maskContext = mask.getContext("2d", { willReadFrequently: true });
@@ -65,21 +66,18 @@ export function initHalftone(wordmark, text, { colors, padding = 0, fitWidth = f
 
   function drawMask(style, fontSize) {
     const label = text.textContent.trim();
-    const fontAt = (size) => `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
-
-    if (fitWidth) {
-      maskContext.font = fontAt(100);
-      const size = 100 * (width - 6) / maskContext.measureText(label).width;
-      maskContext.font = fontAt(size);
-      const metrics = maskContext.measureText(label);
-      maskContext.fillText(label, (width - metrics.width) / 2, height);
-      return;
-    }
-
-    maskContext.font = fontAt(fontSize);
+    maskContext.font = `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
     if ("letterSpacing" in maskContext) maskContext.letterSpacing = style.letterSpacing;
     if ("fontKerning" in maskContext) maskContext.fontKerning = style.fontKerning;
     const metrics = maskContext.measureText(label);
+
+    if (fitWidth) {
+      // Match the SVG's textLength and baseline so letters stay put on hover.
+      maskContext.scale(width / metrics.width, height / text.ownerSVGElement.viewBox.baseVal.height);
+      maskContext.fillText(label, 0, text.y.baseVal.getItem(0).value);
+      return;
+    }
+
     const ascent = metrics.fontBoundingBoxAscent ?? fontSize * 0.8;
     const descent = metrics.fontBoundingBoxDescent ?? fontSize * 0.2;
     const baseline = (height + ascent - descent) / 2;

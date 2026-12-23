@@ -3,7 +3,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
-import { BlurReveal } from "@/components/ui/blur-reveal";
+import { TitleReveal } from "@/components/ui/title-reveal";
 import { SiteFrame } from "./site/site-frame";
 import { Showreel } from "./site/showreel";
 import { projectPreviews } from "./work/showcase";
@@ -23,7 +23,7 @@ const projectIndex = Object.values(projects).map(project => ({
   previews: projectPreviews(project),
   image: project.cover ?? project.image,
   imageSize: project.cover ? { width: 2400, height: 1800 } : project.imageSize,
-  href: `/work?project=${encodeURIComponent(projectSlug(project))}`,
+  href: `/projects?project=${encodeURIComponent(projectSlug(project))}`,
 }));
 
 const studioServices = [
@@ -83,11 +83,11 @@ export default function HomePage() {
               <div className="helix-hero__intro">
                 <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
                   <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">
-                    <BlurReveal as="span" waitForPreloader speedReveal={0.67}>Hey, I’m</BlurReveal>
+                    <TitleReveal as="span" entrance>Hey, I’m</TitleReveal>
                     <img className="helix-hero__portrait" src="/images/profile/iamyadunandhero.webp" alt="" width="1537" height="1023" fetchPriority="high" decoding="async" />
                   </span>
                   <span className="helix-hero__line helix-hero__line--name" aria-hidden="true">
-                    <BlurReveal as="span" waitForPreloader delay={0.22} speedReveal={0.67}>Yadunand</BlurReveal>
+                    <TitleReveal as="span" entrance delay={0.14}>Yadunand</TitleReveal>
                   </span>
                 </h1>
               </div>
@@ -101,21 +101,22 @@ export default function HomePage() {
         <div>
           <section className={about.section} data-about-section="" aria-labelledby="about-label">
             <div className={about.media} data-about-media="">
-              <Showreel />
+              <div className={about.reel}>
+                <Showreel />
+              </div>
             </div>
             <div id="about" className={about.story}>
               <div className={about.stage}>
-                <h2 className={about.title}>
-                  I design and build<br />
-                  digital <em>experiences</em>
-                </h2>
+                <TitleReveal className={about.title} emphasis="experiences">
+                  {"I design and build\ndigital experiences"}
+                </TitleReveal>
               </div>
               <div className={about.panels}>
                 <p className={about.label} id="about-label">About me</p>
                 <div className={about.bio}>
                   <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
-                  <a href="/work" className={`btn ${about.work}`}>
-                    <ButtonLabel>Explore my work</ButtonLabel>
+                  <a href="/projects" className={`btn ${about.work}`}>
+                    <ButtonLabel>Explore my projects</ButtonLabel>
                   </a>
                 </div>
               </div>
@@ -125,20 +126,59 @@ export default function HomePage() {
         <div>
           <SelectedProjects />
         </div>
+        <Workflow />
+        <section data-record-parallax="" className="py-16 text-paper md:py-24" aria-labelledby="record-title">
+          <div className="shell">
+            <div className="record-grid">
+              <div className="record-grid__intro">
+                <TitleReveal id="record-title" as="h2" className="display record-grid__title">
+                  Building ideas into digital experiences.
+                </TitleReveal>
+                <p className="label record-grid__caption">
+                  <span className="text-signal">A–06</span>
+                  <span>The record</span>
+                </p>
+              </div>
+              {recordStats.map(({ label, value, prefix, suffix, icon, image }) => (
+                <div key={label} className="record-grid__stat">
+                  <img className="record-grid__image" src={`/images/stats/${image}.webp`} alt="" width="960" height="1200" loading="lazy" decoding="async" />
+                  <p className="display record-grid__value" aria-hidden="true">
+                    {prefix}<span data-count={value}>{value}</span>{suffix}
+                  </p>
+                  <p className="label record-grid__caption">
+                    <span><span className="sr-only">{value}{suffix} </span>{label}</span>
+                    <Icon icon={icon} size={40} className="record-grid__icon" />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section id="all-projects" className="project-index" aria-labelledby="all-projects-title">
+          <div className="project-index__content">
+            <div className="shell">
+              <h2 id="all-projects-title" className="label flex items-baseline gap-4 pt-3">
+                <span className="text-signal" aria-hidden="true">A–07</span>
+                <TitleReveal as="span">All projects</TitleReveal>
+              </h2>
+            </div>
+            <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
+          </div>
+        </section>
         <div>
           <section className="mt-24 md:mt-40" data-code-thrive="" data-swap="" data-section-slide="" aria-labelledby="code-thrive-highlight-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
-                  <span className="text-signal">A–05</span>
+                  <span className="text-signal">A–08</span>
                   <span>Code and Thrive</span>
                 </p>
               </Reveal>
               <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-7">
-                  <BlurReveal as="h2" id="code-thrive-highlight-title" inView waitForPreloader className="display mb-10 text-display-lg md:mb-16">
+                  <TitleReveal as="h2" id="code-thrive-highlight-title" className="display mb-10 text-display-lg md:mb-16">
                     {"One studio.\nFive ways to build."}
-                  </BlurReveal>
+                  </TitleReveal>
                   <ul className="border-b border-line">
                     {studioServices.map(({ title, description, href, src, alt }, index) => (
                       <li key={href} data-swap-row="" data-active={index === 0 ? "" : undefined} className="group border-t border-line py-4 md:py-6">
@@ -175,45 +215,6 @@ export default function HomePage() {
             </div>
           </section>
         </div>
-        <section id="all-projects" className="project-index" aria-labelledby="all-projects-title">
-          <div className="project-index__content">
-            <div className="shell">
-              <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 pt-3">
-                <span className="text-signal" aria-hidden="true">A–08</span>
-                <span>All projects</span>
-              </Reveal>
-            </div>
-            <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
-          </div>
-        </section>
-        <Workflow />
-        <section data-record-parallax="" className="py-16 text-paper md:py-24" aria-labelledby="record-title">
-          <div className="shell">
-            <div className="record-grid">
-              <div className="record-grid__intro">
-                <BlurReveal id="record-title" as="h2" inView waitForPreloader className="display record-grid__title">
-                  Building ideas into digital experiences.
-                </BlurReveal>
-                <p className="label record-grid__caption">
-                  <span className="text-signal">A–06</span>
-                  <span>The record</span>
-                </p>
-              </div>
-              {recordStats.map(({ label, value, prefix, suffix, icon, image }) => (
-                <div key={label} className="record-grid__stat">
-                  <img className="record-grid__image" src={`/images/stats/${image}.webp`} alt="" width="960" height="1200" loading="lazy" decoding="async" />
-                  <p className="display record-grid__value" aria-hidden="true">
-                    {prefix}<span data-count={value}>{value}</span>{suffix}
-                  </p>
-                  <p className="label record-grid__caption">
-                    <span><span className="sr-only">{value}{suffix} </span>{label}</span>
-                    <Icon icon={icon} size={40} className="record-grid__icon" />
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
         <ProjectNotes />
       </main>
     </SiteFrame>

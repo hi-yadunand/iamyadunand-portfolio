@@ -103,7 +103,6 @@ function animateImages(gsap, images) {
 }
 
 function animateHomeSections(gsap, hero) {
-  // Give the title and the incoming showreel different speeds on the same scroll.
   const intro = hero.querySelector(".helix-hero__intro");
   gsap.timeline({
     scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
@@ -112,42 +111,20 @@ function animateHomeSections(gsap, hero) {
     .to(intro, { opacity: 0, ease: "sine.inOut", duration: 0.7 }, 0.25)
     .to(hero.querySelector(".helix-hero__footer"), { opacity: 0, ease: "sine.out", duration: 0.34 }, 0);
 
-  const media = document.querySelector("[data-about-media]");
-  const video = media.firstElementChild;
-  const zoom = () => Math.min(0.3, media.clientWidth / video.offsetWidth - 1);
-  gsap.fromTo(video, { scale: () => 1 + zoom(), yPercent: -12 }, {
-    scale: () => 1 - zoom(), yPercent: 12, ease: "none",
-    scrollTrigger: {
-      trigger: media, start: "top bottom", end: "bottom top",
-      scrub: true, invalidateOnRefresh: true,
-    },
-  });
-
   const header = document.querySelector(".selected-projects__header");
   if (!header) return;
 
-  gsap.timeline({ scrollTrigger: { trigger: header, start: "top 65%", once: true } })
-    .from(header.querySelectorAll("h2 span > span"), {
-      yPercent: 100, rotation: -6, opacity: 0, stagger: .07, duration: 1.4, ease: "power3.out",
-    })
-    .from(header.querySelector("a"), {
-      y: 18, rotation: -2, opacity: 0, filter: "blur(4px)", duration: .8, ease: "power3.out",
-    }, 0);
-
-  const headline = document.querySelector(".project-statement__headline");
-  if (headline) {
-    gsap.fromTo(headline, { "--read": "-12%" }, {
-      "--read": "112%", ease: "none",
-      scrollTrigger: { trigger: headline, start: "top 85%", end: "bottom 45%", scrub: true },
-    });
-  }
+  gsap.from(header.querySelector("a"), {
+    y: 18, rotation: -2, opacity: 0, filter: "blur(4px)", duration: .8, ease: "power3.out",
+    scrollTrigger: { trigger: header, start: "top 65%", once: true },
+  });
 
   for (const card of document.querySelectorAll("[data-project-entrance]")) {
     // Start at the image edge so the caption is readable as it enters.
     const preview = card.querySelector("[data-project-preview]");
     gsap.timeline({ scrollTrigger: { trigger: preview, start: "bottom bottom", once: true } })
-      .from(card.querySelectorAll("h3, p"), {
-        y: 18, opacity: 0, stagger: .1, duration: .9, ease: "power3.out",
+      .from(card.querySelector("p"), {
+        y: 18, opacity: 0, duration: .9, ease: "power3.out",
       })
       .from(card.querySelectorAll(".project-card__tags span"), {
         y: 14, rotation: -2, opacity: 0, filter: "blur(4px)", duration: .65, stagger: .05, ease: "power3.out",
@@ -177,6 +154,39 @@ function measureNoteLines(paragraph) {
     mask.append(line);
     return mask;
   });
+}
+
+function animateWorkflow(gsap, track) {
+  const stage = track.querySelector(".workflow__stage");
+  const lines = stage.querySelectorAll(".workflow__intro p, h2 span");
+  track.setAttribute("data-staged", "");
+
+  // Only start revealing the heading once the object has settled in the viewport.
+  gsap.set(lines, { opacity: 0, yPercent: 65, filter: "blur(5px)" });
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: track, start: "top top", end: () => "+=" + stage.offsetHeight * 1.25,
+      scrub: .25, invalidateOnRefresh: true,
+    },
+  })
+    .to(lines, {
+      opacity: 1, yPercent: 0, filter: "blur(0px)", duration: .32, stagger: .07, ease: "power3.out",
+    }, .12)
+    .to(lines, {
+      opacity: 0, yPercent: -45, filter: "blur(3px)", duration: .2, stagger: .04, ease: "power2.in",
+    }, 1);
+
+  for (const step of track.querySelectorAll(".workflow__step")) {
+    const copy = step.querySelectorAll("h3, p");
+    gsap.set(copy, { opacity: 0, y: 24, filter: "blur(4px)" });
+    gsap.timeline({ scrollTrigger: { trigger: step, start: "top 94%", end: "top 68%", scrub: .2 } })
+      .from(step.querySelector(".workflow__marker"), { opacity: 0, scale: 0, duration: .6, ease: "power3.out" })
+      .to(copy, {
+        opacity: 1, y: 0, filter: "blur(0px)", duration: .65, stagger: .15, ease: "power3.out",
+      }, .2);
+  }
+
+  return () => track.removeAttribute("data-staged");
 }
 
 function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
@@ -223,9 +233,12 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
   // Derive both from scroll position, including when reversing or jumping.
   function render() {
     const travel = position.progress * pass;
+    const pinnedProgress = (travel - 1) / pinned;
     section.style.setProperty("--progress", Math.min(1, travel / cards.length));
+    // Keep the page color until the notes fill the viewport.
+    section.style.setProperty("--notes-tint", Math.min(1, Math.max(0, pinnedProgress)));
     // Center the first reading interval at the pin, regardless of note count.
-    const time = Math.max(0, firstRest + (travel - 1) / pinned * (duration - firstRest));
+    const time = Math.max(0, firstRest + pinnedProgress * (duration - firstRest));
     const index = Math.min(cards.length - 1, Math.floor(time));
     const elapsed = time - index;
     const opening = Math.min(1, elapsed / open);
@@ -278,7 +291,7 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
     controller.abort();
     restoreText();
     section.removeAttribute("data-tracked");
-    for (const name of ["--count", "--progress"]) section.style.removeProperty(name);
+    for (const name of ["--count", "--progress", "--notes-tint"]) section.style.removeProperty(name);
     cards.forEach((card, index) => {
       card.style.removeProperty("--open");
       card.style.removeProperty("--glow");
@@ -288,24 +301,6 @@ function animateProjectNotes(section, gsap, ScrollTrigger, lenis) {
       copies[index].parentElement.removeAttribute("aria-hidden");
     });
   };
-}
-
-function animateNotesColor(gsap, record, notes) {
-  // The record and Project notes share one background tween, so the join
-  // between them never shows a color step. The shift starts as The record
-  // enters the viewport and ends when the notes leave it.
-  const start = record ?? notes;
-  gsap.fromTo(record ? [record, notes] : notes, { backgroundColor: "#080808" }, {
-    backgroundColor: "#993f08",
-    ease: "none",
-    scrollTrigger: {
-      trigger: start,
-      endTrigger: notes,
-      start: "top bottom",
-      end: "bottom bottom",
-      scrub: 1,
-    },
-  });
 }
 
 function animateSectionJoin(gsap, previous, next, stage = next.querySelector(".project-notes__stage")) {
@@ -633,6 +628,13 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
+  const workflowTrack = document.querySelector("[data-workflow]");
+  if (workflowTrack) {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => animateWorkflow(gsap, workflowTrack));
+    signal.addEventListener("abort", () => media.revert(), { once: true });
+  }
+
   const workflowSection = document.querySelector(".workflow");
   const recordSection = document.querySelector("[data-record-parallax]");
   if (workflowSection && recordSection) {
@@ -647,16 +649,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
       animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      animateNotesColor(gsap, recordSection, notes);
-      const cta = document.querySelector(".portfolio-cta");
-      if (cta) {
-        gsap.fromTo([notes, cta], { "--cta-fade": 0 }, {
-          "--cta-fade": 1, ease: "none",
-          scrollTrigger: { trigger: cta, start: "top bottom", end: "top 27%", scrub: true },
-        });
-      }
-    });
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
@@ -669,20 +661,29 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  const codeThrive = document.querySelector("[data-code-thrive]");
-  if (recentWork && codeThrive) {
+  if (recentWork && workflowSection) {
     const media = gsap.matchMedia();
-    // Code and Thrive already slides its own content in on entry.
     media.add("(prefers-reduced-motion: no-preference)", () =>
-      animateSectionJoin(gsap, recentWork, codeThrive, null));
+      animateSectionJoin(gsap, recentWork, workflowSection, null));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  const projectIndex = document.querySelector(".project-index");
-  if (codeThrive && projectIndex) {
+  const titles = document.querySelectorAll('[data-title-reveal="scroll"]');
+  if (titles.length) {
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () =>
-      animateSectionJoin(gsap, codeThrive, projectIndex, null));
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      for (const title of titles) {
+        // Full-screen project slides keep their captions at the bottom edge.
+        const slide = title.closest("[data-project-reel] > a");
+        gsap.fromTo(title, { "--title-progress": 0 }, {
+          "--title-progress": 1, ease: "none",
+          scrollTrigger: {
+            trigger: slide || title, start: slide ? "top 30%" : "top 96%",
+            end: slide ? "top top" : "top 68%", scrub: .25,
+          },
+        });
+      }
+    });
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

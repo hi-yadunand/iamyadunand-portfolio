@@ -1,23 +1,45 @@
 .workflow {
   padding-top: clamp(5rem, 12svh, 10rem);
   position: relative;
+  z-index: 1;
   background: var(--color-page);
 }
 
 .workflow__track {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(#0e0e0e, #241b16 30% 70%, #080808);
 }
 
 .workflow__stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   display: grid;
   height: 100svh;
   place-items: center;
-  pointer-events: none;
-  z-index: -1;
+}
+
+.workflow__intro {
+  position: absolute;
+  left: 5.55vw;
+  bottom: 13svh;
+  text-shadow: 0 1px 12px var(--color-page);
+}
+
+.workflow__intro h2 {
+  margin-top: 1.25rem;
+  font-size: clamp(2.2rem, 3.65vw, 5rem);
+  line-height: 1.05;
+}
+
+.workflow__intro h2 span { display: inline-block; }
+
+.workflow__track[data-staged] .workflow__stage {
+  position: sticky;
+  top: 0;
+}
+
+.workflow__track[data-staged] .workflow__steps {
+  /* Give the object and intro their own scroll interval before the steps. */
+  padding-top: 125svh;
 }
 
 .workflow__canvas {
@@ -36,10 +58,9 @@
 
 .workflow__steps {
   position: relative;
-  margin-top: -100svh;
   display: grid;
   gap: clamp(4rem, 22svh, 16rem);
-  padding: 35svh 5.55vw;
+  padding: 3rem 5.55vw 35svh;
 }
 
 .workflow__step {
@@ -81,17 +102,20 @@
 
 @media (max-width: 56rem) {
   .workflow__canvas { width: min(100%, 65svh); }
+  .workflow__intro { bottom: 8svh; }
   .workflow__step { width: min(85%, 22rem); gap: 1rem; }
   .workflow__step > div {
     padding: 1rem;
-    background: #110e0bd9;
+    background: #0e0e0ed9;
     backdrop-filter: blur(10px);
   }
-  .workflow__steps { gap: 34svh; padding-block: 57svh 20svh; }
+  .workflow__steps { gap: 34svh; padding-bottom: 20svh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workflow__stage { display: none; }
+  .workflow__canvas { display: none; }
+  .workflow__stage { display: block; height: auto; padding-inline: 5.55vw; }
+  .workflow__intro { position: static; }
   .workflow__steps { margin: 0; gap: 3rem; padding-block: 5rem; }
   .workflow__step { width: min(100%, 38rem); }
   .workflow__step:nth-child(n) { justify-self: center; flex-direction: row; }

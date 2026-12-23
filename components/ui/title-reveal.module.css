@@ -1,0 +1,30 @@
+.word {
+  display: inline-block;
+  max-width: 100%;
+  text-indent: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.motion) .word {
+    /* Same rise and stagger ratio as How I work. */
+    --duration: .64s;
+    --stagger: .14s;
+    animation: rise var(--duration) cubic-bezier(.165, .84, .44, 1) backwards paused;
+    animation-delay: calc(var(--title-delay, 0s) + var(--stagger) * var(--line, 0));
+  }
+
+  :global(html.motion) [data-title-reveal="scroll"] .word {
+    /* Scrub the same animation by seeking to the current scroll position. */
+    --length: calc(var(--duration) + var(--stagger) * var(--last-line, 0));
+    --title-delay: calc(-1 * var(--title-progress, 1) * var(--length));
+  }
+
+  :global(html.motion) [data-play] .word {
+    animation-play-state: running;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 65%; filter: blur(5px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}

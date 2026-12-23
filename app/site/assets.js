@@ -3,7 +3,7 @@ export const baseRuntime = "/_astro/BaseLayout.astro_astro_type_script_index_0_l
 
 const routeModules = {
   home: ["helix-hero", "hero-waves"],
-  work: [],
+  projects: [],
   services: ["service-cards"],
   contact: ["contact-gradient-ascii", "contact-form"],
   privacy: [],
@@ -17,11 +17,11 @@ const beacon = {
 };
 
 export function scriptsFor(page) {
-  const modules = routeModules[page].map(name => ({
+  const modules = [...routeModules[page], "footer-halftone"].map(name => ({
     src: `/assets/js/${name}.js`,
     afterPreloader: name === "hero-waves" || name === "contact-gradient-ascii",
   }));
-  if (page === "work") return [{ src: baseRuntime }, ...modules];
+  if (page === "projects") return [{ src: baseRuntime }, ...modules];
   if (page === "home") return [{ src: baseRuntime }, ...modules, beacon];
   return [{ src: baseRuntime }, beacon, ...modules];
 }
@@ -31,7 +31,7 @@ const routeStyles = {
     "project-cards",
     "helix-hero", "code-thrive-highlight", "record", "portfolio-footer", "project-notes", "workflow",
   ],
-  work: ["project-cards", "portfolio-footer"],
+  projects: ["project-cards", "portfolio-footer"],
   services: ["service-cards", "portfolio-footer"],
   contact: ["portfolio-footer", "contact-background", "contact-layout"],
   privacy: ["portfolio-footer"],

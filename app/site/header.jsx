@@ -3,7 +3,7 @@ import { socials } from "./footer";
 
 const links = [
   { page: "home", href: "/", label: "Home" },
-  { page: "work", href: "/work", label: "Work" },
+  { page: "projects", preview: "work", href: "/projects", label: "Projects" },
   { page: "services", href: "/services", label: "Services" },
   { page: "contact", href: "/contact", label: "Contact" },
 ];
@@ -48,7 +48,7 @@ export function SiteHeader({ page }) {
                 <span>About me ↗</span>
               </a>
               {links.map(link => (
-                <img key={link.page} src={`/images/menu-previews/${link.page}.webp`} width="960" height="540"
+                <img key={link.page} src={`/images/menu-previews/${link.preview ?? link.page}.webp`} width="960" height="540"
                   loading="lazy" alt="" />
               ))}
             </div>

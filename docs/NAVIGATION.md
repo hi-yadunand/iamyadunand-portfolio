@@ -17,9 +17,9 @@ changes and the approved footer effect were captured in the baseline and retaine
 
 ## Public page URLs
 
-Navigation uses `/`, `/work`, `/services`, `/contact` and `/privacy`.
+Navigation uses `/`, `/projects`, `/services`, `/contact` and `/privacy`.
 
-The legacy `/projects` route also serves Work and normalizes to `/work`.
+The legacy `/work` route also serves the gallery and normalizes to `/projects`.
 The existing early page helper replaces an old `.html` address with its clean
 equivalent before processing arrival animations. Query strings, fragments and
 history state are preserved without a reload or added history entry. Canonical
@@ -28,24 +28,24 @@ links use the clean public addresses.
 The existing transition handler also recognizes extensionless document links.
 Assets, external links, downloads and reduced-motion navigation stay native.
 File-only preview servers, including VS Code Live Server, now use generated
-directory indexes for `/work`, `/services`, `/contact` and
+directory indexes for `/projects`, `/services`, `/contact` and
 `/privacy`. Both forms with and without a trailing slash load the actual page;
 the early helper normalizes the visible URL to its clean form. Assets in these
 entry documents use root paths so they also load before normalization. Directory
 indexes contain the page itself, so there is no redirect loop or folder listing.
 
-Next.js prerenders one document per route. The build copies the four inner
-pages to directory indexes with the same content and canonical URLs as the
-exported `.html` files. Use `/work#all-projects` and `/contact` for the
+Next.js prerenders one document per route. The build copies the inner
+pages and the legacy alias to directory indexes with the same content and canonical URLs as the
+exported `.html` files. Use `/projects#all-projects` and `/contact` for the
 project register and contact form.
 
 ## Coverage and repository audit
 
-Each of the five pages and four generated directory indexes uses the shared
+Each page and its generated directory index uses the shared
 Lenis/GSAP integration. Next.js exports these page files to `out/`.
 
 - `index.html`
-- `work.html`
+- `projects.html`
 - `services.html`
 - `contact.html`
 - `privacy.html`

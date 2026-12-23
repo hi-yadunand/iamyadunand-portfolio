@@ -55,7 +55,7 @@ row. On wider screens, the panel beside the name shows the four links at
 the top of the page. After 100px of scrolling, it shrinks into the three-dot
 button unless a link has keyboard focus.
 
-Work opens `/work` and About targets `/#about`. The full-screen menu uses a
+Projects opens `/projects` and About targets `/#about`. The full-screen menu uses a
 native dialog for focus management. The shared runtime manages scrolling,
 Escape and the menu buttons. Reduced motion disables transitions.
 The bar and menu use the portfolio’s PP Neue Montreal typeface.
@@ -205,21 +205,16 @@ validation details.
 
 ## Homepage section transitions
 
-The homepage order is Hero, About, Recent work, Code and Thrive, All projects,
-How I work, The record and Project notes. All projects stays at full size
-throughout the scroll. Reduced motion keeps the sections in normal flow.
+The homepage order is Hero, About, Selected projects, How I work, The record,
+All projects, Code and Thrive and Project notes. All projects stays at full
+size throughout the scroll. Code and Thrive slides its content in on entry.
 
-About trails while Recent work rises over it. Recent work trails while Code
-and Thrive rises over it. Code and Thrive trails while All projects rises over
-it. How I work trails while The record rises over it. The record and Project notes
-share the same background color, so their join has no parallax and no color
-step. At the end of Work, extra space separates the
-reel from the footer call to action. The last project slide trails while the
-call to action rises over it. In each join the next section is painted above
-the trailing one. About, How I work, The record and the Work ending also move
-the next section's content in from a little lower and end at their normal
-positions; Code and Thrive slides its content in on entry. Reduced motion
-keeps the sections in normal flow.
+About trails while Selected projects rises over it. Selected projects trails
+as How I work enters, and How I work trails as The record rises over it.
+Reduced motion keeps these sections in normal flow.
+
+On the projects page, extra space separates the reel from the footer call
+to action. The last project slide trails as the call to action rises over it.
 
 The homepage Recent work section is headed “Selected projects”. Its 12-column
 grid pairs a large and a small card, then centers a wide card. The second
@@ -233,25 +228,20 @@ keep the 5% travel.
 
 ## Home project notes
 
-A–09 adapts the accordion from the supplied ICOMAT homepage. All five
+A–09 adapts the accordion from the supplied ICOMAT homepage. All four
 project names stay visible. Each note opens over the first 40% of its
 scroll interval and stays open for the remaining 60%. The previous note
 closes as the next opens. Scrolling back reverses the line reveals,
 card highlights and expanding orange glow. The accordion uses one ScrollTrigger
 with 220 ms of smoothing and measures each note's height separately.
 
-The background follows the color change on produx.design. One shared tween
-moves both The record and Project notes from near-black (`#080808`) to burnt
-orange (`#993f08`). It starts when The record enters the viewport and ends
-when the notes leave it, scrubbed with no white center. Both sections always
-have the same color, so the join between them shows no visible difference. A
-separate white highlight travels up each opening card and fades in place as
-the card closes. On desktop the cards blur the background behind them.
+The record, All projects and Code and Thrive keep the page background.
+Once Project notes fills the viewport, its background gradually changes
+from near-black (`#0E0E0E`) to burnt orange (`#803506`). A white highlight
+travels up each opening card and fades in place as the card closes.
+On desktop the cards blur the background behind them.
 
 The white “Let's create what's next.” panel follows the notes in normal flow.
-Extra space separates the orange notes from the panel and shows the page
-background. The panel stays white in both themes. Reduced motion keeps the
-notes at the near-black base color.
 
 Clicking a project name or focusing it with the keyboard moves to the
 middle of its reading interval. All notes appear in full when JavaScript

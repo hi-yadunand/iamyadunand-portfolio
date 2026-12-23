@@ -9,7 +9,7 @@ export function ProjectPreviews({ images }) {
 
   useEffect(() => {
     const link = layer.current.closest("a");
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const canPreview = matchMedia("(min-width: 1100px) and (prefers-reduced-motion: no-preference)");
     let timer;
 
     function stop() {
@@ -17,14 +17,11 @@ export function ProjectPreviews({ images }) {
       setFrame(-1);
     }
     function start(event) {
-      if (event.pointerType === "touch" || !images.length) return;
+      if (event.pointerType === "touch" || !canPreview.matches || !images.length) return;
       stop();
       setLoaded(true);
-      setFrame(0);
-      if (motion.matches) {
-        // Include the original cover in each pass through the gallery.
-        timer = setInterval(() => setFrame(i => i + 1 === images.length ? -1 : i + 1), 1500);
-      }
+      // Start on the cover and return to it after the last gallery image.
+      timer = setInterval(() => setFrame(i => i + 1 === images.length ? -1 : i + 1), 1500);
     }
     const controller = new AbortController();
     const options = { signal: controller.signal };
@@ -32,7 +29,7 @@ export function ProjectPreviews({ images }) {
     link.addEventListener("pointerleave", stop, options);
     link.addEventListener("focus", start, options);
     link.addEventListener("blur", stop, options);
-    motion.addEventListener("change", stop, options);
+    canPreview.addEventListener("change", stop, options);
     return () => {
       clearInterval(timer);
       controller.abort();

@@ -5,7 +5,7 @@ export const boot = String.raw`(function () {
         var pageURL = new URL(originalPageURL);
         var pagePath = pageURL.pathname.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
         if (pagePath !== "/") pagePath = pagePath.replace(/\/+$/, "");
-        if (pagePath === "/projects") pagePath = "/work";
+        if (pagePath === "/work") pagePath = "/projects";
         if (pagePath !== pageURL.pathname) {
           history.replaceState(history.state, "", pagePath + pageURL.search + pageURL.hash);
         }

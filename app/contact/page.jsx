@@ -1,5 +1,5 @@
 import Reveal from "../../components/Reveal";
-import { BlurReveal } from "@/components/ui/blur-reveal";
+import { TitleReveal } from "@/components/ui/title-reveal";
 import { ActivityDropdown } from "../../components/ui/activity-dropdown";
 import { SiteFrame } from "../site/site-frame";
 import { pageMetadata } from "../site/metadata";
@@ -22,9 +22,9 @@ export default function ContactPage() {
         </div>
         <section className="contact-layout" aria-labelledby="contact-heading">
           <div data-nav-intro="" className="contact-intro">
-            <BlurReveal as="h1" id="contact-heading" waitForPreloader>
+            <TitleReveal as="h1" id="contact-heading" entrance>
               {"— Let’s start\na project."}
-            </BlurReveal>
+            </TitleReveal>
             <Reveal>
               <p className="contact-intro__description">Have an idea, a question, or a project in mind? Tell me what you’re thinking. I’d love to hear about it and work out how I can help.</p>
               <div className="contact-intro__person">

@@ -1,3 +1,4 @@
+import { TitleReveal } from "@/components/ui/title-reveal";
 import { ArrowDown } from "lucide-react";
 import { showcase } from "../work/showcase";
 import { projects } from "./projects";
@@ -6,7 +7,6 @@ const notes = [
   ["zappo", "React.js · REST APIs"],
   ["codeAndThrive", "Design · Development"],
   ["tenorra", "Website · 2024"],
-  ["zion", "Website · CRM · 2026"],
   ["lobiatek", "Website · 2025"],
 ];
 
@@ -15,7 +15,7 @@ export function ProjectNotes() {
     <section className="project-notes" aria-labelledby="project-notes-heading">
       <div className="project-notes__stage">
         <div className="project-notes__progress" aria-hidden="true" />
-        <h2 id="project-notes-heading">The decisions<br />behind each<br />work.</h2>
+        <TitleReveal id="project-notes-heading">{"The decisions\nbehind each\nproject."}</TitleReveal>
         <div className="project-notes__column">
           <p className="project-notes__label">
             <span>A–09</span> Project notes <ArrowDown aria-hidden="true" />

@@ -44,14 +44,16 @@ test('scrolling hides and reveals the bar without changing its theme', () => {
   assert(!attributes.has('data-hidden'), 'cleanup removes the scroll listener');
 });
 
-test('both menu states keep frosted glass and a theme-aware hairline during collapse', () => {
+test('the header and menu keep the white glass and black logo on every section', () => {
   const css = readFileSync(new URL('../public/assets/css/navigation.css', import.meta.url), 'utf8');
   const shared = css.match(/header\[data-header\], #site-menu \{([^}]*)\}/)[1];
-  assert.match(shared, /--nav-glass: blur\(40px\)/);
+  assert.match(shared, /--nav-glass: blur\(calc\(1\.2 \* var\(--unit\)\)\)/);
   assert.match(shared, /backdrop-filter: var\(--nav-glass\)/);
   assert.match(shared, /background: var\(--nav-tint\)/);
   assert.match(shared, /--nav-line: rgb\(26 26 26 \/ 10%\)/);
-  assert.match(css, /--nav-line: rgb\(255 255 255 \/ 20%\)/);
+  assert.match(shared, /--nav-tint: rgb\(255 255 255 \/ 50%\)/);
+  assert.match(shared, /color: #1a1a1a/);
+  assert.doesNotMatch(css, /data-on-dark|invert\(1\)/);
   assert.match(css, /border: 1px solid var\(--nav-line\)/);
   assert.match(css, /animation: menu-edge-in var\(--menu-flow\) var\(--menu-delay\)/);
 });
@@ -205,16 +207,16 @@ test('all pages use the same desktop and mobile navigation with a local intro', 
   assert.match(homeHeader, /class="nav-brand"/);
   const nav = homeMenu.match(/<nav\b[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
-    ['/', '/work', '/services', '/contact']);
+    ['/', '/projects', '/services', '/contact']);
 
-  for (const file of ['index.html', 'work.html', 'services.html', 'contact.html', 'privacy.html']) {
+  for (const file of ['index.html', 'projects.html', 'work.html', 'services.html', 'contact.html', 'privacy.html']) {
     const html = read(file);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
     const menu = html.match(/<dialog id="site-menu"[\s\S]*?<\/dialog>/)[0];
     assert.equal(normalize(header), homeHeader, file);
     assert.equal(normalize(menu), homeMenu, file);
     assert.equal((html.match(/<[a-z][^>]*\sdata-nav-intro\b/g) || []).length, 1, file);
-    assert(!header.includes('data-on-dark'), file);
+    assert.doesNotMatch(html, /data-nav-dark|data-on-dark/, file);
     assert(!header.includes('data-nav-theme'), file);
   }
 });

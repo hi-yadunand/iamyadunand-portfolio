@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
-import { BlurReveal } from "@/components/ui/blur-reveal";
+import { TitleReveal } from "@/components/ui/title-reveal";
 import { attachElasticScroll, atBottom } from "../site/elastic-scroll";
 import { ButtonLabel } from "../site/button-label";
 import { RobotConcept } from "../site/robot-concept";
@@ -126,7 +126,7 @@ function ProjectDetails({ index, origin, onClose }) {
       }}
     >
       <div className={styles.breadcrumb}>
-        <button type="button" onClick={onClose}>Work</button>
+        <button type="button" onClick={onClose}>Projects</button>
         <span>/</span>
         <span>{project.title}</span>
       </div>
@@ -139,7 +139,7 @@ function ProjectDetails({ index, origin, onClose }) {
             <dd>{[project.label, project.location, project.year].filter(Boolean).join(" · ")}</dd>
           </dl>
           <div className={styles.caption}>
-            <BlurReveal as="h2" id="project-title">{project.title}</BlurReveal>
+            <TitleReveal as="h2" id="project-title" entrance>{project.title}</TitleReveal>
             <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn">
               <ButtonLabel>{project.linkLabel ?? (project.href.includes("/case-studies/") ? "Case study" : "Visit site")}</ButtonLabel>
             </a>
@@ -232,10 +232,10 @@ export function ProjectShowcase() {
                 <img src={project.image} {...project.imageSize} alt="" loading={index === 0 ? "eager" : "lazy"} draggable="false" />
               </span>
               <span className={styles.caption}>
-                <BlurReveal as="span" inView once={false} waitForPreloader>{project.title}</BlurReveal>
-                <BlurReveal as="span" inView once={false} waitForPreloader delay={0.1}>
+                <TitleReveal as="span">{project.title}</TitleReveal>
+                <TitleReveal as="span">
                   {String(index + 1).padStart(2, "0")}
-                </BlurReveal>
+                </TitleReveal>
               </span>
             </span>
             <span data-project-preview="" className={styles.art}>

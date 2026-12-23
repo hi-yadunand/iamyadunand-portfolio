@@ -10,7 +10,7 @@ import { projects, projectSlug } from '../app/site/projects.js';
 import { showcase, projectPreviews } from '../app/work/showcase.js';
 
 const root = fileURLToPath(new URL('../out/', import.meta.url));
-const routes = ['work', 'services', 'contact', 'privacy'];
+const routes = ['projects', 'services', 'contact', 'privacy'];
 const htmlFiles = ['index.html', ...routes.flatMap(route => [`${route}.html`, `${route}/index.html`])];
 
 function tags(html) {
@@ -23,7 +23,7 @@ function tags(html) {
 const source = name => readFileSync(path.join(root, name), 'utf8');
 const routeFor = file => file.split(/[./]/)[0].replace(/^index$/, 'home');
 
-test('each homepage index row links to its own Work details in the same tab and shows its preview', () => {
+test('each homepage index row links to its own project details in the same tab and shows its preview', () => {
   const home = source('index.html');
   assert.doesNotMatch(home, /works-wheel|works-register/);
   const list = home.match(/<section id="all-projects"[\s\S]*?<\/section>/)?.[0];
@@ -39,7 +39,7 @@ test('each homepage index row links to its own Work details in the same tab and 
     const { href, target } = rows[index].attrs;
     assert.equal(target, undefined);
     const url = new URL(href, 'https://iamyadunand.com');
-    assert.equal(url.pathname, '/work');
+    assert.equal(url.pathname, '/projects');
     const detail = showcase.find(entry => projectSlug(entry) === url.searchParams.get('project'));
     assert.equal(detail?.title, project.title);
     const item = items[index][1];
@@ -57,12 +57,13 @@ test('The record shows 2+ years and counts every listed project once', () => {
   assert.equal(values[1][1], `<span data-count="${total}">${total}</span>`);
 });
 
-test('The record sits below How I work and above Project notes', () => {
+test('Code and Thrive follows All projects and precedes Project notes', () => {
   const home = source('index.html');
-  const order = ['code-thrive-highlight-title', 'all-projects-title', 'workflow-title', 'record-title', 'project-notes-heading']
+  const order = ['workflow-title', 'record-title', 'all-projects-title', 'code-thrive-highlight-title', 'project-notes-heading', 'footer-cta-title']
     .map(id => home.indexOf(`id="${id}"`));
   assert(order.every(index => index > 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.deepEqual(home.split('</main>')[0].match(/A–0[5-9]/g), ['A–05', 'A–06', 'A–07', 'A–08', 'A–09']);
   assert(!home.includes('data-record-transition'));
 });
 
@@ -92,14 +93,17 @@ test('project alternates come from their own galleries and exclude the initial i
 
 test('the showreel offers a WebM source, MP4 fallback and poster', () => {
   const video = source('index.html').match(/<video[^>]*>[\s\S]*?<\/video>/)[0];
+  assert.doesNotMatch(video, /\scontrols\b/i);
+  for (const attribute of ['muted', 'loop', 'playsinline']) assert(video.toLowerCase().includes(attribute));
   assert.match(video, /poster="[^"]+\.webp"/);
   assert.deepEqual(tags(video).filter(t => t.tag === 'source').map(t => t.attrs.type), ['video/webm', 'video/mp4']);
 });
 
-test('Project notes renders the five selected write-ups before scroll enhancement', () => {
+test('Project notes renders the four selected write-ups before scroll enhancement', () => {
   const section = source('index.html').match(/<section class="project-notes"[\s\S]*?<\/section>/)[0];
   assert.match(section, /A–09<\/span> Project notes/);
-  assert(section.includes('<h2 id="project-notes-heading">The decisions<br/>behind each<br/>work.</h2>'));
+  const heading = section.match(/<h2 id="project-notes-heading"[^>]*>(.*?)<\/h2>/)[1];
+  assert.equal(heading.replaceAll('<br/>', ' ').replace(/<[^>]*>/g, ''), 'The decisions behind each project.');
   assert.doesNotMatch(section, /data-tracked|aria-hidden="true" class="project-note__body"/);
   const entries = [...section.matchAll(/<li class="project-note">([\s\S]*?)<\/li>/g)];
   const keys = entries.map(([, card]) => {
@@ -109,15 +113,17 @@ test('Project notes renders the five selected write-ups before scroll enhancemen
     assert(card.includes(note.title) && card.includes(note.summary));
     return key;
   });
-  assert.deepEqual(keys, ['zappo', 'codeAndThrive', 'tenorra', 'zion', 'lobiatek']);
+  assert.deepEqual(keys, ['zappo', 'codeAndThrive', 'tenorra', 'lobiatek']);
 });
 
-test('Selected projects keeps the Work link and six distinct project destinations', () => {
+test('Selected projects keeps the gallery link and six distinct project destinations', () => {
   const section = source('index.html').match(/<section data-recent-work[\s\S]*?<\/section>/)[0];
   const links = tags(section).filter(({ tag }) => tag === 'a');
   const [all, ...cards] = links.slice(0, -1);
   assert.equal(links.at(-1).attrs.href, '/contact#brief');
-  assert.equal(all.attrs.href, '/work');
+  assert.equal(all.attrs.href, '/projects');
+  assert.match(section, />View all projects<\/a>/);
+  assert.doesNotMatch(section, /project-previews/);
   assert.deepEqual(cards.map(({ attrs }) => attrs.href), [
     'https://zappoapp.com/', projects.codeAndThrive.href, projects.swarp.href,
     projects.tarsx.href, projects.smoothInnerwears.href, projects.startupGrow.href,
@@ -135,7 +141,7 @@ test('device mockups carry through to Recent work and the gallery alongside the 
   const featured = [projects.zappo, projects.codeAndThrive, projects.swarp, projects.smoothInnerwears, projects.startupGrow];
   assert.deepEqual(cards.map(({ attrs }) => attrs.src), featured.map(project => project.cover));
 
-  const gallery = source('work.html').split('data-project-reel')[1];
+  const gallery = source('projects.html').split('data-project-reel')[1];
   const images = tags(gallery).filter(({ tag }) => tag === 'img');
   const websites = Object.values(projects).filter(project => project !== projects.tarsx);
   assert.equal(new Set(websites.map(project => project.cover)).size, websites.length);
@@ -150,7 +156,7 @@ test('device mockups carry through to Recent work and the gallery alongside the 
 });
 
 test('every exported page starts with the shared preloader stack instead of a skeleton', () => {
-  for (const file of [...htmlFiles, 'projects.html', 'projects/index.html']) {
+  for (const file of [...htmlFiles, 'work.html', 'work/index.html']) {
     const html = source(file);
     const loader = html.slice(html.indexOf('<div data-preloader='), html.indexOf('<header'));
     assert(loader.includes('class="preloader__stack"'), file);
@@ -237,7 +243,7 @@ test('loading previews never tile or show through transparent images on any page
 });
 
 test('the project index exports a working link for every project before hydration', () => {
-  const html = source('work.html');
+  const html = source('projects.html');
   const slides = tags(html).filter(({ tag, attrs }) => tag === 'a' && attrs['aria-haspopup'] === 'dialog');
   assert.equal(slides.length, Object.keys(projects).length);
   assert.deepEqual(showcase.map(p => p.title).sort(), Object.values(projects).map(p => p.title).sort());
@@ -262,11 +268,11 @@ test('every Work entry has a write-up and distinct, scrollable gallery images', 
   }
 });
 
-test('legacy Projects bookmarks serve the full Work page with its canonical URL', () => {
-  for (const file of ['projects.html', 'projects/index.html', 'work.html']) {
+test('legacy Work bookmarks serve the full Projects page with its canonical URL', () => {
+  for (const file of ['projects.html', 'projects/index.html', 'work.html', 'work/index.html']) {
     const html = source(file);
-    assert(html.includes('<title>Work · Yadunand Pavithran</title>'), file);
-    assert(html.includes('rel="canonical" href="https://iamyadunand.com/work"'), file);
+    assert(html.includes('<title>Projects · Yadunand Pavithran</title>'), file);
+    assert(html.includes('rel="canonical" href="https://iamyadunand.com/projects"'), file);
     assert(html.includes('<script>' + boot + '</script>'), file);
     assert.equal(tags(html).filter(({ attrs }) => attrs['aria-haspopup'] === 'dialog' && attrs['aria-label']?.startsWith('Open ')).length, showcase.length, file);
   }
@@ -284,6 +290,7 @@ test('every exported document loads the navigation stylesheet and schedules one 
     assert(html.includes(`<script>${boot}</script>`), file);
 
     const deferredScripts = scriptsFor(routeFor(file)).map(({ src }) => src);
+    assert(deferredScripts.includes('/assets/js/footer-halftone.js'), file);
     assert.equal(deferredScripts.filter(src => src === baseRuntime).length, 1, file);
     assert(!scripts.includes(baseRuntime), 'the site runtime starts after React hydration');
     for (const src of deferredScripts) {
@@ -311,6 +318,7 @@ test('exported local links, fragment destinations and asset references resolve',
     const entries = tags(source(file));
     for (const { tag, attrs } of entries) {
       if (tag === 'a' && attrs.href?.startsWith('/') && !attrs.href.startsWith('//')) {
+        assert.notEqual(new URL(attrs.href, 'https://iamyadunand.com').pathname, '/work', file);
         assert(!new URL(attrs.href, 'https://iamyadunand.com').pathname.endsWith('.html'), `${file} -> ${attrs.href}`);
       }
     }
@@ -368,7 +376,9 @@ test('every page renders dark with a plain Support link and no theme picker', ()
     const html = source(file);
     assert.match(html, /<html[^>]+data-theme="dark"/, file);
     const footer = html.match(/<footer[^>]*>[\s\S]*?<\/footer>/)[0];
-    assert.doesNotMatch(footer, /theme-switcher|Color theme/);
+    assert.doesNotMatch(footer, /theme-switcher|Color theme|>\[ /);
+    assert.deepEqual([...footer.matchAll(/<h2>(.*?)<\/h2>/g)].map(match => match[1]), ['Menu', 'Based in', 'Contact', 'Socials']);
+    assert.match(footer, /YADUNAND<\/text><\/svg><canvas aria-hidden="true"/);
     assert.match(footer, /href="https:\/\/buymeacoffee\.com\/yadunand"[^>]*>Support<\/a>/);
   }
 });
@@ -389,7 +399,7 @@ test('every footer sits behind the call to action or the Contact form', () => {
       assert.match(panels[0], /^<section\b[^>]*\bdata-footer-backdrop\b/, file);
       assert.match(html, /<\/section>\s*<footer\b[^>]*\bdata-profile-footer\b/, file);
       assert(panels[0].includes('href="/contact#brief"'), file);
-      assert(panels[0].includes(route === 'work' ? 'href="#all-projects"' : 'href="/work"'), file);
+      assert(panels[0].includes(route === 'projects' ? 'href="#all-projects"' : 'href="/projects"'), file);
     }
   }
 });

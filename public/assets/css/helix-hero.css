@@ -1,3 +1,10 @@
+@font-face {
+  font-family: Anton;
+  src: url("/fonts/Anton-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 .helix-hero {
   --helix-gutter: clamp(1rem, 3vw, 3rem);
   --helix-bottom-fade: clamp(7rem, min(30svh, 34vw), 20rem);
@@ -65,15 +72,18 @@
 
 [data-theme="dark"] .helix-hero__stage {
   --helix-wave-color: var(--color-signal);
+  /* Keep the glow underneath the waves after the first WebGL frame. */
+  background: linear-gradient(var(--color-page) 65%, var(--helix-wave-color));
 }
 
 [data-theme="dark"] .helix-hero__stage::before {
-  background: linear-gradient(var(--color-page) 65%, var(--helix-wave-color));
+  content: none;
 }
 
 [data-theme="dark"] .helix-hero__waves {
   filter: grayscale(1) contrast(1.9) invert(1);
   mix-blend-mode: multiply;
+  opacity: .18;
 }
 
 /* Keep the multiplied wave above the dark page color, even in its shadows. */
@@ -100,11 +110,11 @@
 
 .helix-hero__title {
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: min(16vw, 29svh, 17rem);
+  font-family: Anton, Impact, var(--font-sans);
+  font-size: min(16.5vw, 29svh, 17rem);
   font-weight: 400;
-  letter-spacing: -.045em;
-  line-height: .91;
+  letter-spacing: -.015em;
+  line-height: 1;
   text-transform: uppercase;
 }
 
@@ -177,7 +187,7 @@
 
 @media (max-height: 26rem) {
   .helix-hero:not([data-helix-active]) .helix-hero__title {
-    font-size: min(16vw, 22svh);
+    font-size: min(16.5vw, 22svh);
   }
 }
 

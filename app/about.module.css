@@ -1,24 +1,73 @@
 .section {
+  padding-top: clamp(7rem, 24svh, 18rem);
   --about-gap: clamp(6rem, 10vw, 9rem);
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
-.media {
-  container-type: inline-size;
+.reel {
   display: grid;
   place-items: center;
-  padding: clamp(4rem, 10vw, 9rem) 5vw var(--about-gap);
-  overflow: hidden;
+  padding-block: clamp(4rem, 10vw, 9rem) var(--about-gap);
+  overflow: clip;
 }
 
-.media video {
-  width: min(100%, 58rem);
+.reel video {
+  width: 91.8%;
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var(--corner-media);
+  pointer-events: none;
+}
+
+.reel video::-webkit-media-controls { display: none; }
+
+@media (min-width: 1024px) {
+  .reel video { width: 69.4%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .media { view-timeline-name: --showreel; }
+
+    .reel video {
+      width: 100%;
+      animation: expand-reel cubic-bezier(.83, 0, .17, 1) both;
+      animation-timeline: --showreel;
+      animation-range: entry 15% cover 60%;
+      --reel-start: .918;
+    }
+
+    @media (min-width: 1024px) {
+      .media { height: 250svh; }
+
+      .reel {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        padding: 0;
+        grid-template-rows: minmax(0, 1fr);
+      }
+
+      .reel video {
+        --reel-start: .694;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+  }
+}
+
+@keyframes expand-reel {
+  from {
+    transform: scale(var(--reel-start));
+    border-radius: calc(var(--corner-media) / var(--reel-start));
+  }
+  to {
+    transform: scale(1);
+    border-radius: 0;
+  }
 }
 
 .story {
@@ -62,12 +111,6 @@
 .work { margin-top: 1.25rem; }
 
 @media (min-width: 1100px) {
-  .media {
-    height: 100svh;
-    padding: 0;
-  }
-
-  .media video { width: min(62.7vw, 116svh); }
   .title { font-size: min(7.4vw, 15svh); }
 
   .panels {
@@ -115,18 +158,4 @@
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
   }
-
-  @supports (animation-timeline: view()) {
-    .story { view-timeline-name: --about-story; }
-    .title {
-      animation: reveal ease-out both;
-      animation-timeline: --about-story;
-      animation-range: entry 32% entry 100%;
-    }
-  }
-}
-
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(30%) scale(.94); }
-  to { opacity: 1; transform: none; }
 }

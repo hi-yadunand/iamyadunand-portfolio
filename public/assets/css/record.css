@@ -1,6 +1,7 @@
-/* Start at the same base color as Project notes so the join has no step. */
 [data-record-parallax] {
-  background: #080808;
+  position: relative;
+  z-index: 1;
+  background: var(--color-page);
 }
 
 [data-theme="dark"] [data-record-parallax] {

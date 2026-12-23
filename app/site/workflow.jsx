@@ -11,18 +11,19 @@ const steps = [
 export function Workflow() {
   return (
     <section aria-labelledby="workflow-title" className="workflow">
-      <div className="shell">
-        <p className="label flex gap-4 pt-3">
-          <span className="text-signal">A–07</span>
-          <span>How I work</span>
-        </p>
-        <h2 id="workflow-title" className="display mt-10 text-display-xl md:mt-16">
-          From an idea<br />to launch.
-        </h2>
-      </div>
       <div className="workflow__track" data-workflow="">
-        <div className="workflow__stage" aria-hidden="true">
+        <div className="workflow__stage">
           <WorkflowCanvas />
+          <div className="workflow__intro">
+            <p className="label flex gap-4">
+              <span className="text-signal">A–05</span>
+              <span>How I work</span>
+            </p>
+            <h2 id="workflow-title" className="display">
+              <span>From an idea</span><br />
+              <span>to launch.</span>
+            </h2>
+          </div>
         </div>
         <ol className="workflow__steps">
           {steps.map(([title, copy], index) => (

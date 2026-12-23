@@ -29,7 +29,7 @@ class Node extends Events {
   }
   focus(options) { this.focused = options; }
 }
-function fixture({ projectIndex = null, reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
+function fixture({ workflow = null, reel = null, reduced = false, url = 'https://portfolio.test/index.html', type = 'navigate', complete = false, reloadTop = false, nativeTransitions = false } = {}) {
   const win = new Events(), doc = new Events(), motion = new Events(); motion.matches = reduced;
   const root = new Node(), body = new Node(), main = new Node(), target = new Node();
   if (nativeTransitions) root.setAttribute('data-native-page-transitions', '');
@@ -41,8 +41,8 @@ function fixture({ projectIndex = null, reel = null, reduced = false, url = 'htt
   doc.querySelectorAll = () => [];
   doc.querySelector = selector => {
     if (selector === 'main') return main;
-    if (selector === '.project-index') return projectIndex;
-    if (selector === '[data-code-thrive]') return projectIndex?.previousElementSibling;
+    if (selector === '.workflow') return workflow;
+    if (selector === '[data-recent-work]') return workflow?.previousElementSibling;
     if (selector === '[data-project-reel]') return reel;
     if (selector === '[data-menu-toggle]') return { click() { root.removeAttribute('data-menu-open'); } };
     return null;
@@ -273,7 +273,10 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   assert(lines[0].child.style['--delay'] > lines[1].child.style['--delay']);
   const seek = time => trigger.animation.progress((1 + (time - 0.7) * 4 / 4.6) / 6);
   const amounts = () => cards.map(card => +card.style['--open'].toFixed(3));
-  trigger.animation.progress(1 / 6);
+  for (const [progress, tint] of [[0, 0], [1 / 6, 0], [0.5, 0.5], [5 / 6, 1], [1, 1], [1 / 6, 0]]) {
+    trigger.animation.progress(progress);
+    assert.equal(section.style['--notes-tint'], tint, 'only the pinned portion of Project notes changes color');
+  }
   assert.equal(section.style['--progress'], 0.2);
   assert.deepEqual(amounts(), [1, 0, 0, 0, 0]);
   seek(0.2);
@@ -311,10 +314,39 @@ test('Project notes scrubs between cards, holds them open, and restores plain te
   assert.equal(lenis.calls.at(-1).options.immediate, true);
   cleanup();
   assert.equal(section.hasAttribute('data-tracked'), false);
+  assert.equal(section.style['--notes-tint'], undefined);
   assert(cards.every(card => card.style['--copy-height'] === undefined));
   assert(cards.every(card => card.style['--open'] === undefined && card.style['--glow'] === undefined));
   assert(cards.every(card => card.button.disabled && card.button.getAttribute('aria-expanded') === 'true'));
   assert(cards.every(card => !card.copy.parentElement.hasAttribute('aria-hidden')));
+});
+
+test('How I work starts with the object alone, then reveals the intro and each step on scroll', () => {
+  const { context, gsap } = fixture();
+  const lines = [new Node(), new Node(), new Node()];
+  const stage = { offsetHeight: 800, querySelectorAll: () => lines };
+  const steps = Array.from({ length: 5 }, () => {
+    const copy = [new Node(), new Node()];
+    const marker = new Node();
+    return { copy, querySelectorAll: () => copy, querySelector: () => marker };
+  });
+  const track = Object.assign(new Node(), { querySelector: () => stage, querySelectorAll: () => steps });
+  const initial = new Map(), triggers = [];
+  gsap.set = (targets, props) => targets.forEach(target => initial.set(target, props.opacity));
+  gsap.timeline = ({ scrollTrigger }) => {
+    triggers.push(scrollTrigger);
+    return { from() { return this; }, to() { return this; } };
+  };
+
+  const cleanup = context.animateWorkflow(gsap, track);
+  assert(track.hasAttribute('data-staged'));
+  for (const text of [...lines, ...steps.flatMap(step => step.copy)]) assert.equal(initial.get(text), 0);
+  assert.equal(triggers[0].trigger, track);
+  assert.equal(triggers[0].start, 'top top');
+  assert.deepEqual(triggers.slice(1).map(trigger => trigger.trigger), steps);
+  assert(triggers.every(trigger => trigger.scrub));
+  cleanup();
+  assert(!track.hasAttribute('data-staged'));
 });
 
 test('How I work trails behind The record as it rises', () => {
@@ -345,16 +377,16 @@ test('How I work trails behind The record as it rises', () => {
 });
 
 
-test('only Code and Thrive moves as All projects enters at full size', () => {
-  const codeThrive = new Node();
-  const index = Object.assign(new Node(), { previousElementSibling: codeThrive, firstElementChild: new Node() });
-  const { tweens, win } = fixture({ projectIndex: index });
+test('Selected projects trails behind How I work as it enters at full size', () => {
+  const recent = new Node();
+  const workflow = Object.assign(new Node(), { previousElementSibling: recent });
+  const { tweens, win } = fixture({ workflow });
   assert.equal(tweens.length, 1);
   const [trail] = tweens;
-  assert.equal(trail.target, codeThrive);
+  assert.equal(trail.target, recent);
   assert.equal(trail.from.y, 0);
   assert.equal(trail.to.y(), win.innerHeight * 0.18);
-  assert.equal(trail.to.scrollTrigger.trigger, index);
+  assert.equal(trail.to.scrollTrigger.trigger, workflow);
   assert.equal(trail.to.scrollTrigger.start, 'top bottom');
   assert.equal(trail.to.scrollTrigger.end, 'top top');
   assert.equal(trail.to.scrollTrigger.scrub, true);
@@ -386,24 +418,6 @@ test('the about section trails behind Recent work as it rises', () => {
   assert.equal(content.to.scrollTrigger.scrub, true);
 });
 
-test('Recent work trails behind Code and Thrive as it rises', () => {
-  const { context, gsap, win } = fixture();
-  const recent = new Node();
-  const codeThrive = new Node();
-  const tweens = [];
-  gsap.fromTo = (target, from, to) => tweens.push({ target, from, to });
-  context.animateSectionJoin(gsap, recent, codeThrive, null);
-  assert.equal(tweens.length, 1);
-  const [trail] = tweens;
-  assert.equal(trail.target, recent);
-  assert.equal(trail.from.y, 0);
-  assert.equal(trail.to.y(), win.innerHeight * 0.18);
-  assert.equal(trail.to.scrollTrigger.trigger, codeThrive);
-  assert.equal(trail.to.scrollTrigger.start, 'top bottom');
-  assert.equal(trail.to.scrollTrigger.end, 'top top');
-  assert.equal(trail.to.scrollTrigger.scrub, true);
-});
-
 test('Recent work mockups travel 9% inside their frames as the cards scroll', () => {
   const { context, gsap } = fixture();
   const mockup = Object.assign(new Node(), { parentElement: new Node() });
@@ -427,31 +441,6 @@ test('Recent work mockups travel 9% inside their frames as the cards scroll', ()
   assert.equal(recent.to.scrollTrigger.scrub, true);
   assert.equal(standard.from['--image-offset'], '-5%');
   assert.equal(standard.to['--image-offset'], '5%');
-});
-
-test('The record and Project notes change background color together as they scroll', () => {
-  const { context, gsap } = fixture();
-  const record = new Node();
-  const notes = new Node();
-  let tween;
-  gsap.fromTo = (target, from, to) => { tween = { target, from, to }; };
-  context.animateNotesColor(gsap, record, notes);
-  assert.equal(tween.target.length, 2);
-  assert.equal(tween.target[0], record);
-  assert.equal(tween.target[1], notes);
-  assert.equal(tween.from.backgroundColor, '#080808');
-  assert.equal(tween.to.backgroundColor, '#993f08');
-  assert.equal(tween.to.ease, 'none');
-  const { scrollTrigger } = tween.to;
-  assert.equal(scrollTrigger.trigger, record);
-  assert.equal(scrollTrigger.endTrigger, notes);
-  assert.equal(scrollTrigger.start, 'top bottom');
-  assert.equal(scrollTrigger.end, 'bottom bottom');
-  assert.equal(scrollTrigger.scrub, 1);
-  const only = new Node();
-  context.animateNotesColor(gsap, null, only);
-  assert.equal(tween.target, only);
-  assert.equal(tween.to.scrollTrigger.trigger, only);
 });
 
 test('the last Work slide trails behind the call to action as it rises', () => {
@@ -562,16 +551,16 @@ test('reduced motion uses native wheel and touch input with no ticker, including
 
 test('menu actions start scrolling or changing pages while the menu is still collapsing', () => {
   for (const [href, nativeTransitions] of [
-    ['/work', true], ['/work#brief', true], ['/services', true], ['/contact#brief', false],
+    ['/projects', true], ['/projects#brief', true], ['/services', true], ['/contact#brief', false],
   ]) {
-    const f = fixture({ url: 'https://portfolio.test/work', nativeTransitions });
+    const f = fixture({ url: 'https://portfolio.test/projects', nativeTransitions });
     const link = f.link(href);
     const finished = new Promise(() => {});
     const menu = { offsetHeight: 320, getAnimations: () => [{ transitionProperty: 'grid-template-rows', finished }] };
     link.closest = selector => selector === '#site-menu' ? menu : Node.prototype.closest.call(link, selector);
     assert(f.click(link).defaultPrevented);
-    if (href.startsWith('/work')) {
-      assert.equal(f.lenis.calls.at(-1).value, href === '/work' ? 0 : f.target);
+    if (href.startsWith('/projects')) {
+      assert.equal(f.lenis.calls.at(-1).value, href === '/projects' ? 0 : f.target);
     } else {
       assert.deepEqual(f.assigned, ['https://portfolio.test' + href]);
       assert.equal(JSON.parse(f.storage.get('portfolio-page-entry')).menuHeight, 320);
@@ -854,7 +843,7 @@ test('early entry helper only fades intentional arrivals and never strands a dir
 });
 
 test('the head leaves the server-rendered dark theme alone on every route', () => {
-  for (const path of ['/', '/work', '/services', '/contact', '/privacy']) {
+  for (const path of ['/', '/projects', '/services', '/contact', '/privacy']) {
     const f = fixture({ url: 'https://portfolio.test' + path });
     f.root.setAttribute('data-theme', 'dark');
     let accessed = false;
@@ -935,18 +924,22 @@ test('legacy page URLs normalize before arrival animation without losing URL or 
   const script = boot;
   for (const [original, expected] of [
     ['/index.html?from=home#top', '/?from=home#top'],
-    ['/projects.html?filter=web#all-projects', '/work?filter=web#all-projects'],
+    ['/projects.html?filter=web#all-projects', '/projects?filter=web#all-projects'],
     ['/services.html#faq', '/services#faq'],
     ['/contact.html?project=Robot#brief', '/contact?project=Robot#brief'],
-    ['/projects.html', '/work'], ['/privacy.html', '/privacy'],
-    ['/projects', '/work'], ['/', '/'],
-    ['/projects/index.html', '/work'],
-    ['/projects?project=swarp#all-projects', '/work?project=swarp#all-projects'],
-    ['/work/index.html', '/work'],
+    ['/projects.html', '/projects'], ['/privacy.html', '/privacy'],
+    ['/projects', '/projects'], ['/', '/'],
+    ['/projects/index.html', '/projects'],
+    ['/projects?project=swarp#all-projects', '/projects?project=swarp#all-projects'],
+    ['/work/index.html', '/projects'],
+    ['/work', '/projects'],
+    ['/work/', '/projects'],
+    ['/work.html?filter=web#all-projects', '/projects?filter=web#all-projects'],
+    ['/work?project=swarp#all-projects', '/projects?project=swarp#all-projects'],
     ['/services/?from=nav#faq', '/services?from=nav#faq'],
     ['/contact/?project=Robot#brief', '/contact?project=Robot#brief'],
     ['/contact/index.html?project=Robot#brief', '/contact?project=Robot#brief'],
-    ['/projects/', '/work'], ['/privacy/', '/privacy'],
+    ['/projects/', '/projects'], ['/privacy/', '/privacy'],
   ]) {
     const f = fixture({ url: `https://portfolio.test${original}` });
     f.context.matchMedia = () => ({ matches: false });

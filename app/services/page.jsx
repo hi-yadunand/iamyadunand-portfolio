@@ -1,7 +1,7 @@
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import Icon from "../../components/Icon";
 import Reveal from "../../components/Reveal";
-import { BlurReveal } from "@/components/ui/blur-reveal";
+import { TitleReveal } from "@/components/ui/title-reveal";
 import { SiteFrame } from "../site/site-frame";
 import { PageIntro } from "../site/page-intro";
 import { pageMetadata } from "../site/metadata";
@@ -37,7 +37,7 @@ export default function ServicesPage() {
                   <h2>
                     <button type="button" className="service-card__button" id="service-title-1" aria-expanded="true" aria-controls="service-panel-1">
                       <span className="label text-signal">01</span>
-                      <span className="display service-card__title">Product &amp; UI/UX Design</span>
+                      <TitleReveal as="span" className="display service-card__title">Product &amp; UI/UX Design</TitleReveal>
                       <span className="service-card__toggle" aria-hidden="true">
                         <span className="fold-icon icon-slot"><Icon icon={Add01Icon} size={18} /></span>
                       </span>
@@ -61,7 +61,7 @@ export default function ServicesPage() {
                   <h2>
                     <button type="button" className="service-card__button" id="service-title-2" aria-expanded="false" aria-controls="service-panel-2">
                       <span className="label text-signal">02</span>
-                      <span className="display service-card__title">Web Development</span>
+                      <TitleReveal as="span" className="display service-card__title">Web Development</TitleReveal>
                       <span className="service-card__toggle" aria-hidden="true">
                         <span className="fold-icon icon-slot"><Icon icon={Add01Icon} size={18} /></span>
                       </span>
@@ -85,7 +85,7 @@ export default function ServicesPage() {
                   <h2>
                     <button type="button" className="service-card__button" id="service-title-3" aria-expanded="false" aria-controls="service-panel-3">
                       <span className="label text-signal">03</span>
-                      <span className="display service-card__title">Frontend Engineering</span>
+                      <TitleReveal as="span" className="display service-card__title">Frontend Engineering</TitleReveal>
                       <span className="service-card__toggle" aria-hidden="true">
                         <span className="fold-icon icon-slot"><Icon icon={Add01Icon} size={18} /></span>
                       </span>
@@ -109,7 +109,7 @@ export default function ServicesPage() {
                   <h2>
                     <button type="button" className="service-card__button" id="service-title-4" aria-expanded="false" aria-controls="service-panel-4">
                       <span className="label text-signal">04</span>
-                      <span className="display service-card__title">Branding &amp; Visual Identity</span>
+                      <TitleReveal as="span" className="display service-card__title">Branding &amp; Visual Identity</TitleReveal>
                       <span className="service-card__toggle" aria-hidden="true">
                         <span className="fold-icon icon-slot"><Icon icon={Add01Icon} size={18} /></span>
                       </span>
@@ -133,7 +133,7 @@ export default function ServicesPage() {
                   <h2>
                     <button type="button" className="service-card__button" id="service-title-5" aria-expanded="false" aria-controls="service-panel-5">
                       <span className="label text-signal">05</span>
-                      <span className="display service-card__title">Growth &amp; SEO</span>
+                      <TitleReveal as="span" className="display service-card__title">Growth &amp; SEO</TitleReveal>
                       <span className="service-card__toggle" aria-hidden="true">
                         <span className="fold-icon icon-slot"><Icon icon={Add01Icon} size={18} /></span>
                       </span>
@@ -166,9 +166,9 @@ export default function ServicesPage() {
                   <span>Stages</span>
                 </p>
               </Reveal>
-              <BlurReveal as="h2" inView waitForPreloader className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
+              <TitleReveal as="h2" className="display mt-10 max-w-[16ch] text-display-xl md:mt-16">
                 How a project runs
-              </BlurReveal>
+              </TitleReveal>
               <div className="mt-12 grid gap-6 md:mt-20 lg:grid-cols-12">
                 <div className="hidden lg:col-span-6 lg:block">
                   <div className="sticky top-20 flex h-[calc(100svh-7rem)] gap-6">
@@ -195,7 +195,7 @@ export default function ServicesPage() {
                 <ol className="lg:col-span-5 lg:col-start-8">
                   <li data-process-step="" data-active="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
                     <p className="label text-signal lg:hidden">01</p>
-                    <h3 className="display mt-3 text-display-md lg:mt-0">Discover &amp; plan</h3>
+                    <TitleReveal as="h3" className="display mt-3 text-display-md lg:mt-0">Discover &amp; plan</TitleReveal>
                     <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I start with your goals, audience, and existing product or website. Together we define the scope, priorities, and what the finished project needs to achieve.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
                       <img src="/images/workflow/discover.webp" sizes="100vw" alt="Original discovery study with connected research notes and an orange focal point" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
@@ -203,7 +203,7 @@ export default function ServicesPage() {
                   </li>
                   <li data-process-step="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
                     <p className="label text-signal lg:hidden">02</p>
-                    <h3 className="display mt-3 text-display-md lg:mt-0">Design &amp; develop</h3>
+                    <TitleReveal as="h3" className="display mt-3 text-display-md lg:mt-0">Design &amp; develop</TitleReveal>
                     <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">Wireframes and prototypes shape the experience before I build responsive interfaces and connect the features your project needs. You can review progress as the work develops.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
                       <img src="/images/workflow/develop.webp" sizes="100vw" alt="Original development study with interlocking modules and an orange connection" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
@@ -211,7 +211,7 @@ export default function ServicesPage() {
                   </li>
                   <li data-process-step="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
                     <p className="label text-signal lg:hidden">03</p>
-                    <h3 className="display mt-3 text-display-md lg:mt-0">Deploy &amp; refine</h3>
+                    <TitleReveal as="h3" className="display mt-3 text-display-md lg:mt-0">Deploy &amp; refine</TitleReveal>
                     <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I test the experience across screen sizes, prepare it for launch, and refine the details based on feedback. SEO foundations and a clear handover help you keep moving after launch.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
                       <img src="/images/workflow/refine.webp" sizes="100vw" alt="Original refinement study with a continuous orange feedback loop" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
@@ -233,9 +233,9 @@ export default function ServicesPage() {
               </Reveal>
               <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-5">
-                  <BlurReveal as="h2" inView waitForPreloader className="display text-display-lg lg:sticky lg:top-24">
+                  <TitleReveal as="h2" className="display text-display-lg lg:sticky lg:top-24">
                     {"Before\nyou ask"}
-                  </BlurReveal>
+                  </TitleReveal>
                 </div>
                 <div className="border-b border-line lg:col-span-6 lg:col-start-7">
                   <Reveal data-accordion="" className="border-t border-line">
