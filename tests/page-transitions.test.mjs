@@ -82,7 +82,6 @@ test('Home uses normal page transitions while current-page reloads and opt-outs 
   assert.equal(transition.skips, 0, 'Home navigation can use the native page transition');
   for (const [href, attrs] of [
     ['/projects', []], ['/contact', ['data-no-transition']], ['/contact', ['[data-native-navigation]']],
-    ['/services', ['#site-menu']], ['/contact#brief', ['#site-menu']],
   ]) {
     f.click(href, attrs);
     transition = f.transition();
@@ -96,6 +95,22 @@ test('Home uses normal page transitions while current-page reloads and opt-outs 
   transition = f.transition();
   f.dispatch(f.window, 'pageswap', { viewTransition: transition });
   assert.equal(transition.skips, 0);
+});
+
+test('menu links use the page transition and close the menu before the snapshot', () => {
+  const f = fixture();
+  let closed = 0;
+  const menu = { open: true, close() { closed++; this.open = false; } };
+  f.document.getElementById = id => id === 'site-menu' ? menu : null;
+  f.attributes.add('data-menu-open');
+  for (const href of ['/services', '/contact#brief']) {
+    f.click(href, ['#site-menu']);
+    const transition = f.transition();
+    f.dispatch(f.window, 'pageswap', { viewTransition: transition });
+    assert.equal(transition.skips, 0);
+  }
+  assert.equal(closed, 1);
+  assert.equal(f.attributes.has('data-menu-open'), false);
 });
 
 test('unsupported browsers retain the self-contained entrance fallback', () => {

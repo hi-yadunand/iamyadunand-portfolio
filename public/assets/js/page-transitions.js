@@ -13,7 +13,7 @@
     transition.skipTransition();
   }
 
-  // A snapshot would freeze the menu between the two documents.
+  // Every page change uses the card transition, menu links included.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -24,7 +24,7 @@
     try { url = new URL(link.href, location.href); } catch { return; }
     if (url.origin !== location.origin) return;
     root.removeAttribute('data-skip-page-transition');
-    if (link.closest('#site-menu') || link.closest('[data-native-navigation]') || link.closest('[data-no-transition]') ||
+    if (link.closest('[data-native-navigation]') || link.closest('[data-no-transition]') ||
         link.hasAttribute('data-no-transition') ||
         link.relList?.contains('external') ||
         (url.pathname === location.pathname && !url.hash &&
@@ -34,10 +34,24 @@
     }
   }, { capture: true });
 
-  window.addEventListener('pageswap', event => {
-    if (event.viewTransition && (motion.matches || root.hasAttribute('data-skip-page-transition'))) {
-      skip(event.viewTransition);
+  // Close an open menu instantly so the outgoing snapshot shows the page, not the menu.
+  function closeMenu() {
+    const menu = document.getElementById?.('site-menu');
+    if (root.hasAttribute('data-menu-open')) {
+      const toggle = document.querySelector('[data-menu-toggle]');
+      if (toggle?.click) toggle.click();
+      root.removeAttribute('data-menu-open');
     }
+    if (menu?.open) menu.close();
+  }
+
+  window.addEventListener('pageswap', event => {
+    if (!event.viewTransition) return;
+    if (motion.matches || root.hasAttribute('data-skip-page-transition')) {
+      skip(event.viewTransition);
+      return;
+    }
+    closeMenu();
   });
 
   window.addEventListener('pagereveal', event => {
