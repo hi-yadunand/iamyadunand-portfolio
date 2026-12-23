@@ -126,7 +126,7 @@ function ProjectDetails({ index, origin, onClose }) {
       }}
     >
       <div className={styles.breadcrumb}>
-        <button type="button" onClick={onClose}>Projects</button>
+        <button type="button" onClick={onClose}>Work</button>
         <span>/</span>
         <span>{project.title}</span>
       </div>

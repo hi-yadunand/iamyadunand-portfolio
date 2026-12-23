@@ -12,7 +12,7 @@ export const pageMetadata = {
     ]
   },
   "work": {
-    "title": "Projects · Yadunand Pavithran",
+    "title": "Work · Yadunand Pavithran",
     "description": "Websites, web applications, and robotics projects designed and built by Yadunand Pavithran.",
     "alternates": {
       "canonical": "https://iamyadunand.com/work"

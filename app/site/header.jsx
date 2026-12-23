@@ -3,7 +3,7 @@ import { socials } from "./footer";
 
 const links = [
   { page: "home", href: "/", label: "Home" },
-  { page: "work", href: "/work", label: "Projects" },
+  { page: "work", href: "/work", label: "Work" },
   { page: "services", href: "/services", label: "Services" },
   { page: "contact", href: "/contact", label: "Contact" },
 ];

@@ -1,10 +1,3 @@
-@font-face {
-  font-family: Anton;
-  src: url("/fonts/Anton-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
 .helix-hero {
   --helix-gutter: clamp(1rem, 3vw, 3rem);
   --helix-bottom-fade: clamp(7rem, min(30svh, 34vw), 20rem);
@@ -107,11 +100,11 @@
 
 .helix-hero__title {
   margin: 0;
-  font-family: Anton, Impact, var(--font-sans);
-  font-size: min(16.5vw, 29svh, 17rem);
+  font-family: var(--font-sans);
+  font-size: min(16vw, 29svh, 17rem);
   font-weight: 400;
-  letter-spacing: -.015em;
-  line-height: 1;
+  letter-spacing: -.045em;
+  line-height: .91;
   text-transform: uppercase;
 }
 
@@ -184,7 +177,7 @@
 
 @media (max-height: 26rem) {
   .helix-hero:not([data-helix-active]) .helix-hero__title {
-    font-size: min(16.5vw, 22svh);
+    font-size: min(16vw, 22svh);
   }
 }
 

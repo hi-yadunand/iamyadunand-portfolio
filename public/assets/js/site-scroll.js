@@ -647,8 +647,16 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference) and (min-height: 40rem)", () =>
       animateProjectNotes(notes, gsap, ScrollTrigger, lenis));
-    media.add("(prefers-reduced-motion: no-preference)", () =>
-      animateNotesColor(gsap, recordSection, notes));
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      animateNotesColor(gsap, recordSection, notes);
+      const cta = document.querySelector(".portfolio-cta");
+      if (cta) {
+        gsap.fromTo([notes, cta], { "--cta-fade": 0 }, {
+          "--cta-fade": 1, ease: "none",
+          scrollTrigger: { trigger: cta, start: "top bottom", end: "top 27%", scrub: true },
+        });
+      }
+    });
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
@@ -670,10 +678,11 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  if (codeThrive && workflowSection) {
+  const projectIndex = document.querySelector(".project-index");
+  if (codeThrive && projectIndex) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () =>
-      animateSectionJoin(gsap, codeThrive, workflowSection, null));
+      animateSectionJoin(gsap, codeThrive, projectIndex, null));
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

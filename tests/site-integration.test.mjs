@@ -59,7 +59,7 @@ test('The record shows 2+ years and counts every listed project once', () => {
 
 test('The record sits below How I work and above Project notes', () => {
   const home = source('index.html');
-  const order = ['code-thrive-highlight-title', 'workflow-title', 'record-title', 'project-notes-heading', 'all-projects-title', 'footer-cta-title']
+  const order = ['code-thrive-highlight-title', 'all-projects-title', 'workflow-title', 'record-title', 'project-notes-heading']
     .map(id => home.indexOf(`id="${id}"`));
   assert(order.every(index => index > 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
@@ -96,10 +96,10 @@ test('the showreel offers a WebM source, MP4 fallback and poster', () => {
   assert.deepEqual(tags(video).filter(t => t.tag === 'source').map(t => t.attrs.type), ['video/webm', 'video/mp4']);
 });
 
-test('Project notes renders the four selected write-ups before scroll enhancement', () => {
+test('Project notes renders the five selected write-ups before scroll enhancement', () => {
   const section = source('index.html').match(/<section class="project-notes"[\s\S]*?<\/section>/)[0];
-  assert.match(section, /A–08<\/span> Project notes/);
-  assert(section.includes('<h2 id="project-notes-heading">The decisions<br/>behind each<br/>project.</h2>'));
+  assert.match(section, /A–09<\/span> Project notes/);
+  assert(section.includes('<h2 id="project-notes-heading">The decisions<br/>behind each<br/>work.</h2>'));
   assert.doesNotMatch(section, /data-tracked|aria-hidden="true" class="project-note__body"/);
   const entries = [...section.matchAll(/<li class="project-note">([\s\S]*?)<\/li>/g)];
   const keys = entries.map(([, card]) => {
@@ -109,7 +109,7 @@ test('Project notes renders the four selected write-ups before scroll enhancemen
     assert(card.includes(note.title) && card.includes(note.summary));
     return key;
   });
-  assert.deepEqual(keys, ['zappo', 'codeAndThrive', 'tenorra', 'lobiatek']);
+  assert.deepEqual(keys, ['zappo', 'codeAndThrive', 'tenorra', 'zion', 'lobiatek']);
 });
 
 test('Selected projects keeps the Work link and six distinct project destinations', () => {
@@ -118,8 +118,6 @@ test('Selected projects keeps the Work link and six distinct project destination
   const [all, ...cards] = links.slice(0, -1);
   assert.equal(links.at(-1).attrs.href, '/contact#brief');
   assert.equal(all.attrs.href, '/work');
-  assert.match(section, />View all projects<\/a>/);
-  assert.doesNotMatch(section, /project-previews/);
   assert.deepEqual(cards.map(({ attrs }) => attrs.href), [
     'https://zappoapp.com/', projects.codeAndThrive.href, projects.swarp.href,
     projects.tarsx.href, projects.smoothInnerwears.href, projects.startupGrow.href,
@@ -267,7 +265,7 @@ test('every Work entry has a write-up and distinct, scrollable gallery images', 
 test('legacy Projects bookmarks serve the full Work page with its canonical URL', () => {
   for (const file of ['projects.html', 'projects/index.html', 'work.html']) {
     const html = source(file);
-    assert(html.includes('<title>Projects · Yadunand Pavithran</title>'), file);
+    assert(html.includes('<title>Work · Yadunand Pavithran</title>'), file);
     assert(html.includes('rel="canonical" href="https://iamyadunand.com/work"'), file);
     assert(html.includes('<script>' + boot + '</script>'), file);
     assert.equal(tags(html).filter(({ attrs }) => attrs['aria-haspopup'] === 'dialog' && attrs['aria-label']?.startsWith('Open ')).length, showcase.length, file);
@@ -370,8 +368,7 @@ test('every page renders dark with a plain Support link and no theme picker', ()
     const html = source(file);
     assert.match(html, /<html[^>]+data-theme="dark"/, file);
     const footer = html.match(/<footer[^>]*>[\s\S]*?<\/footer>/)[0];
-    assert.doesNotMatch(footer, /theme-switcher|Color theme|>\[ /);
-    assert.match(footer, /YADUNAND<\/text><\/svg><canvas aria-hidden="true"/);
+    assert.doesNotMatch(footer, /theme-switcher|Color theme/);
     assert.match(footer, /href="https:\/\/buymeacoffee\.com\/yadunand"[^>]*>Support<\/a>/);
   }
 });

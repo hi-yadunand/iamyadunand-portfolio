@@ -7,6 +7,7 @@
 .workflow__track {
   position: relative;
   isolation: isolate;
+  background: linear-gradient(#0e0e0e, #241b16 30% 70%, #080808);
 }
 
 .workflow__stage {
@@ -83,7 +84,7 @@
   .workflow__step { width: min(85%, 22rem); gap: 1rem; }
   .workflow__step > div {
     padding: 1rem;
-    background: #0e0e0ed9;
+    background: #110e0bd9;
     backdrop-filter: blur(10px);
   }
   .workflow__steps { gap: 34svh; padding-block: 57svh 20svh; }

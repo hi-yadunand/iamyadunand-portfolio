@@ -115,7 +115,7 @@ export default function HomePage() {
                 <div className={about.bio}>
                   <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
                   <a href="/work" className={`btn ${about.work}`}>
-                    <ButtonLabel>Explore my projects</ButtonLabel>
+                    <ButtonLabel>Explore my work</ButtonLabel>
                   </a>
                 </div>
               </div>
@@ -175,6 +175,17 @@ export default function HomePage() {
             </div>
           </section>
         </div>
+        <section id="all-projects" className="project-index" aria-labelledby="all-projects-title">
+          <div className="project-index__content">
+            <div className="shell">
+              <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 pt-3">
+                <span className="text-signal" aria-hidden="true">A–08</span>
+                <span>All projects</span>
+              </Reveal>
+            </div>
+            <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
+          </div>
+        </section>
         <Workflow />
         <section data-record-parallax="" className="py-16 text-paper md:py-24" aria-labelledby="record-title">
           <div className="shell">
@@ -184,7 +195,7 @@ export default function HomePage() {
                   Building ideas into digital experiences.
                 </BlurReveal>
                 <p className="label record-grid__caption">
-                  <span className="text-signal">A–07</span>
+                  <span className="text-signal">A–06</span>
                   <span>The record</span>
                 </p>
               </div>
@@ -204,17 +215,6 @@ export default function HomePage() {
           </div>
         </section>
         <ProjectNotes />
-        <section id="all-projects" className="project-index" aria-labelledby="all-projects-title">
-          <div className="project-index__content">
-            <div className="shell">
-              <Reveal as="h2" id="all-projects-title" delay={0.1} className="label flex items-baseline gap-4 pt-3">
-                <span className="text-signal" aria-hidden="true">A–09</span>
-                <span>All projects</span>
-              </Reveal>
-            </div>
-            <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
-          </div>
-        </section>
       </main>
     </SiteFrame>
   );

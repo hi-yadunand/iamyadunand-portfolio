@@ -13,7 +13,7 @@ export function Workflow() {
     <section aria-labelledby="workflow-title" className="workflow">
       <div className="shell">
         <p className="label flex gap-4 pt-3">
-          <span className="text-signal">A–06</span>
+          <span className="text-signal">A–07</span>
           <span>How I work</span>
         </p>
         <h2 id="workflow-title" className="display mt-10 text-display-xl md:mt-16">
