@@ -708,10 +708,9 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 
-  // Apple-style text: titles and key lines fade out (rise, blur) as they leave
-  // the top of the screen, and plain [data-fade-text] lines also fade in.
-  // Both are scrubbed, so scrolling back plays them in reverse.
-  const fadeTexts = document.querySelectorAll('[data-title-reveal], [data-fade-text]');
+  // Apple-style titles: they fade out (rise, blur) as they leave the top of the
+  // screen, scrubbed so scrolling back plays it in reverse. Only titles animate.
+  const fadeTexts = document.querySelectorAll("[data-title-reveal]");
   if (fadeTexts.length) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
@@ -735,13 +734,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
                 end: "bottom top", scrub: .35,
               },
         });
-        const fade = text.getAttribute("data-fade-text");
-        if (fade !== null && fade !== "exit") {
-          gsap.fromTo(text, { "--text-enter": 0 }, {
-            "--text-enter": 1, ease: "none",
-            scrollTrigger: { trigger: text, start: "top 95%", end: "top 70%", scrub: .35 },
-          });
-        }
       }
     });
     signal.addEventListener("abort", () => media.revert(), { once: true });

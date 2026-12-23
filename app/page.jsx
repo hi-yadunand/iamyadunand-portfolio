@@ -93,7 +93,7 @@ export default function HomePage() {
               </div>
               <ScrollCompanion />
               <div className="helix-hero__footer shell">
-                <p data-fade-text="exit">Creating experiences through code.</p>
+                <p>Creating experiences through code.</p>
               </div>
             </div>
           </section>
@@ -113,7 +113,7 @@ export default function HomePage() {
               </div>
               <div className={about.panels}>
                 <p className={about.label} id="about-label">About me</p>
-                <div className={about.bio} data-fade-text="">
+                <div className={about.bio}>
                   <p>I’m Yadunand Pavithran, a designer and developer based in India. I build websites and apps, from the first sketches to the code behind each interaction. Away from the screen, I build robots and fly drones.</p>
                   <a href="/projects" className={`btn ${about.work}`}>
                     <ButtonLabel>Explore my projects</ButtonLabel>
@@ -187,7 +187,7 @@ export default function HomePage() {
                           <span className="display text-display-md code-thrive-highlight__name group-data-active:translate-x-3">{title}</span>
                           <span aria-hidden="true" className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                         </a>
-                        <p data-fade-text="" className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden">{description}</p>
+                        <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden">{description}</p>
                         <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
                           <img src={src} alt={alt} width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
                         </div>

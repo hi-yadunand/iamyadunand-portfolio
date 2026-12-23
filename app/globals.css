@@ -90,21 +90,16 @@
   line-height: var(--leading-title);
 }
 
-/* Apple-style text fade. GSAP scrubs --text-enter (0 → 1 as a line arrives)
-   and --text-exit (0 → 1 as it leaves the top); titles rise in per word and
-   only use the exit. Without motion both stay at rest, fully visible. */
+/* Apple-style title fade. GSAP scrubs --text-exit (0 → 1) as a title leaves
+   the top of the screen; titles rise in per word on their own. Without motion
+   it stays at rest, fully visible. Body text never animates on scroll. */
 @media (prefers-reduced-motion: no-preference) {
-  html.motion :is([data-title-reveal], [data-fade-text]) {
+  html.motion [data-title-reveal] {
     --text-shift: clamp(1rem, 2.2vw, 2rem);
-    opacity: calc(var(--text-enter, 1) - var(--text-exit, 0));
-    translate: 0 calc((1 - var(--text-enter, 1)) * var(--text-shift) - var(--text-exit, 0) * var(--text-shift));
-    filter: blur(calc((1 - var(--text-enter, 1) + var(--text-exit, 0)) * 6px));
+    opacity: calc(1 - var(--text-exit, 0));
+    translate: 0 calc(var(--text-exit, 0) * var(--text-shift) * -1);
+    filter: blur(calc(var(--text-exit, 0) * 6px));
     will-change: opacity, translate, filter;
-  }
-
-  /* "exit" lines are on screen at load (like the hero line) and only fade out. */
-  html.motion [data-fade-text]:not([data-fade-text="exit"]) {
-    --text-enter: 0;
   }
 }
 

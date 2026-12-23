@@ -14,7 +14,7 @@ export function FooterCallToAction({ projectsHref }) {
   return (
     <section className="portfolio-cta" data-footer-backdrop="" aria-labelledby="footer-cta-title">
       <div className="portfolio-cta__scene">
-        <p className="label text-signal" data-fade-text="">Have an idea?</p>
+        <p className="label text-signal">Have an idea?</p>
         <TitleReveal id="footer-cta-title" className="display">{"Let's create\nwhat's next."}</TitleReveal>
         <div className="portfolio-cta__links">
           <a href="/contact#brief" className="portfolio-cta__link">

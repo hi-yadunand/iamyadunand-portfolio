@@ -26,7 +26,7 @@ export default function ContactPage() {
               {"— Let’s start\na project."}
             </TitleReveal>
             <Reveal>
-              <p className="contact-intro__description" data-fade-text="">Have an idea, a question, or a project in mind? Tell me what you’re thinking. I’d love to hear about it and work out how I can help.</p>
+              <p className="contact-intro__description">Have an idea, a question, or a project in mind? Tell me what you’re thinking. I’d love to hear about it and work out how I can help.</p>
               <div className="contact-intro__person">
                 <img className="contact-intro__portrait" src="/images/profile/iamyadunandhero.webp" alt="Yadunand Pavithran" width="160" height="160" decoding="async" />
                 <div className="contact-intro__email">
