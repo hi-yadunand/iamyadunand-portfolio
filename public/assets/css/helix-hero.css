@@ -20,8 +20,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0E0E0E;
-  color: #E4E4E4;
+  background: var(--color-page);
+  color: var(--color-ink);
 }
 
 .helix-hero__stage::before {
@@ -70,14 +70,21 @@
   pointer-events: none;
 }
 
-[data-theme="dark"] .helix-hero__stage {
+[data-theme] .helix-hero__stage {
   --helix-wave-color: var(--color-signal);
   /* Keep the glow underneath the waves after the first WebGL frame. */
   background: linear-gradient(var(--color-page) 65%, var(--helix-wave-color));
 }
 
-[data-theme="dark"] .helix-hero__stage::before {
+[data-theme] .helix-hero__stage::before {
   content: none;
+}
+
+/* Light: the same toned-down waves, darkening the paper instead of lifting the black. */
+[data-theme="light"] .helix-hero__waves {
+  filter: grayscale(1) contrast(1.9);
+  mix-blend-mode: multiply;
+  opacity: .14;
 }
 
 [data-theme="dark"] .helix-hero__waves {
@@ -200,4 +207,41 @@
     align-items: end;
     font-size: .875rem;
   }
+}
+
+/* "[SCROLL DOWN]" pointer companion over the hero, until the showreel plays. */
+.scroll-companion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(-999px, -999px, 0);
+  /* White under a difference blend inverts against anything: light over the
+     dark page, dark over the big title letters and over the light theme. */
+  mix-blend-mode: difference;
+}
+
+.scroll-companion__label {
+  display: block;
+  color: #fff;
+  font: 400 clamp(.6875rem, .72vw, .8125rem)/1 var(--font-mono, var(--font-sans));
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  scale: .92;
+  filter: blur(3px);
+  transition: opacity .35s ease, scale .5s cubic-bezier(.22, 1, .36, 1), filter .35s ease;
+}
+
+.scroll-companion[data-visible] .scroll-companion__label {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+
+@media not ((any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)) {
+  .scroll-companion { display: none; }
 }

@@ -1,5 +1,7 @@
-/* The background color shifts from near-black to burnt orange on scroll. */
+/* The background color shifts from near-black to burnt orange on scroll.
+   It stays dark-based in both themes, like the footer. */
 .project-notes {
+  --color-page: #0E0E0E;
   --notes-orange: #803506;
   --gutter: clamp(1rem, 1.32vw, 2rem);
   --gap: clamp(7px, .66vw, 16px);
@@ -27,9 +29,9 @@
 
 #project-notes-heading {
   font: inherit;
-  font-size: clamp(2.5rem, 3.16vw, 5rem);
-  line-height: .99;
-  letter-spacing: -.01em;
+  font-size: clamp(2.75rem, 5.8vw, 9rem);
+  line-height: .9;
+  letter-spacing: -.045em;
 }
 
 .project-notes__label {

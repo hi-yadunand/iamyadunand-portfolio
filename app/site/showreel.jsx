@@ -193,7 +193,7 @@ export function Showreel() {
   }, []);
 
   return (
-    <div ref={frameRef} className={about.showreel}>
+    <div ref={frameRef} className={about.showreel} data-showreel="">
       <div className={about.viewport} data-showreel-viewport="">
         <video ref={videoRef} aria-label="Yadunand Pavithran’s project showreel"
           muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" poster={POSTER}

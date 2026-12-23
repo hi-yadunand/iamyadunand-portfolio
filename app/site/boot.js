@@ -11,6 +11,10 @@ export const boot = String.raw`(function () {
         }
       } catch (e) {}
       var h = document.documentElement;
+      // Saved colour theme; dark unless the visitor picked light.
+      try {
+        if (localStorage.getItem("yadunand-theme") === "light") h.setAttribute("data-theme", "light");
+      } catch (e) {}
       var hasMotion = matchMedia("(prefers-reduced-motion: no-preference)").matches;
       if (hasMotion) h.classList.add("motion");
       try {

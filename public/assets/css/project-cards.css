@@ -2,8 +2,8 @@
   position: relative;
   z-index: 1;
   overflow-x: clip;
-  background: #0e0e0e;
-  color: #fff;
+  background: var(--color-page);
+  color: var(--color-ink);
   --color-signal: #ff693f;
 }
 
@@ -19,8 +19,8 @@
 }
 
 .selected-projects__header h2 {
-  font: 400 5.2vw/1.2 var(--font-sans);
-  letter-spacing: .01em;
+  font: 400 clamp(3rem, 9.5vw, 13rem)/.88 var(--font-sans);
+  letter-spacing: -.045em;
 }
 
 .selected-projects__header a,
@@ -213,7 +213,7 @@
 @media (max-width: 1023px) {
   .selected-projects { padding: max(6rem, 11.7vh) 4.1vw 11.7vh; }
   .selected-projects__header { margin-bottom: 8.56vh; }
-  .selected-projects__header h2 { font-size: 6.25vw; }
+  .selected-projects__header h2 { font-size: 11vw; }
   .selected-projects__header a { font-size: 1.95vw; }
 
   .selected-projects__grid {
@@ -242,7 +242,7 @@
 
 @media (max-width: 639px) {
   .selected-projects { padding: max(6rem, 6.86vh) 5.97vw 6.86vh; }
-  .selected-projects__header h2 { font-size: 7.96vw; }
+  .selected-projects__header h2 { font-size: 13vw; }
   .selected-projects__header a { font-size: 3.48vw; }
   .selected-projects__grid { display: flex; flex-direction: column; }
   .project-card { width: 100%; row-gap: 0; --frame: 1.26; }

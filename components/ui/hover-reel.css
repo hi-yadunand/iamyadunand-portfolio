@@ -16,8 +16,8 @@
   --reel-ease: cubic-bezier(.16, 1, .3, 1);
   background: var(--color-page);
   color: var(--color-ink);
-  font: 400 calc(5.4 * var(--reel-unit))/1 var(--font-sans);
-  letter-spacing: normal;
+  font: 400 calc(7.4 * var(--reel-unit))/.95 var(--font-sans);
+  letter-spacing: -.045em;
   isolation: isolate;
 }
 
@@ -25,7 +25,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: calc(7.6 * var(--reel-unit));
+  min-height: calc(9.2 * var(--reel-unit));
   color: inherit;
 }
 
@@ -99,10 +99,10 @@
     --reel-unit: calc(100vw / 74);
     --title-width: 100%;
     padding-inline: calc(2 * var(--reel-unit));
-    font-size: calc(3.8 * var(--reel-unit));
+    font-size: calc(5.6 * var(--reel-unit));
   }
 
-  .hover-reel__row { min-height: max(44px, 5.3 * var(--reel-unit)); }
+  .hover-reel__row { min-height: max(44px, 7 * var(--reel-unit)); }
   .hover-reel__title { text-align: left; }
 }
 

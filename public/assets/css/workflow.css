@@ -26,8 +26,9 @@
 
 .workflow__intro h2 {
   margin-top: 1.25rem;
-  font-size: clamp(2.2rem, 3.65vw, 5rem);
-  line-height: 1.05;
+  font-size: clamp(2.75rem, 6vw, 9rem);
+  line-height: .9;
+  letter-spacing: -.045em;
 }
 
 .workflow__intro h2 span { display: inline-block; }
@@ -68,8 +69,8 @@
   align-items: flex-start;
   width: 31%;
   gap: 1.2vw;
-  color: #faf8f5;
-  text-shadow: 0 1px 12px #080808;
+  color: var(--color-ink);
+  text-shadow: 0 1px 12px var(--color-page);
 }
 
 .workflow__step:nth-child(odd) { justify-self: end; }
@@ -83,7 +84,7 @@
   margin-top: 1rem;
   font-size: clamp(1rem, 1.25vw, 1.7rem);
   line-height: 1.32;
-  color: #e4dbd4;
+  color: color-mix(in srgb, var(--color-ink) 82%, var(--color-signal));
 }
 
 .workflow__marker {
@@ -93,8 +94,8 @@
   width: clamp(2.5rem, 4.5vw, 5rem);
   aspect-ratio: 1;
   padding: .45em;
-  border: 1px solid #fff9;
-  background: #ffffff17 content-box;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 60%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent) content-box;
   backdrop-filter: blur(10px);
   font-size: clamp(.85rem, 1vw, 1.25rem);
   font-variant-numeric: tabular-nums;
@@ -106,7 +107,7 @@
   .workflow__step { width: min(85%, 22rem); gap: 1rem; }
   .workflow__step > div {
     padding: 1rem;
-    background: #0e0e0ed9;
+    background: color-mix(in srgb, var(--color-page) 85%, transparent);
     backdrop-filter: blur(10px);
   }
   .workflow__steps { gap: 34svh; padding-bottom: 20svh; }

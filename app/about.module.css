@@ -142,7 +142,8 @@
   max-width: 100%;
   padding-inline: 4vw;
   text-align: center;
-  font: 400 min(7.4vw, 8rem)/1.1 var(--font-sans);
+  font: 400 min(9vw, 11rem)/1 var(--font-sans);
+  letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
 
@@ -174,7 +175,7 @@
 .work { margin-top: 1.25rem; }
 
 @media (min-width: 1100px) {
-  .title { font-size: min(7.4vw, 15svh); }
+  .title { font-size: min(9vw, 19svh); }
 
   .panels {
     width: min(69.5vw, 90rem);

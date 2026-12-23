@@ -6,6 +6,7 @@ import Reveal from "../components/Reveal";
 import { TitleReveal } from "@/components/ui/title-reveal";
 import { SiteFrame } from "./site/site-frame";
 import { Showreel } from "./site/showreel";
+import { ScrollCompanion } from "@/components/ui/scroll-companion";
 import { projectPreviews } from "./work/showcase";
 import { Workflow } from "./site/workflow";
 import { ProjectNotes } from "./site/project-notes";
@@ -91,6 +92,7 @@ export default function HomePage() {
                   </span>
                 </h1>
               </div>
+              <ScrollCompanion />
               <div className="helix-hero__footer shell">
                 <p>Creating experiences through code.</p>
                 <span className="helix-hero__hint" aria-hidden="true">Scroll to explore <span className="icon-slot"><Icon icon={ArrowDown02Icon} size={18} /></span></span>

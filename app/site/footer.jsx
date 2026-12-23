@@ -1,6 +1,7 @@
+import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { TitleReveal } from "@/components/ui/title-reveal";
 import { GithubIcon, LinkedinIcon, NewTwitterIcon } from "@hugeicons/core-free-icons";
-import Icon from "../../components/Icon";
 import { ButtonLabel } from "./button-label";
 
 export const socials = [
@@ -32,48 +33,37 @@ export function FooterCallToAction({ projectsHref }) {
 
 export function PortfolioFooter() {
   return (
-    <footer data-profile-footer="">
-      <div className="portfolio-footer__content">
-        <div className="portfolio-footer__columns">
-          <nav aria-label="Footer">
-            <h2>Menu</h2>
-            <a href="/projects">Projects</a>
-            <a href="/services">Services</a>
-            <a href="/#about">About me</a>
-            <a href="/contact">Contact</a>
-          </nav>
-          <div>
-            <h2>Based in</h2>
-            <p>India</p>
-          </div>
-          <div>
-            <h2>Contact</h2>
-            <a href="mailto:yadunandpavithran05@gmail.com">yadunandpavithran05@gmail.com</a>
-            <a href="/contact#brief">Start a project</a>
-          </div>
-          <div>
-            <h2>Socials</h2>
-            <div className="portfolio-footer__socials">
-              {socials.map(({ label, href, icon }) => (
-                <a key={href} href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
-                  <Icon icon={icon} size={20} strokeWidth={1.8} />
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-        <a href="/" className="portfolio-footer__wordmark" aria-label="Yadunand Pavithran, home">
-          <svg viewBox="0 0 1000 152" aria-hidden="true">
-            <text y="140" fontSize="188" letterSpacing="-9" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="currentColor">YADUNAND</text>
-          </svg>
-          <canvas aria-hidden="true" />
-        </a>
-        <div className="portfolio-footer__legal">
-          <a href="/privacy">Privacy Policy</a>
-          <a href="https://buymeacoffee.com/yadunand" target="_blank" rel="noopener noreferrer">Support</a>
-          <p>© {new Date().getFullYear()} Yadunand Pavithran. All rights reserved.</p>
-        </div>
-      </div>
-    </footer>
+    <HalftoneWordmarkFooter
+      wordmark="YADUNAND"
+      label="Yadunand Pavithran"
+      meta="©2026 · India"
+      columns={[
+        { title: "Menu", links: [
+          { label: "Projects", href: "/projects" },
+          { label: "Services", href: "/services" },
+          { label: "About", href: "/#about" },
+          { label: "Contact", href: "/contact" },
+        ] },
+        { title: "Connect", links: [
+          { label: "Start a project", href: "/contact#brief" },
+          { label: "Privacy", href: "/privacy" },
+          { label: "Support", href: "https://buymeacoffee.com/yadunand" },
+        ] },
+        { title: "Contact", links: [
+          { label: "yadunandpavithran05@gmail.com", href: "mailto:yadunandpavithran05@gmail.com" },
+          { label: "GitHub", href: "https://github.com/hi-yadunand" },
+          { label: "LinkedIn", href: "https://www.linkedin.com/in/yadunand-pavithran/" },
+        ] },
+      ]}
+      palette={{ background: "var(--footer-bg)", ink: "var(--footer-ink)", warm: "var(--footer-warm)" }}
+      beam="var(--footer-beam)"
+      crop={0}
+      fontFamily='"PP Neue Montreal", ui-sans-serif, system-ui, sans-serif'
+      fontWeight={800}
+      monoFamily='"PP Neue Montreal", ui-sans-serif, system-ui, sans-serif'
+      height="clamp(600px, 92svh, 1100px)"
+      backToTop
+      actions={<ThemeToggle />}
+    />
   );
 }

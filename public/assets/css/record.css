@@ -10,6 +10,13 @@
   --color-line-light: var(--color-line);
 }
 
+/* The record paints its type in "paper"; on the light theme that is near-black. */
+[data-theme="light"] [data-record-parallax] {
+  --color-ink: var(--color-page);
+  --color-paper: #0E0E0E;
+  --color-line-light: var(--color-line);
+}
+
 .record-grid {
   --record-cell-padding: clamp(0.875rem, 1.7vw, 1.875rem);
   --record-cell-line: var(--color-line-light);
@@ -37,8 +44,9 @@
 
 .record-grid__title {
   max-inline-size: 16ch;
-  font-size: clamp(2rem, 4.4vw, 5rem);
-  line-height: 1;
+  font-size: clamp(2.5rem, 5.8vw, 7.5rem);
+  line-height: .92;
+  letter-spacing: -.045em;
   text-wrap: balance;
 }
 
@@ -50,10 +58,13 @@
 }
 
 .record-grid__value {
-  font-size: clamp(2.75rem, 11.5vw, 7rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 550;
-  line-height: 0.9;
+  font-family: var(--font-sans);
+  font-size: clamp(3.5rem, 16vw, 9rem);
+  /* Proportional figures: the tabular set reads as monospace at this size. */
+  font-variant-numeric: proportional-nums;
+  font-weight: 400;
+  letter-spacing: -.06em;
+  line-height: 0.82;
   white-space: nowrap;
 }
 
@@ -98,7 +109,7 @@
   }
 
   .record-grid__value {
-    font-size: clamp(5.5rem, 8.6vw, 10rem);
+    font-size: clamp(6rem, 11vw, 14rem);
   }
 }
 

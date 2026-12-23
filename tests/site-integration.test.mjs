@@ -371,15 +371,15 @@ test('each clean route has a static directory index, legacy alias, and canonical
   assert(existsSync(path.join(root, '.nojekyll')));
 });
 
-test('every page renders dark with a plain Support link and no theme picker', () => {
+test('every page renders dark by default with a plain Support link and a footer theme switch', () => {
   for (const file of htmlFiles) {
     const html = source(file);
     assert.match(html, /<html[^>]+data-theme="dark"/, file);
     const footer = html.match(/<footer[^>]*>[\s\S]*?<\/footer>/)[0];
-    assert.doesNotMatch(footer, /theme-switcher|Color theme|>\[ /);
-    assert.deepEqual([...footer.matchAll(/<h2>(.*?)<\/h2>/g)].map(match => match[1]), ['Menu', 'Based in', 'Contact', 'Socials']);
-    assert.match(footer, /YADUNAND<\/text><\/svg><canvas aria-hidden="true"/);
-    assert.match(footer, /href="https:\/\/buymeacoffee\.com\/yadunand"[^>]*>Support<\/a>/);
+    assert.match(footer, /class="theme-toggle"[^>]*aria-label="Switch to light theme"/);
+    assert.match(footer, /yadunand/i);
+    assert.match(footer, /buymeacoffee\.com\/yadunand/);
+    assert.match(footer, />Support</);
   }
 });
 

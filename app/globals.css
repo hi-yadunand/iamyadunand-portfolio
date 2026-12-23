@@ -19,7 +19,7 @@
   font-display: swap;
 }
 
-:root[data-theme="dark"] {
+:root {
   --font-mono: var(--font-sans);
   --font-sans: "PP Neue Montreal", ui-sans-serif, system-ui, sans-serif;
   --color-signal: #D73F1B;
@@ -29,8 +29,14 @@
   --corner-panel: 0.75rem;
   --corner-page: 1rem;
   --corner-section: clamp(var(--corner-panel), 2vw, 1.5rem);
+  /* Big-typography display scale (overrides the base stylesheet). */
+  --text-display-lg: clamp(3rem, 7.4vw, 9.5rem);
+  --text-display-xl: clamp(3.5rem, 10.5vw, 14rem);
   /* Media frames follow their own column, even in mixed-width grids. */
   --corner-media: clamp(var(--corner-control), var(--corner-thumbnail) + 1cqi, var(--corner-page));
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
   --color-page: #0E0E0E;
   --color-paper: #212120;
@@ -38,6 +44,23 @@
   --color-graphite: #b7b5af;
   --color-line: #ffffff29;
   --color-line-light: #11111130;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-page: #E4E4E4;
+  --color-paper: #F2F2F0;
+  --color-ink: #0E0E0E;
+  --color-graphite: #5c5a55;
+  --color-line: #0e0e0e1f;
+  --color-line-light: #0e0e0e24;
+}
+
+/* Colours ease across a theme switch instead of snapping. */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {

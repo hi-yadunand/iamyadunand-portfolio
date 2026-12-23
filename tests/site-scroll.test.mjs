@@ -878,17 +878,17 @@ test('early entry helper only fades intentional arrivals and never strands a dir
   }
 });
 
-test('the head leaves the server-rendered dark theme alone on every route', () => {
+test('the head applies a saved light theme before paint and stays dark otherwise', () => {
   for (const path of ['/', '/projects', '/services', '/contact', '/privacy']) {
-    const f = fixture({ url: 'https://portfolio.test' + path });
-    f.root.setAttribute('data-theme', 'dark');
-    let accessed = false;
-    f.context.localStorage = { getItem() { accessed = true; return 'light'; } };
-    f.context.matchMedia = () => ({ matches: true });
-    vm.runInContext(boot, f.context);
-    assert.equal(f.root.getAttribute('data-theme'), 'dark', path);
-    assert.equal(accessed, false, path);
-    assert(f.root.hasAttribute('class:motion'));
+    for (const [saved, expected] of [['light', 'light'], ['dark', 'dark'], [null, 'dark']]) {
+      const f = fixture({ url: 'https://portfolio.test' + path });
+      f.root.setAttribute('data-theme', 'dark');
+      f.context.localStorage = { getItem: key => (key === 'yadunand-theme' ? saved : null) };
+      f.context.matchMedia = () => ({ matches: true });
+      vm.runInContext(boot, f.context);
+      assert.equal(f.root.getAttribute('data-theme'), expected, path + ' ' + saved);
+      assert(f.root.hasAttribute('class:motion'));
+    }
   }
 });
 
