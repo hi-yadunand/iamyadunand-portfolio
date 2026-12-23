@@ -21,7 +21,6 @@
   position: absolute;
   left: 5.55vw;
   bottom: 13svh;
-  text-shadow: 0 1px 12px var(--color-page);
 }
 
 .workflow__intro h2 {
@@ -70,7 +69,6 @@ font-size: var(--type-title);
   width: 31%;
   gap: 1.2vw;
   color: var(--color-ink);
-  text-shadow: 0 1px 12px var(--color-page);
 }
 
 .workflow__step:nth-child(odd) { justify-self: end; }
