@@ -34,7 +34,7 @@ export const pageMetadata = {
   },
   "privacy": {
     "title": "Privacy · Yadunand Pavithran",
-    "description": "How iamyadunand.com handles your data: contact messages, Google Analytics with consent, cookies and your rights.",
+    "description": "How iamyadunand.com handles your data: contact messages, Google Analytics and PostHog with consent, cookies and your rights.",
     "alternates": {
       "canonical": "https://iamyadunand.com/privacy"
     }

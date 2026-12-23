@@ -44,7 +44,7 @@ export function ConsentBanner() {
       aria-describedby="consent-text"
     >
       <p id="consent-text" className="consent__text">
-        This site uses cookies to understand how it’s used. <a href="/privacy#cookies">Privacy Policy</a>
+        This site uses cookies for analytics, session recordings and error tracking. <a href="/privacy#cookies">Privacy Policy</a>
       </p>
       <div className="consent__actions">
         <button type="button" className="consent__button" onClick={() => choose(false)}>Decline</button>
