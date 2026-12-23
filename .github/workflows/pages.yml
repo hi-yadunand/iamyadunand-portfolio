@@ -24,6 +24,10 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm run build
+        env:
+          # Public PostHog project token (it ships in the browser bundle anyway).
+          NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: phc_zjxZMFFS9qaGCut4u6Uq5nLtU7ihwhvWY8xCKLhXiGbg
+          NEXT_PUBLIC_POSTHOG_HOST: https://eu.i.posthog.com
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

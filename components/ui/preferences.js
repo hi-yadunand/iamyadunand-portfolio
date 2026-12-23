@@ -1,3 +1,5 @@
+import { startPostHog, stopPostHog } from "./posthog.js";
+
 // First-party preference cookies shared by the theme switch and the analytics consent banner.
 export const THEME_COOKIE = "yadunand-theme";
 export const CONSENT_COOKIE = "yadunand-consent";
@@ -15,12 +17,14 @@ export function writeCookie(name, value, maxAge = YEAR) {
   document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=/; SameSite=Lax${secure}`;
 }
 
-/** Sends a Consent Mode v2 update to Google Tag Manager and remembers the choice. */
+/** Sends a Consent Mode v2 update to Google Tag Manager, opts PostHog in or out, and remembers the choice. */
 export function saveConsent(granted) {
   const state = granted ? "granted" : "denied";
   writeCookie(CONSENT_COOKIE, state, granted ? YEAR : YEAR / 2);
   gtag("consent", "update", { analytics_storage: state });
   window.dataLayer.push({ event: "consent_update", analytics_consent: state });
+  if (granted) startPostHog();
+  else stopPostHog();
   if (!granted) clearAnalyticsCookies();
 }
 

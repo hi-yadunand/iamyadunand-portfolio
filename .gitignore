@@ -10,3 +10,6 @@
 /freebuff-sites-build/
 /.open-next/
 /.wrangler/
+
+# Local environment (PostHog keys)
+.env*.local
