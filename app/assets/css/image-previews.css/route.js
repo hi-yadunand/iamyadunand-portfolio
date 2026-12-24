@@ -2,6 +2,7 @@ import { readdir } from "node:fs/promises";
 import { join, sep } from "node:path";
 import sharp from "sharp";
 import { showcase } from "../../../work/showcase.js";
+import { media } from "../../../site/media.js";
 
 export const dynamic = "force-static";
 
@@ -18,7 +19,7 @@ export async function GET() {
       .blur(0.8)
       .webp({ quality: 45 })
       .toBuffer();
-    const src = `/images/${file.split(sep).join("/")}`;
+    const src = media(`/images/${file.split(sep).join("/")}`);
     const image = `img[src=${JSON.stringify(src)}]`;
     const url = `url(data:image/webp;base64,${preview.toString("base64")})`;
     // A transparent image would expose a second copy behind its edges before hydration.
@@ -29,7 +30,7 @@ export async function GET() {
     return `${placeholder}\n[data-project-preview]:has(>${image}){--glass-art:${url}}`;
   }));
   // Leave room for the gallery's more specific background-size: contain rules.
-  const layout = 'img[src^="/images/"]:where(:not([data-image-ready])){background-position:center;background-size:cover;background-repeat:no-repeat}';
+  const layout = `img[src^=${JSON.stringify(media("/images/"))}]:where(:not([data-image-ready])){background-position:center;background-size:cover;background-repeat:no-repeat}`;
   return new Response([layout, ...rules].join("\n"), {
     headers: { "Content-Type": "text/css; charset=utf-8" },
   });

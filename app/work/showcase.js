@@ -1,17 +1,18 @@
 import { projects } from "../site/projects.js";
+import { media } from "../site/media.js";
 
 const details = {
   swarp: {
     imageSize: { width: 1440, height: 960 },
     summary: "I built Swarp’s photography portfolio around a sequence of black-and-white fashion portraits. The headline sits over the opening shot, and a showreel adds motion between stills. On mobile, I kept the portrait full screen with a single orange button to explore the work.",
     gallery: [
-      { src: "/images/showcase/swarp-profile.webp", alt: "Black-and-white portrait in profile", width: 1920, height: 1080 },
-      { src: "/images/showcase/swarp-studio.webp", alt: "Studio portrait of two models in side light", width: 1920, height: 1080 },
+      { src: media("/images/showcase/swarp-profile.webp"), alt: "Black-and-white portrait in profile", width: 1920, height: 1080 },
+      { src: media("/images/showcase/swarp-studio.webp"), alt: "Studio portrait of two models in side light", width: 1920, height: 1080 },
     ],
   },
   zappo: {
     imageSize: { width: 1600, height: 862 },
-    image: "/images/projects/zappoapp.webp",
+    image: media("/images/projects/zappoapp.webp"),
     alt: "Zappo venue search with sport and city filters",
     galleryAlt: "Two phone screens showing Zappo’s venue listings and a football pitch booking",
     summary: "Zappo helps people find a place to play and someone to play with. Players can search by sport and location, compare nearby venues and book an available time. If they’re short a teammate, they can join an open match instead.",
@@ -24,7 +25,7 @@ const details = {
     imageSize: { width: 1600, height: 862 },
     summary: "I built Startup Grow’s site for founders planning their first launch. The project pages show examples of the studio’s websites, branding and marketing work. From there, founders can pick a service and send the team a brief.",
     gallery: [
-      { src: "/images/showcase/startup-grow.webp", alt: "Startup Grow project index featuring website development", width: 1440, height: 960 },
+      { src: media("/images/showcase/startup-grow.webp"), alt: "Startup Grow project index featuring website development", width: 1440, height: 960 },
     ],
   },
   lobiatek: {
@@ -35,8 +36,8 @@ const details = {
     imageSize: { width: 1600, height: 862 },
     summary: "I paired each of Code and Thrive’s studio services with a client project. Someone looking for an app developer, for example, can follow the Zappo case study from the original booking problem through to the screens players use to find a game.",
     gallery: [
-      { src: "/images/code-thrive/digital-products.webp", alt: "Product dashboard and mobile interface from the studio’s digital products page", width: 1200, height: 800 },
-      { src: "/images/code-thrive/brand-design.webp", alt: "Business cards, stationery and packaging from the brand design page", width: 1200, height: 800 },
+      { src: media("/images/code-thrive/digital-products.webp"), alt: "Product dashboard and mobile interface from the studio’s digital products page", width: 1200, height: 800 },
+      { src: media("/images/code-thrive/brand-design.webp"), alt: "Business cards, stationery and packaging from the brand design page", width: 1200, height: 800 },
     ],
   },
   zion: {
@@ -47,7 +48,7 @@ const details = {
     imageSize: { width: 1440, height: 960 },
     summary: "I designed the Smooth Innerwears catalogue for retailers deciding which styles to stock. Large photographs sit alongside links to each collection. On smaller screens, retailers can browse the range and contact the brand about a product without leaving the catalogue.",
     gallery: [
-      { src: "/images/showcase/smooth-innerwears.webp", alt: "Product photograph from the pink Smooth Innerwears campaign", width: 1690, height: 931 },
+      { src: media("/images/showcase/smooth-innerwears.webp"), alt: "Product photograph from the pink Smooth Innerwears campaign", width: 1690, height: 931 },
     ],
   },
   tenorra: {
@@ -62,7 +63,7 @@ const details = {
     linkLabel: "Site source",
     summary: "TARSX is a robotics experiment built around a Raspberry Pi. I paired custom hardware with Python and conversational AI to explore how a physical robot can respond in conversation. The project site documents the build, from mechanical observations and custom parts to code.",
     gallery: [
-      { src: "/images/showcase/tarsx-build-log.webp", alt: "TARSX build log with navigation for mechanical notes, parts and code", width: 1440, height: 900 },
+      { src: media("/images/showcase/tarsx-build-log.webp"), alt: "TARSX build log with navigation for mechanical notes, parts and code", width: 1440, height: 900 },
     ],
   },
   a1FinishPainting: {

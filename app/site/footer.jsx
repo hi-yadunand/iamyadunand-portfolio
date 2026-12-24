@@ -3,6 +3,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { TitleReveal } from "@/components/ui/title-reveal";
 import { GithubIcon, LinkedinIcon, NewTwitterIcon } from "@hugeicons/core-free-icons";
 import { ButtonLabel } from "./button-label";
+import { media } from "./media";
 
 export const socials = [
   { label: "GitHub", icon: GithubIcon, href: "https://github.com/hi-yadunand" },
@@ -18,11 +19,11 @@ export function FooterCallToAction({ projectsHref }) {
         <TitleReveal id="footer-cta-title" className="display">{"Let's create\nwhat's next."}</TitleReveal>
         <div className="portfolio-cta__links">
           <a href="/contact#brief" className="portfolio-cta__link">
-            <img src="/images/illustrations/letscode.webp" alt="" width="3000" height="1816" loading="lazy" decoding="async" />
+            <img src={media("/images/illustrations/letscode.webp")} alt="" width="3000" height="1816" loading="lazy" decoding="async" />
             <span className="btn btn-solid"><ButtonLabel>Start a conversation</ButtonLabel></span>
           </a>
           <a href={projectsHref} className="portfolio-cta__link">
-            <img src="/images/mockups/zappo.webp" alt="" width="2400" height="1800" loading="lazy" decoding="async" />
+            <img src={media("/images/mockups/zappo.webp")} alt="" width="2400" height="1800" loading="lazy" decoding="async" />
             <span className="btn btn-work"><ButtonLabel>Explore my projects</ButtonLabel></span>
           </a>
         </div>

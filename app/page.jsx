@@ -16,6 +16,7 @@ import { pageMetadata } from "./site/metadata";
 import { HoverReel } from "../components/ui/hover-reel";
 import { projects, projectSlug } from "./site/projects";
 import about from "./about.module.css";
+import { media } from "./site/media";
 
 export const metadata = pageMetadata.home;
 
@@ -32,35 +33,35 @@ const studioServices = [
     title: "Websites",
     description: "Responsive websites and e-commerce experiences designed to turn visits into enquiries.",
     href: "https://codeandthrive.studio/services/website-development",
-    src: "/images/code-thrive/websites.webp",
+    src: media("/images/code-thrive/websites.webp"),
     alt: "Code and Thrive website development illustration with a laptop and website design",
   },
   {
     title: "Digital Products",
     description: "Web apps, dashboards and mobile experiences built around the way people work.",
     href: "https://codeandthrive.studio/services/web-application-development",
-    src: "/images/code-thrive/digital-products.webp",
+    src: media("/images/code-thrive/digital-products.webp"),
     alt: "Code and Thrive web application illustration with product interfaces and dashboards",
   },
   {
     title: "Brand & Design",
     description: "Brand strategy, visual identity and interfaces that make every touchpoint feel connected.",
     href: "https://codeandthrive.studio/services/brand-positioning",
-    src: "/images/code-thrive/brand-design.webp",
+    src: media("/images/code-thrive/brand-design.webp"),
     alt: "Code and Thrive brand strategy, identity and guidelines illustration",
   },
   {
     title: "Digital Marketing",
     description: "Creative campaigns, paid media and content that connect brands with the right audiences.",
     href: "https://codeandthrive.studio/services/digital-marketing",
-    src: "/images/code-thrive/digital-marketing.webp",
+    src: media("/images/code-thrive/digital-marketing.webp"),
     alt: "Code and Thrive digital marketing illustration with campaign and growth analytics",
   },
   {
     title: "Growth & SEO",
     description: "Search visibility, landing pages and conversion improvements that help businesses grow.",
     href: "https://codeandthrive.studio/services/lead-generation",
-    src: "/images/code-thrive/growth-seo.webp",
+    src: media("/images/code-thrive/growth-seo.webp"),
     alt: "Code and Thrive lead generation and business growth illustration",
   },
 ];
@@ -78,13 +79,13 @@ export default function HomePage() {
       <main>
         <div>
           <section className="helix-hero" data-helix-hero="" data-nav-intro="" aria-labelledby="home-title">
-            <div className="helix-hero__stage">
+            <div className="helix-hero__stage" style={{ "--hero-wave": `url(${media("/images/hero-wave.webp")})` }}>
               <canvas className="helix-hero__waves" aria-hidden="true" />
               <div className="helix-hero__intro">
                 <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
                   <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">
                     <TitleReveal as="span" entrance>Hey, I’m</TitleReveal>
-                    <img className="helix-hero__portrait" src="/images/profile/iamyadunandhero.webp" alt="" width="1537" height="1023" fetchPriority="high" decoding="async" />
+                    <img className="helix-hero__portrait" src={media("/images/profile/iamyadunandhero.webp")} alt="" width="1537" height="1023" fetchPriority="high" decoding="async" />
                   </span>
                   <span className="helix-hero__line helix-hero__line--name" aria-hidden="true">
                     <TitleReveal as="span" entrance delay={0.14}>Yadunand</TitleReveal>
@@ -141,7 +142,7 @@ export default function HomePage() {
               </div>
               {recordStats.map(({ label, value, prefix, suffix, icon, image }) => (
                 <div key={label} className="record-grid__stat">
-                  <img className="record-grid__image" src={`/images/stats/${image}.webp`} alt="" width="960" height="1200" loading="lazy" decoding="async" />
+                  <img className="record-grid__image" src={media(`/images/stats/${image}.webp`)} alt="" width="960" height="1200" loading="lazy" decoding="async" />
                   <p className="display record-grid__value" aria-hidden="true">
                     {prefix}<span data-count={value}>{value}</span>{suffix}
                   </p>

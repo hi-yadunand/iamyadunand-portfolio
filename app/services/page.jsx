@@ -5,6 +5,7 @@ import { TitleReveal } from "@/components/ui/title-reveal";
 import { SiteFrame } from "../site/site-frame";
 import { PageIntro } from "../site/page-intro";
 import { pageMetadata } from "../site/metadata";
+import { media } from "../site/media";
 
 export const metadata = pageMetadata.services;
 
@@ -19,7 +20,7 @@ export default function ServicesPage() {
         >
           <div data-clip="" className="relative aspect-[4/3] overflow-hidden bg-ink/5 md:aspect-[21/9]">
             <div data-parallax="8" className="absolute inset-0">
-              <img src="/images/illustrations/letscode.webp" sizes="100vw" alt="Person working at a laptop under purple lighting" width="3000" height="1816" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
+              <img src={media("/images/illustrations/letscode.webp")} sizes="100vw" alt="Person working at a laptop under purple lighting" width="3000" height="1816" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
             </div>
           </div>
         </PageIntro>
@@ -181,13 +182,13 @@ export default function ServicesPage() {
                     </div>
                     <div className="stack relative flex-1 overflow-hidden bg-ink/5">
                       <div data-process-img="" data-active="" className="absolute inset-0">
-                        <img src="/images/workflow/discover.webp" sizes="33vw" alt="Original discovery study with connected research notes and an orange focal point" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
+                        <img src={media("/images/workflow/discover.webp")} sizes="33vw" alt="Original discovery study with connected research notes and an orange focal point" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                       </div>
                       <div data-process-img="" className="absolute inset-0">
-                        <img src="/images/workflow/develop.webp" sizes="33vw" alt="Original development study with interlocking modules and an orange connection" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
+                        <img src={media("/images/workflow/develop.webp")} sizes="33vw" alt="Original development study with interlocking modules and an orange connection" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                       </div>
                       <div data-process-img="" className="absolute inset-0">
-                        <img src="/images/workflow/refine.webp" sizes="33vw" alt="Original refinement study with a continuous orange feedback loop" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
+                        <img src={media("/images/workflow/refine.webp")} sizes="33vw" alt="Original refinement study with a continuous orange feedback loop" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                       </div>
                     </div>
                   </div>
@@ -198,7 +199,7 @@ export default function ServicesPage() {
                     <TitleReveal as="h3" className="display mt-3 text-display-md lg:mt-0">Discover &amp; plan</TitleReveal>
                     <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I start with your goals, audience, and existing product or website. Together we define the scope, priorities, and what the finished project needs to achieve.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
-                      <img src="/images/workflow/discover.webp" sizes="100vw" alt="Original discovery study with connected research notes and an orange focal point" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
+                      <img src={media("/images/workflow/discover.webp")} sizes="100vw" alt="Original discovery study with connected research notes and an orange focal point" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                     </div>
                   </li>
                   <li data-process-step="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
@@ -206,7 +207,7 @@ export default function ServicesPage() {
                     <TitleReveal as="h3" className="display mt-3 text-display-md lg:mt-0">Design &amp; develop</TitleReveal>
                     <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">Wireframes and prototypes shape the experience before I build responsive interfaces and connect the features your project needs. You can review progress as the work develops.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
-                      <img src="/images/workflow/develop.webp" sizes="100vw" alt="Original development study with interlocking modules and an orange connection" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
+                      <img src={media("/images/workflow/develop.webp")} sizes="100vw" alt="Original development study with interlocking modules and an orange connection" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                     </div>
                   </li>
                   <li data-process-step="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
@@ -214,7 +215,7 @@ export default function ServicesPage() {
                     <TitleReveal as="h3" className="display mt-3 text-display-md lg:mt-0">Deploy &amp; refine</TitleReveal>
                     <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I test the experience across screen sizes, prepare it for launch, and refine the details based on feedback. SEO foundations and a clear handover help you keep moving after launch.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
-                      <img src="/images/workflow/refine.webp" sizes="100vw" alt="Original refinement study with a continuous orange feedback loop" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
+                      <img src={media("/images/workflow/refine.webp")} sizes="100vw" alt="Original refinement study with a continuous orange feedback loop" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                     </div>
                   </li>
                 </ol>

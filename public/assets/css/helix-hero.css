@@ -30,7 +30,8 @@
   inset: 0;
   /* Match the opening shader frame during startup and without WebGL. */
   background:
-    url("/images/hero-wave.webp") center / 100% 100% no-repeat,
+    /* --hero-wave is set from the page so it follows the media host (R2 or /public). */
+    var(--hero-wave, url("/images/hero-wave.webp")) center / 100% 100% no-repeat,
     linear-gradient(var(--color-page) 65%, var(--helix-wave-color) 80%);
   background-blend-mode: screen;
   pointer-events: none;

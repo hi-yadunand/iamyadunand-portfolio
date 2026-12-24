@@ -8,7 +8,7 @@ import styles from "./privacy.module.css";
 
 export const metadata = pageMetadata.privacy;
 
-const UPDATED = "23 December 2026";
+const UPDATED = "24 December 2026";
 const EMAIL = "yadunandpavithran05@gmail.com";
 
 const cookies = [
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
             </ul>
             <p>Google Analytics does not log or store IP addresses. PostHog uses your IP address to work out your approximate location. None of this is used to identify you by name.</p>
             <h3>Hosting</h3>
-            <p>This site is hosted on GitHub Pages. GitHub may log the IP address of visitors to keep its service secure. I do not have access to these logs and do not use IP addresses for tracking.</p>
+            <p>This site is hosted on GitHub Pages, and its images and videos are stored on Cloudflare R2. Every visit passes through Cloudflare, which delivers the site and protects it from attacks. GitHub and Cloudflare may log visitors’ IP addresses and browser details to keep their services secure and working. I do not use these logs to track you.</p>
           </Section>
 
           <Section number="02" id="purpose" title="How I use it">
@@ -108,8 +108,9 @@ export default function PrivacyPage() {
               <li><strong>Service providers</strong> that help run this site and my work:
                 Google for email (Gmail) and analytics (Tag Manager and Analytics),
                 PostHog for analytics, session recordings and error tracking,
-                and GitHub for hosting (GitHub Pages).
-                See the <a href="https://policies.google.com/privacy" rel="external noopener" target="_blank">Google Privacy Policy</a>, the <a href="https://posthog.com/privacy" rel="external noopener" target="_blank">PostHog Privacy Policy</a> and the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="external noopener" target="_blank">GitHub Privacy Statement</a>.</li>
+                GitHub for hosting (GitHub Pages),
+                and Cloudflare for delivering the site and storing its images and videos (Cloudflare R2).
+                See the <a href="https://policies.google.com/privacy" rel="external noopener" target="_blank">Google Privacy Policy</a>, the <a href="https://posthog.com/privacy" rel="external noopener" target="_blank">PostHog Privacy Policy</a> the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="external noopener" target="_blank">GitHub Privacy Statement</a> and the <a href="https://www.cloudflare.com/privacypolicy/" rel="external noopener" target="_blank">Cloudflare Privacy Policy</a>.</li>
               <li><strong>Authorities</strong>: only where the law requires it.</li>
             </ul>
             <p>Links to other websites, such as project and social profiles, are covered by those websites’ own privacy policies.</p>
@@ -161,7 +162,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section number="09" id="countries" title="Other countries">
-            <p>I’m based in India, but my service providers process data in other countries. PostHog stores this site’s analytics on its EU servers, in Germany. Google and GitHub may process data in other countries, including the United States. They protect it with their own safeguards, such as Standard Contractual Clauses.</p>
+            <p>I’m based in India, but my service providers process data in other countries. PostHog stores this site’s analytics on its EU servers, in Germany. Google, GitHub and Cloudflare may process data in other countries, including the United States. They protect it with their own safeguards, such as Standard Contractual Clauses.</p>
           </Section>
 
           <Section number="10" id="changes" title="Changes">

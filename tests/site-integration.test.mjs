@@ -91,12 +91,17 @@ test('project alternates come from their own galleries and exclude the initial i
   }
 });
 
-test('the showreel offers an MP4 source and poster', () => {
+test('the showreel offers MP4 sources (portrait on phones) and a poster', () => {
   const video = source('index.html').match(/<video[^>]*>[\s\S]*?<\/video>/)[0];
   assert.doesNotMatch(video, /\scontrols\b/i);
   for (const attribute of ['muted', 'loop', 'playsinline']) assert(video.toLowerCase().includes(attribute));
   assert.match(video, /poster="[^"]+\.webp"/);
-  assert.deepEqual(tags(video).filter(t => t.tag === 'source').map(t => t.attrs.type), ['video/mp4']);
+  const sources = tags(video).filter(t => t.tag === 'source');
+  assert.deepEqual(sources.map(t => t.attrs.type), ['video/mp4', 'video/mp4']);
+  // The portrait cut comes first and only matches phones; everyone else falls through to the landscape reel.
+  assert.match(sources[0].attrs.src, /mobile\.mp4$/);
+  assert.equal(sources[0].attrs.media, '(max-width: 767px)');
+  assert.equal(sources[1].attrs.media, undefined);
 });
 
 test('Project notes renders the four selected write-ups before scroll enhancement', () => {

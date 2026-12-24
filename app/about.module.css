@@ -62,6 +62,12 @@
   .viewport { width: 69.4%; }
 }
 
+/* Phones play the portrait cut of the reel, so the frame and its tiles turn portrait too. */
+@media (max-width: 767px) {
+  .viewport { aspect-ratio: 4 / 5; }
+  .tile { background-image: var(--showreel-poster-mobile); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* The script scrubs these paused animations with a smoothed scroll progress. */
   [data-scroll-video] .viewport {

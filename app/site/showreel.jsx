@@ -2,8 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import about from "../about.module.css";
+import { media } from "./media";
 
-const POSTER = "/images/projects/showreel.webp";
+const POSTER = media("/images/projects/showreel.webp");
+// Phones get a portrait (4:5) cut of the reel and a matching poster for the tiles.
+const MOBILE_POSTER = media("/images/projects/showreel-mobile.webp");
+const MOBILE_QUERY = "(max-width: 767px)";
 const COLS = 7;
 const ROWS = 4;
 // The same few pieces the reference site pulls in from outside the frame.
@@ -190,9 +194,10 @@ export function Showreel() {
         <video ref={videoRef} aria-label="Yadunand Pavithran’s project showreel"
           muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" poster={POSTER}
           width="1920" height="1080">
-          <source src="/videos/yadunand-showreel.mp4" type="video/mp4" />
+          <source src={media("/videos/yadunand-showreel-mobile.mp4")} type="video/mp4" media={MOBILE_QUERY} />
+          <source src={media("/videos/yadunand-showreel.mp4")} type="video/mp4" />
         </video>
-        <span className={about.tiles} style={{ "--showreel-poster": `url(${POSTER})` }} aria-hidden="true">
+        <span className={about.tiles} style={{ "--showreel-poster": `url(${POSTER})`, "--showreel-poster-mobile": `url(${MOBILE_POSTER})` }} aria-hidden="true">
           {TILES.map(({ index, style }) => (
             <span key={index} className={`${about.tile} ${CORNERS[index] || ""}`} style={style} />
           ))}

@@ -1,6 +1,7 @@
 import { ButtonLabel } from "./button-label";
 import { socials } from "./footer";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { media } from "./media";
 
 const links = [
   { page: "home", href: "/", label: "Home" },
@@ -13,7 +14,7 @@ function NavBar({ expanded = false }) {
   return (
     <div className="nav-bar">
       <a href="/" className="nav-brand" aria-label="Yadunand Pavithran, home">
-        <img src="/images/profile/navbar-portrait.webp" width="32" height="32" alt="" />
+        <img src={media("/images/profile/navbar-portrait.webp")} width="32" height="32" alt="" />
         <span>Yadunand Pavithran</span>
       </a>
       <button className={expanded ? "menu-close" : "nav-toggle"} type="button" data-menu-toggle=""
@@ -45,11 +46,11 @@ export function SiteHeader({ page }) {
             </nav>
             <div className="menu-preview">
               <a className="menu-profile" href="/#about">
-                <img src="/images/profile/menu-portrait.webp" width="960" height="540" alt="" />
+                <img src={media("/images/profile/menu-portrait.webp")} width="960" height="540" alt="" />
                 <span>About me ↗</span>
               </a>
               {links.map(link => (
-                <img key={link.page} src={`/images/menu-previews/${link.preview ?? link.page}.webp`} width="960" height="540"
+                <img key={link.page} src={media(`/images/menu-previews/${link.preview ?? link.page}.webp`)} width="960" height="540"
                   loading="lazy" alt="" />
               ))}
             </div>
