@@ -1,5 +1,5 @@
 import Reveal from "../../components/Reveal";
-import { TitleReveal } from "@/components/ui/title-reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { CookieSettingsButton } from "@/components/ui/consent-banner";
 import { SiteFrame } from "../site/site-frame";
 import { PageIntro } from "../site/page-intro";
@@ -24,7 +24,7 @@ function Section({ number, id, title, children }) {
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <div className={styles.lead}>
         <Reveal className="label"><span className="text-signal">{number}</span></Reveal>
-        <TitleReveal as="h2" id={`${id}-title`} className={`display ${styles.heading}`}>{title}</TitleReveal>
+        <BlurReveal as="h2" id={`${id}-title`} className={`display ${styles.heading}`} inView>{title}</BlurReveal>
       </div>
       <div className={styles.copy}>{children}</div>
     </section>

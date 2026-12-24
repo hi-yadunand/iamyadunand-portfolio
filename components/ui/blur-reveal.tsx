@@ -25,6 +25,7 @@ export interface BlurRevealProps {
   once?: boolean;
   letterSpacing?: string | number;
   waitForPreloader?: boolean;
+  emphasis?: string;
 }
 
 export function BlurReveal({
@@ -44,6 +45,7 @@ export function BlurReveal({
   once = true,
   letterSpacing,
   waitForPreloader = false,
+  emphasis,
 }: BlurRevealProps) {
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
   const Segment = scrollDriven ? "span" : motion.span;
@@ -144,9 +146,12 @@ export function BlurReveal({
           {lines.map((words, lineIndex) => (
             <Fragment key={lineIndex}>
               {lineIndex > 0 && <br aria-hidden="true" />}
-              {words.map((word, wordIndex) => (
+              {words.map((word, wordIndex) => {
+                const Word = word === emphasis ? "em" : Fragment;
+                return (
                 <Fragment key={wordIndex}>
                   <span className={scrollDriven ? styles.word : "inline-block whitespace-nowrap"} aria-hidden="true">
+                    <Word>
                     {Array.from(word, (char, charIndex) => {
                       const style: React.CSSProperties & { "--blur-reveal-start"?: number } = {
                         marginRight: letterSpacing,
@@ -163,6 +168,7 @@ export function BlurReveal({
                         </Segment>
                       );
                     })}
+                    </Word>
                     {!scrollDriven && wordIndex < words.length - 1 && (
                       <motion.span variants={itemVariants} className={segmentClassName}>
                         &nbsp;
@@ -171,7 +177,8 @@ export function BlurReveal({
                   </span>
                   {scrollDriven && wordIndex < words.length - 1 && " "}
                 </Fragment>
-              ))}
+                );
+              })}
             </Fragment>
           ))}
         </MotionTag>

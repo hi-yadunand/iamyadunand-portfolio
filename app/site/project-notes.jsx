@@ -1,4 +1,4 @@
-import { TitleReveal } from "@/components/ui/title-reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { ArrowDown } from "lucide-react";
 import { showcase } from "../work/showcase";
 import { projects } from "./projects";
@@ -15,7 +15,7 @@ export function ProjectNotes() {
     <section className="project-notes" aria-labelledby="project-notes-heading">
       <div className="project-notes__stage">
         <div className="project-notes__progress" aria-hidden="true" />
-        <TitleReveal id="project-notes-heading">{"The decisions\nbehind each\nproject."}</TitleReveal>
+        <BlurReveal as="h2" id="project-notes-heading" inView>{"The decisions\nbehind each\nproject."}</BlurReveal>
         <div className="project-notes__column">
           <p className="project-notes__label">
             <span>A–09</span> Project notes <ArrowDown aria-hidden="true" />

@@ -108,7 +108,8 @@ test('Project notes renders the four selected write-ups before scroll enhancemen
   const section = source('index.html').match(/<section class="project-notes"[\s\S]*?<\/section>/)[0];
   assert.match(section, /A–09<\/span> Project notes/);
   const heading = section.match(/<h2 id="project-notes-heading"[^>]*>(.*?)<\/h2>/)[1];
-  assert.equal(heading.replaceAll('<br/>', ' ').replace(/<[^>]*>/g, ''), 'The decisions behind each project.');
+  // BlurReveal keeps the readable heading in a screen-reader span beside its per-letter animation.
+  assert.equal(heading.match(/<span class="sr-only">(.*?)<\/span>/)[1], 'The decisions behind each project.');
   assert.doesNotMatch(section, /data-tracked|aria-hidden="true" class="project-note__body"/);
   const entries = [...section.matchAll(/<li class="project-note">([\s\S]*?)<\/li>/g)];
   const keys = entries.map(([, card]) => {

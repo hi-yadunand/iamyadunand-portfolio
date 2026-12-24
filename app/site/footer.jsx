@@ -1,6 +1,6 @@
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { TitleReveal } from "@/components/ui/title-reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { GithubIcon, LinkedinIcon, NewTwitterIcon } from "@hugeicons/core-free-icons";
 import { ButtonLabel } from "./button-label";
 import { media } from "./media";
@@ -16,7 +16,7 @@ export function FooterCallToAction({ projectsHref }) {
     <section className="portfolio-cta" data-footer-backdrop="" aria-labelledby="footer-cta-title">
       <div className="portfolio-cta__scene">
         <p className="label text-signal">Have an idea?</p>
-        <TitleReveal id="footer-cta-title" className="display">{"Let's create\nwhat's next."}</TitleReveal>
+        <BlurReveal as="h2" id="footer-cta-title" className="display" inView>{"Let's create\nwhat's next."}</BlurReveal>
         <div className="portfolio-cta__links">
           <a href="/contact#brief" className="portfolio-cta__link">
             <img src={media("/images/illustrations/letscode.webp")} alt="" width="3000" height="1816" loading="lazy" decoding="async" />

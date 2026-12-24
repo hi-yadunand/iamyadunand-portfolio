@@ -90,19 +90,6 @@
   line-height: var(--leading-title);
 }
 
-/* Apple-style title fade. GSAP scrubs --text-exit (0 → 1) as a title leaves
-   the top of the screen; titles rise in per word on their own. Without motion
-   it stays at rest, fully visible. Body text never animates on scroll. */
-@media (prefers-reduced-motion: no-preference) {
-  html.motion [data-title-reveal] {
-    --text-shift: clamp(1rem, 2.2vw, 2rem);
-    opacity: calc(1 - var(--text-exit, 0));
-    translate: 0 calc(var(--text-exit, 0) * var(--text-shift) * -1);
-    filter: blur(calc(var(--text-exit, 0) * 6px));
-    will-change: opacity, translate, filter;
-  }
-}
-
 /* Colours ease across a theme switch instead of snapping. */
 html[data-theme-switching] *,
 html[data-theme-switching] *::before,

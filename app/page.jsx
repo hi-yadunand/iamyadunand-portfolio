@@ -3,7 +3,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
-import { TitleReveal } from "@/components/ui/title-reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "./site/site-frame";
 import { Showreel } from "./site/showreel";
 import { ScrollCompanion } from "@/components/ui/scroll-companion";
@@ -84,11 +84,11 @@ export default function HomePage() {
               <div className="helix-hero__intro">
                 <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
                   <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">
-                    <TitleReveal as="span" entrance>Hey, I’m</TitleReveal>
+                    <BlurReveal as="span" waitForPreloader>Hey, I’m</BlurReveal>
                     <img className="helix-hero__portrait" src={media("/images/profile/iamyadunandhero.webp")} alt="" width="1537" height="1023" fetchPriority="high" decoding="async" />
                   </span>
                   <span className="helix-hero__line helix-hero__line--name" aria-hidden="true">
-                    <TitleReveal as="span" entrance delay={0.14}>Yadunand</TitleReveal>
+                    <BlurReveal as="span" waitForPreloader delay={0.14}>Yadunand</BlurReveal>
                   </span>
                 </h1>
               </div>
@@ -108,9 +108,9 @@ export default function HomePage() {
             </div>
             <div id="about" className={about.story}>
               <div className={about.stage}>
-                <TitleReveal className={about.title} emphasis="experiences">
+                <BlurReveal as="h2" className={about.title} emphasis="experiences" inView>
                   {"I design and build\ndigital experiences"}
-                </TitleReveal>
+                </BlurReveal>
               </div>
               <div className={about.panels}>
                 <p className={about.label} id="about-label">About me</p>
@@ -132,9 +132,9 @@ export default function HomePage() {
           <div className="shell">
             <div className="record-grid">
               <div className="record-grid__intro">
-                <TitleReveal id="record-title" as="h2" className="display record-grid__title">
+                <BlurReveal id="record-title" as="h2" className="display record-grid__title" inView>
                   Building ideas into digital experiences.
-                </TitleReveal>
+                </BlurReveal>
                 <p className="label record-grid__caption">
                   <span className="text-signal">A–06</span>
                   <span>The record</span>
@@ -160,7 +160,7 @@ export default function HomePage() {
             <div className="shell">
               <h2 id="all-projects-title" className="label flex items-baseline gap-4 pt-3">
                 <span className="text-signal" aria-hidden="true">A–07</span>
-                <TitleReveal as="span">All projects</TitleReveal>
+                <BlurReveal as="span" inView>All projects</BlurReveal>
               </h2>
             </div>
             <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
@@ -177,9 +177,9 @@ export default function HomePage() {
               </Reveal>
               <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-7">
-                  <TitleReveal as="h2" id="code-thrive-highlight-title" className="display mb-10 text-display-lg md:mb-16">
+                  <BlurReveal as="h2" id="code-thrive-highlight-title" className="display mb-10 text-display-lg md:mb-16" inView>
                     {"One studio.\nFive ways to build."}
-                  </TitleReveal>
+                  </BlurReveal>
                   <ul className="border-b border-line">
                     {studioServices.map(({ title, description, href, src, alt }, index) => (
                       <li key={href} data-swap-row="" data-active={index === 0 ? "" : undefined} className="group border-t border-line py-4 md:py-6">

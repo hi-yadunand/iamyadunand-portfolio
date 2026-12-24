@@ -1,4 +1,4 @@
-import { TitleReveal } from "@/components/ui/title-reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { RobotConcept } from "./robot-concept";
 import { projects, projectSlug } from "./projects";
 
@@ -53,7 +53,7 @@ function ProjectCard({ project, layout, description, href = project.href }) {
         <span>{project.year}</span>
       </div>
       <div className="project-card__caption">
-        <TitleReveal as="h3" id={`title-${slug}`}>{project.title}</TitleReveal>
+        <BlurReveal as="h3" id={`title-${slug}`} inView>{project.title}</BlurReveal>
         <p>{description}</p>
         <span className="project-card__view" aria-hidden="true">View project</span>
       </div>
@@ -66,16 +66,16 @@ export function SelectedProjects() {
     <section data-recent-work="" aria-labelledby="selected-projects-title">
       <div className="selected-projects">
         <div className="selected-projects__header">
-          <TitleReveal id="selected-projects-title">{"Selected\nprojects"}</TitleReveal>
+          <BlurReveal as="h2" id="selected-projects-title" inView>{"Selected\nprojects"}</BlurReveal>
           <a href="/projects">View all projects</a>
         </div>
         <div className="selected-projects__grid">
           {selected.map(card => <ProjectCard key={card.project.href} {...card} />)}
         </div>
         <div className="project-statement">
-          <TitleReveal as="p" className="project-statement__headline">
+          <BlurReveal as="p" className="project-statement__headline" inView>
             A player wants to find a free court. A photographer wants you to stop at one frame.
-          </TitleReveal>
+          </BlurReveal>
           <div className="project-statement__details">
             <p>On Zappo, I put the search first. On Swarp, I gave the opening photograph the whole screen. I start each project by asking what deserves that space.</p>
             <a href="/contact#brief">Let’s talk</a>

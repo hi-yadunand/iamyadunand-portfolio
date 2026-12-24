@@ -9,19 +9,6 @@ const SCROLL_TO_MOTION = {
 };
 const TRANSITION_EASE = "cubic-bezier(0.42, 0, 0.42, 1)";
 
-function documentTop(element) {
-  let top = 0;
-  for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
-  return top;
-}
-
-function stickyAncestor(element) {
-  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (getComputedStyle(node).position === "sticky") return node;
-  }
-  return null;
-}
-
 export function anchorTarget(doc, hash) {
   if (!hash || hash === "#") return 0;
   let id;
@@ -690,56 +677,6 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () =>
       animateSectionJoin(gsap, recentWork, workflowSection, null));
-    signal.addEventListener("abort", () => media.revert(), { once: true });
-  }
-
-  const titles = document.querySelectorAll('[data-title-reveal="scroll"]');
-  if (titles.length) {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      for (const title of titles) {
-        // Full-screen project slides keep their captions at the bottom edge.
-        const slide = title.closest("[data-project-reel] > a");
-        gsap.fromTo(title, { "--title-progress": 0 }, {
-          "--title-progress": 1, ease: "none",
-          scrollTrigger: {
-            trigger: slide || title, start: slide ? "top 30%" : "top 96%",
-            end: slide ? "top top" : "top 68%", scrub: .25,
-          },
-        });
-      }
-    });
-    signal.addEventListener("abort", () => media.revert(), { once: true });
-  }
-
-  // Apple-style titles: they fade out (rise, blur) as they leave the top of the
-  // screen, scrubbed so scrolling back plays it in reverse. Only titles animate.
-  const fadeTexts = document.querySelectorAll("[data-title-reveal]");
-  if (fadeTexts.length) {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      for (const text of fadeTexts) {
-        // Inside a sticky stage the text never moves up on its own; fade it as
-        // the section that holds the stage scrolls away instead.
-        // Only a screen-sized sticky stage counts; a tall sticky section still
-        // scrolls its text past the top normally.
-        const sticky = stickyAncestor(text);
-        const pinned = sticky && sticky.offsetHeight <= window.innerHeight * 1.2;
-        const holder = pinned && (sticky.parentElement?.closest("section, [data-helix-hero]") || sticky.parentElement);
-        gsap.fromTo(text, { "--text-exit": 0 }, {
-          "--text-exit": 1, ease: "none",
-          scrollTrigger: holder
-            ? { trigger: holder, start: "bottom 95%", end: "bottom 40%", scrub: .35 }
-            : {
-                trigger: text,
-                // Fade once the line passes 22% from the top, but never before the
-                // first scroll: page titles already sit above that line at load.
-                start: () => Math.max(1, documentTop(text) - window.innerHeight * .22),
-                end: "bottom top", scrub: .35,
-              },
-        });
-      }
-    });
     signal.addEventListener("abort", () => media.revert(), { once: true });
   }
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
-import { TitleReveal } from "@/components/ui/title-reveal";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import { attachElasticScroll, atBottom } from "../site/elastic-scroll";
 import { ButtonLabel } from "../site/button-label";
 import { RobotConcept } from "../site/robot-concept";
@@ -139,7 +139,7 @@ function ProjectDetails({ index, origin, onClose }) {
             <dd>{[project.label, project.location, project.year].filter(Boolean).join(" · ")}</dd>
           </dl>
           <div className={styles.caption}>
-            <TitleReveal as="h2" id="project-title" entrance>{project.title}</TitleReveal>
+            <BlurReveal as="h2" id="project-title" waitForPreloader>{project.title}</BlurReveal>
             <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn">
               <ButtonLabel>{project.linkLabel ?? (project.href.includes("/case-studies/") ? "Case study" : "Visit site")}</ButtonLabel>
             </a>
@@ -232,10 +232,10 @@ export function ProjectShowcase() {
                 <img src={project.image} {...project.imageSize} alt="" loading={index === 0 ? "eager" : "lazy"} draggable="false" />
               </span>
               <span className={styles.caption}>
-                <TitleReveal as="span">{project.title}</TitleReveal>
-                <TitleReveal as="span">
+                <BlurReveal as="span" inView>{project.title}</BlurReveal>
+                <BlurReveal as="span" inView>
                   {String(index + 1).padStart(2, "0")}
-                </TitleReveal>
+                </BlurReveal>
               </span>
             </span>
             <span data-project-preview="" className={styles.art}>
