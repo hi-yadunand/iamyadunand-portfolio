@@ -6,7 +6,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type React from "react";
 import styles from "./blur-reveal.module.css";
 
-const segmentClassName = "inline-block motion-reduce:opacity-100! motion-reduce:filter-none! motion-reduce:transform-none!";
+const segmentClassName = "inline-block indent-0 motion-reduce:opacity-100! motion-reduce:filter-none! motion-reduce:transform-none!";
 
 export interface BlurRevealProps {
   children: string;
@@ -150,7 +150,7 @@ export function BlurReveal({
                 const Word = word === emphasis ? "em" : Fragment;
                 return (
                 <Fragment key={wordIndex}>
-                  <span className={scrollDriven ? styles.word : "inline-block whitespace-nowrap"} aria-hidden="true">
+                  <span className={scrollDriven ? styles.word : "inline-block whitespace-nowrap indent-0"} aria-hidden="true">
                     <Word>
                     {Array.from(word, (char, charIndex) => {
                       const style: React.CSSProperties & { "--blur-reveal-start"?: number } = {
