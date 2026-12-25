@@ -18,6 +18,7 @@ export function WorkflowCanvas() {
     let scene;
     let current = null;
     let last = 0;
+    let seconds = 0;
 
     function draw(now) {
       frame = null;
@@ -26,12 +27,14 @@ export function WorkflowCanvas() {
       const target = Math.max(0, Math.min(1, (innerHeight - top) / (innerHeight + height)));
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
+      seconds += dt;
       if (current === null || reduced.matches) current = target;
       else current += (target - current) * (1 - Math.exp(-dt / SCRUB));
       if (Math.abs(target - current) < 0.0005) current = target;
-      scene.render(current);
+      scene.render(current, seconds);
       canvas.dataset.ready = "";
-      if (current !== target && visible && !reduced.matches) frame = requestAnimationFrame(draw);
+      // The light keeps orbiting inside the glass for as long as it is on screen.
+      if (visible && !reduced.matches) frame = requestAnimationFrame(draw);
       else last = 0;
     }
 

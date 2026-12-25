@@ -173,6 +173,17 @@ so the wave follows the site's orange without tinting the white background.
 The renderer pauses offscreen and in hidden tabs, draws a still frame for
 reduced motion, and falls back to a CSS gradient without WebGL.
 
+## Workflow sphere
+
+The homepage workflow section renders a sphere that twists and folds as the
+page scrolls. Three.js draws its inside walls first, then a glass pass bends
+the view through both walls. Its light runs from ember through the site's
+signal orange to warm white. A light orbits the glass every 24 seconds, and a blurred copy
+of the result forms the halo. The light theme uses a smoky tint and a colored
+cast because light cannot glow on white. Rendering pauses offscreen, reduced
+motion hides the sphere, and a CSS gradient stands in without WebGL2. On small
+screens the steps sit on frosted glass so their text stays readable.
+
 ## Interaction feedback
 
 Buttons compress during a press and spring back on release. The homepage

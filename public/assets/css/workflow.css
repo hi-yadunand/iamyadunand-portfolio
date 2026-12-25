@@ -50,10 +50,11 @@ font-size: var(--type-title);
 
 .workflow__canvas:not([data-ready]) {
   border-radius: 50%;
-  scale: .63;
+  scale: .5;
   background:
-    repeating-radial-gradient(ellipse at 27% 22%, transparent 0 4px, #ffb58340 5px 6px),
-    radial-gradient(circle at 28% 20%, #ffd7b0, #e4551d 21%, #381708 54%, #100f0e 72%, #bc5124);
+    radial-gradient(circle at 50% 42%, #fff, #ffe2c4b3 5%, transparent 24%),
+    radial-gradient(circle at 50% 80%, transparent 63%, #6b1c08 65%, #e4551d 72%, #ff8f42 80%, #ffc794 90%, #fff0e0),
+    radial-gradient(circle, #26130de6 40%, #fa996ba6);
 }
 
 .workflow__steps {
@@ -123,6 +124,17 @@ font-size: var(--type-title);
   .workflow__intro { bottom: 8svh; }
   .workflow__step { width: min(85%, 22rem); gap: 1rem; }
   .workflow__steps { gap: 34svh; padding-bottom: 20svh; }
+  /* The copy crosses the sphere here, so frosted glass keeps it readable. */
+  .workflow__step > div {
+    padding: 1.25rem;
+    border-radius: var(--corner-panel);
+    background: color-mix(in srgb, var(--color-paper) 72%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -131,5 +143,6 @@ font-size: var(--type-title);
   .workflow__intro { position: static; }
   .workflow__steps { margin: 0; gap: 3rem; padding-block: 5rem; }
   .workflow__step { width: min(100%, 38rem); }
+  .workflow__step > div { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .workflow__step:nth-child(n) { justify-self: center; flex-direction: row; }
 }
