@@ -20,6 +20,11 @@
   box-shadow: 0 1rem 3rem #11111118;
 }
 
+.code-thrive-highlight__title { margin-bottom: var(--space-block); }
+
+/* Room for three lines, so swapping captions never moves the page. */
+.code-thrive-highlight__captions { min-height: calc(3em * var(--leading-body)); }
+
 .code-thrive-highlight__name {
   transition: translate var(--motion-medium) var(--motion-ease-out), opacity var(--motion-medium) var(--motion-ease-out);
 }
@@ -37,7 +42,6 @@
 }
 
 [data-code-thrive] {
-  padding-bottom: clamp(6rem, 12vw, 10rem);
   position: relative;
   z-index: 2;
   isolation: isolate;

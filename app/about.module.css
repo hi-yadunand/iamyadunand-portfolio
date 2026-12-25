@@ -1,6 +1,6 @@
 .section {
-  padding-top: clamp(7rem, 24svh, 18rem);
-  --about-gap: clamp(6rem, 10vw, 9rem);
+  padding-top: var(--space-section);
+  --about-gap: var(--space-section);
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -9,7 +9,7 @@
 .reel {
   display: grid;
   place-items: center;
-  padding-block: clamp(4rem, 10vw, 9rem) var(--about-gap);
+  padding-block: var(--space-block) var(--about-gap);
   overflow: clip;
 }
 
@@ -143,12 +143,12 @@
 
 .story {
   scroll-margin-top: var(--about-gap);
-  padding-bottom: clamp(5rem, 10vw, 10rem);
+  padding-bottom: var(--space-section);
 }
 
 .title {
   max-width: 100%;
-  padding-inline: 4vw;
+  padding-inline: var(--page-gutter);
   text-align: center;
   font: 400 var(--type-title)/var(--leading-title) var(--font-sans);
   letter-spacing: var(--tracking-title);
@@ -165,13 +165,13 @@
 .panels {
   position: relative;
   display: grid;
-  gap: 1.25rem;
-  width: min(90%, 42rem);
-  margin: clamp(3.5rem, 10vw, 8rem) auto 0;
+  gap: var(--space-tight);
+  width: min(100% - 2 * var(--page-gutter), 42rem);
+  margin: var(--space-block) auto 0;
 }
 
 .label {
-  font: italic 400 var(--type-subtitle)/1.1 var(--font-sans);
+  font: italic 400 var(--type-subtitle)/var(--leading-subtitle) var(--font-sans);
 }
 
 .bio {
@@ -180,13 +180,13 @@
   line-height: var(--leading-body);
 }
 
-.work { margin-top: 1.25rem; }
+.work { margin-top: var(--space-stack); }
 
 @media (min-width: 1100px) {
   .title { font-size: min(var(--type-title), 19svh); }
 
   .panels {
-    width: min(69.5vw, 90rem);
+    width: 69.5vw;
     grid-template-columns: 45.5fr 54fr;
     gap: .42vw;
     align-items: start;

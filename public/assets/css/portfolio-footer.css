@@ -17,7 +17,7 @@
 }
 
 main:has([data-project-reel]) + .portfolio-outro {
-  margin-top: clamp(7rem, 18svh, 14rem);
+  margin-top: var(--space-section);
 }
 
 [data-footer-backdrop] {
@@ -40,11 +40,11 @@ main:has([data-project-reel]) + .portfolio-outro {
   grid-template-rows: auto auto auto;
   text-align: center;
   /* Same rhythm as every other section, so the close of the page breathes. */
-  padding: var(--space-section) var(--footer-gutter);
+  padding: var(--space-section) var(--page-gutter);
 }
 
 .portfolio-cta h2 {
-  margin: clamp(.625rem, 2.5svh, 1.5rem) 0 clamp(2rem, 6svh, 5rem);
+  margin: var(--space-tight) 0 var(--space-block);
   font-size: var(--type-title);
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
@@ -53,8 +53,8 @@ main:has([data-project-reel]) + .portfolio-outro {
 .portfolio-cta__links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: clamp(16rem, 58svh, 44rem);
-  gap: var(--footer-gutter);
+  grid-auto-rows: max(16rem, 58svh);
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 64rem) and (orientation: portrait), (max-width: 29rem) {
@@ -100,11 +100,11 @@ main:has([data-project-reel]) + .portfolio-outro {
   overflow: clip;
   color: var(--footer-ink);
   background: var(--portfolio-footer-surface);
-  font: 400 clamp(.875rem, 1.06vw, 1.25rem)/1.35 var(--font-sans);
+  font: 400 var(--type-body)/var(--leading-body) var(--font-sans);
 }
 
 .portfolio-footer__content {
-  padding: clamp(4rem, 11svh, 9rem) 5.55vw 2.8rem;
+  padding: var(--space-block) var(--page-gutter) 2.8rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {

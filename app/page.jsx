@@ -163,7 +163,7 @@ export default function HomePage() {
                 <BlurReveal as="span" inView>All projects</BlurReveal>
               </h2>
             </div>
-            <HoverReel projects={projectIndex} className="mt-10 md:mt-16" />
+            <HoverReel projects={projectIndex} className="block-gap" />
           </div>
         </section>
         <div>
@@ -175,9 +175,9 @@ export default function HomePage() {
                   <span>Code and Thrive</span>
                 </p>
               </Reveal>
-              <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-6">
+              <div className="block-gap grid gap-10 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-7">
-                  <BlurReveal as="h2" id="code-thrive-highlight-title" className="display mb-10 text-display-lg md:mb-16" inView>
+                  <BlurReveal as="h2" id="code-thrive-highlight-title" className="display code-thrive-highlight__title text-display-lg" inView>
                     {"One studio.\nFive ways to build."}
                   </BlurReveal>
                   <ul className="border-b border-line">
@@ -188,7 +188,7 @@ export default function HomePage() {
                           <span className="display text-display-md code-thrive-highlight__name group-data-active:translate-x-3">{title}</span>
                           <span aria-hidden="true" className="size-4 opacity-0 transition-opacity group-data-active:opacity-100 icon-slot"><Icon icon={ArrowUpRight01Icon} size={18} /></span>
                         </a>
-                        <p className="mt-3 ml-[2.75rem] max-w-lg text-base leading-[1.35] tracking-[-0.01em] text-graphite lg:hidden">{description}</p>
+                        <p className="mt-3 ml-[2.75rem] type-body measure text-graphite lg:hidden">{description}</p>
                         <div className="code-thrive-highlight__frame relative mt-4 overflow-hidden lg:hidden">
                           <img src={src} alt={alt} width="1200" height="800" loading="lazy" decoding="async" className="code-thrive-highlight__image" />
                         </div>
@@ -205,9 +205,9 @@ export default function HomePage() {
                         </div>
                       ))}
                     </div>
-                    <div className="stack relative mt-4 min-h-24">
+                    <div className="stack code-thrive-highlight__captions type-body relative mt-4">
                       {studioServices.map(({ title, description }, index) => (
-                        <p key={title} data-swap-caption="" data-active={index === 0 ? "" : undefined} className="absolute inset-0 text-base leading-[1.35] tracking-[-0.01em] text-graphite">{description}</p>
+                        <p key={title} data-swap-caption="" data-active={index === 0 ? "" : undefined} className="absolute inset-0 text-graphite">{description}</p>
                       ))}
                     </div>
                   </div>

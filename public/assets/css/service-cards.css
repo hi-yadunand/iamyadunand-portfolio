@@ -7,13 +7,24 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
   clip-path: none !important;
 }
 
+.page-intro { padding-top: max(7.5rem, 18svh); }
+
+.process-numeral {
+  font-size: max(5rem, 9vw);
+  font-weight: var(--weight-regular);
+  letter-spacing: -.05em;
+  line-height: 1;
+}
+
+[data-accordion-btn] { padding-block: var(--space-tight); }
+
 [data-process] .stack,
 [data-process-step] > .overflow-hidden {
   border-radius: var(--corner-panel);
 }
 
 .service-cards {
-  --service-card-padding: clamp(0.875rem, 2vw, 1.75rem);
+  --service-card-padding: max(1rem, var(--grid-gap));
   --service-card-surface: #f7f7f7;
   --service-card-muted: #e9e9e9;
   display: grid;
@@ -54,8 +65,9 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
 
 .service-card__title {
   font-size: var(--type-subtitle);
-  font-weight: 600;
-  line-height: 1.05;
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-subtitle);
+  letter-spacing: var(--tracking-subtitle);
 }
 
 .service-card__toggle {
@@ -104,10 +116,10 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
 }
 
 .service-card__content p {
-  max-width: 72ch;
+  max-width: var(--measure-wide);
   color: var(--color-graphite);
   font-size: var(--type-body);
-  line-height: 1.45;
+  line-height: var(--leading-body);
 }
 
 .service-card__features {

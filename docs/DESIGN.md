@@ -257,3 +257,30 @@ The white “Let's create what's next.” panel follows the notes in normal flow
 Clicking a project name or focusing it with the keyboard moves to the
 middle of its reading interval. All notes appear in full when JavaScript
 is unavailable, reduced motion is enabled or the viewport is under 40rem tall.
+
+## Type and spacing system
+
+Font sizes, line heights, tracking, section spacing, gutters and grid gaps
+come from the custom properties at the top of `app/globals.css`. Phone values
+are the defaults. Tablet values start at 40rem and desktop values at 64rem.
+Change a token there before adding a one-off value to a section.
+
+The proportions are adapted from Produx Design. Its headings are moderate in
+size, and the scale comes from wide margins, long gaps and narrow text
+columns. Its fonts, assets and code are not used.
+
+| Role | Phone | Tablet | Desktop |
+| --- | --- | --- | --- |
+| Section title, `--type-title` | 10.2vw | 6.25vw | 5.13vw |
+| Heading, `--type-heading` | 7.96vw | 4.68vw | 3.3vw |
+| Subtitle, `--type-subtitle` | 5.97vw | 3vw | 2.2vw |
+| Body, `--type-body` | 4.1vw | 1.75vw | 1.11vw |
+| Page gutter, `--page-gutter` | 5.97vw | 4.1vw | 5.5vw |
+| Grid gap, `--grid-gap` | 3.48vw | 1.75vw | 1.67vw |
+| Section space, `--space-section` | 12svh | 15svh | 20svh |
+| Heading to content, `--space-block` | 5svh | 8svh | 10svh |
+
+Most values also have a minimum or maximum in rem. Produx sets titles at
+4.44vw to 5.13vw. The upper end is used here because PP Neue Montreal is
+narrower than its typeface. Only the regular weight is loaded, so size and
+spacing carry the hierarchy.

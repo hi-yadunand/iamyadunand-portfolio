@@ -25,7 +25,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: calc(var(--type-heading) * 1.35);
+  min-height: calc(var(--type-heading) * 1.5);
   color: inherit;
 }
 
@@ -98,10 +98,10 @@
   .hover-reel {
     --reel-unit: calc(100vw / 74);
     --title-width: 100%;
-    padding-inline: calc(2 * var(--reel-unit));
+    padding-inline: var(--page-gutter);
   }
 
-  .hover-reel__row { min-height: max(44px, var(--type-heading) * 1.35); }
+  .hover-reel__row { min-height: max(44px, var(--type-heading) * 1.5); }
   .hover-reel__title { text-align: left; }
 }
 

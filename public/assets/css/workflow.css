@@ -19,13 +19,13 @@
 
 .workflow__intro {
   position: absolute;
-  left: 5.55vw;
+  left: var(--page-gutter);
   bottom: 13svh;
 }
 
 .workflow__intro h2 {
-  margin-top: 1.25rem;
-font-size: var(--type-title);
+  margin-top: var(--space-stack);
+  font-size: var(--type-title);
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
 }
@@ -61,7 +61,7 @@ font-size: var(--type-title);
   position: relative;
   display: grid;
   gap: clamp(6rem, 32svh, 22rem);
-  padding: 3rem 5.55vw 35svh;
+  padding: 3rem var(--page-gutter) 35svh;
 }
 
 .workflow__step {
@@ -75,8 +75,8 @@ font-size: var(--type-title);
 .workflow__step:nth-child(odd) { justify-self: end; }
 .workflow__step:nth-child(even) { flex-direction: row-reverse; }
 .workflow__step h3 {
-  font: 400 var(--type-subtitle)/1.05 var(--font-sans);
-  letter-spacing: var(--tracking-title);
+  font: 400 var(--type-subtitle)/var(--leading-subtitle) var(--font-sans);
+  letter-spacing: var(--tracking-subtitle);
 }
 
 .workflow__step p {
@@ -139,8 +139,8 @@ font-size: var(--type-title);
 
 @media (prefers-reduced-motion: reduce) {
   .workflow__canvas { display: none; }
-  .workflow__stage { display: block; height: auto; padding-inline: 5.55vw; }
-  .workflow__intro { position: static; }
+  .workflow__stage { display: block; height: auto; padding-inline: var(--page-gutter); }
+  .workflow__intro { position: static; width: min(100%, 38rem); }
   .workflow__steps { margin: 0; gap: 3rem; padding-block: 5rem; }
   .workflow__step { width: min(100%, 38rem); }
   .workflow__step > div { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

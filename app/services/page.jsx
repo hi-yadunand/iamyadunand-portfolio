@@ -25,7 +25,7 @@ export default function ServicesPage() {
           </div>
         </PageIntro>
         <div>
-          <section data-section-slide="" className="mt-24 md:mt-40" aria-labelledby="services-title">
+          <section data-section-slide="" className="section-gap" aria-labelledby="services-title">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3">
                 <p className="flex gap-4">
@@ -33,7 +33,7 @@ export default function ServicesPage() {
                   <span id="services-title">Five services</span>
                 </p>
               </Reveal>
-              <div className="service-cards mt-10 md:mt-14">
+              <div className="service-cards block-gap">
                 <Reveal className="service-card" data-open="">
                   <h2>
                     <button type="button" className="service-card__button" id="service-title-1" aria-expanded="true" aria-controls="service-panel-1">
@@ -159,7 +159,7 @@ export default function ServicesPage() {
           </section>
         </div>
         <div>
-          <section data-process="" data-section-slide="" className="mt-24 md:mt-40">
+          <section data-process="" data-section-slide="" className="section-gap">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
                 <p className="flex gap-4">
@@ -167,13 +167,13 @@ export default function ServicesPage() {
                   <span>Stages</span>
                 </p>
               </Reveal>
-              <BlurReveal as="h2" className="display mt-10 max-w-[16ch] text-display-xl md:mt-16" inView>
+              <BlurReveal as="h2" className="display block-gap max-w-[16ch] text-display-xl" inView>
                 How a project runs
               </BlurReveal>
-              <div className="mt-12 grid gap-6 md:mt-20 lg:grid-cols-12">
+              <div className="block-gap grid gap-6 lg:grid-cols-12">
                 <div className="hidden lg:col-span-6 lg:block">
                   <div className="sticky top-20 flex h-[calc(100svh-7rem)] gap-6">
-                    <div aria-hidden="" className="h-[1em] overflow-hidden text-[clamp(5rem,9vw,10rem)] leading-none font-[450] tracking-[-0.05em] tabular-nums">
+                    <div aria-hidden="" className="h-[1em] overflow-hidden process-numeral tabular-nums">
                       <div data-process-numeral="">
                         <div className="h-[1em]">01</div>
                         <div className="h-[1em]">02</div>
@@ -197,7 +197,7 @@ export default function ServicesPage() {
                   <li data-process-step="" data-active="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
                     <p className="label text-signal lg:hidden">01</p>
                     <BlurReveal as="h3" className="display mt-3 text-display-md lg:mt-0" inView>Discover &amp; plan</BlurReveal>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I start with your goals, audience, and existing product or website. Together we define the scope, priorities, and what the finished project needs to achieve.</p>
+                    <p className="stack-gap type-body measure text-graphite">I start with your goals, audience, and existing product or website. Together we define the scope, priorities, and what the finished project needs to achieve.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
                       <img src={media("/images/workflow/discover.webp")} sizes="100vw" alt="Original discovery study with connected research notes and an orange focal point" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                     </div>
@@ -205,7 +205,7 @@ export default function ServicesPage() {
                   <li data-process-step="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
                     <p className="label text-signal lg:hidden">02</p>
                     <BlurReveal as="h3" className="display mt-3 text-display-md lg:mt-0" inView>Design &amp; develop</BlurReveal>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">Wireframes and prototypes shape the experience before I build responsive interfaces and connect the features your project needs. You can review progress as the work develops.</p>
+                    <p className="stack-gap type-body measure text-graphite">Wireframes and prototypes shape the experience before I build responsive interfaces and connect the features your project needs. You can review progress as the work develops.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
                       <img src={media("/images/workflow/develop.webp")} sizes="100vw" alt="Original development study with interlocking modules and an orange connection" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                     </div>
@@ -213,7 +213,7 @@ export default function ServicesPage() {
                   <li data-process-step="" className="border-t border-line py-8 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0">
                     <p className="label text-signal lg:hidden">03</p>
                     <BlurReveal as="h3" className="display mt-3 text-display-md lg:mt-0" inView>Deploy &amp; refine</BlurReveal>
-                    <p className="mt-4 max-w-md text-lg leading-[1.3] tracking-[-0.015em] text-graphite">I test the experience across screen sizes, prepare it for launch, and refine the details based on feedback. SEO foundations and a clear handover help you keep moving after launch.</p>
+                    <p className="stack-gap type-body measure text-graphite">I test the experience across screen sizes, prepare it for launch, and refine the details based on feedback. SEO foundations and a clear handover help you keep moving after launch.</p>
                     <div className="relative mt-6 aspect-[4/3] overflow-hidden lg:hidden">
                       <img src={media("/images/workflow/refine.webp")} sizes="100vw" alt="Original refinement study with a continuous orange feedback loop" width="1122" height="1402" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover " />
                     </div>
@@ -224,7 +224,7 @@ export default function ServicesPage() {
           </section>
         </div>
         <div>
-          <section data-section-slide="" className="mt-24 md:mt-40">
+          <section data-section-slide="" className="section-gap section-end">
             <div className="shell">
               <Reveal delay={0.1} className="label flex items-baseline justify-between gap-6 pt-3 ">
                 <p className="flex gap-4">
@@ -232,7 +232,7 @@ export default function ServicesPage() {
                   <span>Questions</span>
                 </p>
               </Reveal>
-              <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-12 lg:gap-6">
+              <div className="block-gap grid gap-8 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-5">
                   <BlurReveal as="h2" className="display text-display-lg lg:sticky lg:top-24" inView>
                     {"Before\nyou ask"}
@@ -240,50 +240,50 @@ export default function ServicesPage() {
                 </div>
                 <div className="border-b border-line lg:col-span-6 lg:col-start-7">
                   <Reveal data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">What can you help me with?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 type-lead text-left">What can you help me with?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
-                        <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">I offer product and UI/UX design, web development, frontend engineering, branding and visual identity, and growth and SEO. These can be combined or scoped around a specific need.</p>
+                        <p className="type-body measure pb-6 text-graphite">I offer product and UI/UX design, web development, frontend engineering, branding and visual identity, and growth and SEO. These can be combined or scoped around a specific need.</p>
                       </div>
                     </div>
                   </Reveal>
                   <Reveal delay={1 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can you work on an existing website or product?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 type-lead text-left">Can you work on an existing website or product?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
-                        <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">I can help improve an existing website, refresh an interface, or develop a new product. Share what you have and the areas you want to improve.</p>
+                        <p className="type-body measure pb-6 text-graphite">I can help improve an existing website, refresh an interface, or develop a new product. Share what you have and the areas you want to improve.</p>
                       </div>
                     </div>
                   </Reveal>
                   <Reveal delay={2 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can design and development be part of one project?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 type-lead text-left">Can design and development be part of one project?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
-                        <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">Yes. Product and UI/UX design, frontend engineering, and full-stack development can be brought together so the experience stays consistent from prototype to implementation.</p>
+                        <p className="type-body measure pb-6 text-graphite">Yes. Product and UI/UX design, frontend engineering, and full-stack development can be brought together so the experience stays consistent from prototype to implementation.</p>
                       </div>
                     </div>
                   </Reveal>
                   <Reveal delay={3 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">Can branding and SEO be included?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 type-lead text-left">Can branding and SEO be included?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
-                        <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">Yes. Brand identity, visual design, and SEO can be scoped alongside your website or product so the work supports a consistent presence.</p>
+                        <p className="type-body measure pb-6 text-graphite">Yes. Brand identity, visual design, and SEO can be scoped alongside your website or product so the work supports a consistent presence.</p>
                       </div>
                     </div>
                   </Reveal>
                   <Reveal delay={4 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">How do I get started?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 type-lead text-left">How do I get started?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
-                        <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">Send me an overview of your idea, your goals, and any existing content or references. I can then discuss the scope and the next steps with you.</p>
+                        <p className="type-body measure pb-6 text-graphite">Send me an overview of your idea, your goals, and any existing content or references. I can then discuss the scope and the next steps with you.</p>
                       </div>
                     </div>
                   </Reveal>
                   <Reveal delay={5 * 0.08} data-accordion="" className="border-t border-line">
-                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 py-4 text-left text-xl font-[450] tracking-[-0.025em]">How long will my project take?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
+                    <button type="button" data-accordion-btn="" aria-expanded="false" className="flex w-full items-baseline justify-between gap-6 type-lead text-left">How long will my project take?<span className="fold-icon size-4 shrink-0 icon-slot"><Icon icon={Add01Icon} size={18} /></span></button>
                     <div className="fold">
                       <div>
-                        <p className="max-w-xl pb-6 text-base leading-[1.4] tracking-[-0.01em] text-graphite">The timeline depends on the scope, content, and features. We can agree on milestones once the requirements are clear.</p>
+                        <p className="type-body measure pb-6 text-graphite">The timeline depends on the scope, content, and features. We can agree on milestones once the requirements are clear.</p>
                       </div>
                     </div>
                   </Reveal>

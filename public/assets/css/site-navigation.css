@@ -166,7 +166,7 @@
 .portfolio-cta .btn-solid { padding-inline: .875rem; }
 
 .button-label {
-  font: 400 1rem/1.6 var(--font-sans);
+  font: 400 max(1rem, .97vw)/1.6 var(--font-sans);
   letter-spacing: -.01em;
 }
 

@@ -1,6 +1,6 @@
 /* Privacy policy: the same page grid, tokens and rhythm as the rest of the site. */
 .sections {
-  padding-block: clamp(4rem, 10svh, 8rem) var(--space-section);
+  padding-block: var(--space-block) var(--space-section);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -8,7 +8,7 @@
 .section {
   display: grid;
   gap: 1.5rem;
-  padding-block: clamp(2.5rem, 6svh, 4.5rem);
+  padding-block: var(--space-block);
   border-top: 1px solid var(--color-line);
   scroll-margin-top: 6rem;
 }
@@ -24,14 +24,14 @@
 
 .heading {
   font-size: var(--type-subtitle);
-  line-height: 1.05;
-  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-subtitle);
+  letter-spacing: var(--tracking-subtitle);
 }
 
 .copy {
   display: grid;
   gap: 1.25rem;
-  max-width: 40rem;
+  max-width: var(--measure-wide);
   font-size: var(--type-body);
   line-height: var(--leading-body);
   color: var(--color-graphite);
@@ -78,7 +78,7 @@
   width: 100%;
   min-width: 34rem;
   border-collapse: collapse;
-  font-size: .9375rem;
+  font-size: max(.9375rem, .9 * var(--type-body));
   line-height: 1.4;
   text-align: left;
 }

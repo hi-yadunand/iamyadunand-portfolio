@@ -5,7 +5,7 @@
   --notes-orange: #803506;
   --gutter: clamp(1rem, 1.32vw, 2rem);
   --gap: clamp(7px, .66vw, 16px);
-  --row: clamp(3rem, min(4.4vw, 7.65svh), 6rem);
+  --row: max(3rem, min(4.4vw, 7.65svh));
   --edge-space: var(--space-section);
   --progress: 0;
   position: relative;
@@ -21,15 +21,15 @@
   isolation: isolate;
   overflow: clip;
   display: grid;
-  grid-template-columns: 1fr clamp(22rem, 32.9vw, 48rem);
+  grid-template-columns: 1fr max(22rem, 32.9vw);
   align-items: center;
   gap: 2rem;
-  padding: var(--edge-space) var(--gutter);
+  padding: var(--edge-space) var(--page-gutter);
 }
 
 #project-notes-heading {
   font: inherit;
-font-size: var(--type-title);
+  font-size: var(--type-title);
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
 }
@@ -199,7 +199,7 @@ font-size: var(--type-title);
 
 .project-notes[data-tracked] .project-notes__progress {
   position: absolute;
-  inset: clamp(3.5rem, 4.65vw, 8svh) var(--gutter) auto;
+  inset: clamp(3.5rem, 4.65vw, 8svh) var(--page-gutter) auto;
   transform-origin: left;
   transform: scaleX(min(1, .5 + var(--progress) / .3));
   height: 2px;

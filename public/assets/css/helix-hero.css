@@ -96,7 +96,8 @@
 .helix-hero__title {
   margin: 0;
   font-family: Anton, Impact, var(--font-sans);
-  font-size: min(16.5vw, 29svh, 17rem);
+  /* The viewport height is the only limit, so ultrawide screens stay filled. */
+  font-size: min(16.5vw, 29svh);
   font-weight: 400;
   letter-spacing: -.015em;
   line-height: 1;
@@ -134,8 +135,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
 }
 
 .helix-hero:not([data-helix-active]) .helix-hero__footer {
@@ -145,6 +147,9 @@
 .helix-hero__footer p {
   margin: 0;
 }
+
+/* Without the pinned hero the line sits beside the name, so keep it narrow. */
+.helix-hero:not([data-helix-active]) .helix-hero__footer p { max-width: 18ch; }
 
 .helix-hero__hint {
   font-size: var(--type-label);
