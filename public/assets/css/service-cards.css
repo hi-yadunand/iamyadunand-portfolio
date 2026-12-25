@@ -7,8 +7,6 @@ html.motion:not(.loaded) [data-nav-intro] [data-clip] {
   clip-path: none !important;
 }
 
-.page-intro { padding-top: max(7.5rem, 18svh); }
-
 .process-numeral {
   font-size: max(5rem, 9vw);
   font-weight: var(--weight-regular);

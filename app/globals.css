@@ -187,6 +187,7 @@
 }
 
 /* Shared vertical rhythm for sections laid out in the markup. */
+.page-intro { padding-top: max(7.5rem, 18svh); }
 .section-gap { margin-top: calc(2 * var(--space-section)); }
 .section-end { padding-bottom: var(--space-section); }
 .block-gap { margin-top: var(--space-block); }
