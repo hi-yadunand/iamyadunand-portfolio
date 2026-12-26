@@ -6,13 +6,11 @@ import { createPortal } from "react-dom";
 /**
  * A small "[SCROLL DOWN]" label that glides after the pointer, like it is
  * magnetised to it: a smooth, frame-rate independent ease with no overshoot.
- * Shown over `zones` until the showreel video starts playing (its frame gets
- * data-expanded), then it fades out for good until you scroll back up.
+ * Shown over `zones` (the hero), and fades out once the page scrolls past it.
  */
 export function ScrollCompanion({
   label = "Scroll down",
-  zones = "[data-helix-hero], [data-about-media]",
-  doneWhen = "[data-showreel][data-expanded]",
+  zones = "[data-helix-hero]",
 }) {
   const [portal, setPortal] = useState(null);
   const ref = useRef(null);
@@ -41,8 +39,7 @@ export function ScrollCompanion({
       const under = document.elementFromPoint(pointer.x, pointer.y);
       const inZone = !!under?.closest(zones);
       const overControl = !!under?.closest("a, button, input, select, textarea, [role='button'], nav, header");
-      const done = !!document.querySelector(doneWhen);
-      setShown(inZone && !overControl && !done);
+      setShown(inZone && !overControl);
       if (shown) wake();
     };
 
@@ -74,14 +71,11 @@ export function ScrollCompanion({
 
     const opts = { passive: true };
     window.addEventListener("pointermove", onMove, opts);
-    // Scrolling moves the page under a still pointer, and can start the video.
+    // Scrolling moves the page under a still pointer.
     window.addEventListener("scroll", evaluate, opts);
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("blur", onLeave);
     media.addEventListener("change", evaluate);
-    const watcher = new MutationObserver(evaluate);
-    const reel = document.querySelector("[data-showreel]");
-    if (reel) watcher.observe(reel, { attributes: true, attributeFilter: ["data-expanded"] });
 
     return () => {
       cancelAnimationFrame(raf);
@@ -90,9 +84,8 @@ export function ScrollCompanion({
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
       media.removeEventListener("change", evaluate);
-      watcher.disconnect();
     };
-  }, [portal, zones, doneWhen]);
+  }, [portal, zones]);
 
   if (!portal) return null;
   return createPortal(

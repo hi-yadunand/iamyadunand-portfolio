@@ -1,230 +1,132 @@
-@font-face {
-  font-family: Anton;
-  src: url("/fonts/Anton-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
+/* The name runs the full width of the screen above a tall, narrow window onto
+   the showreel. The stage stays pinned while scrolling opens the window. */
 .helix-hero {
-  --helix-gutter: clamp(1rem, 3vw, 3rem);
-  --helix-bottom-fade: clamp(7rem, min(30svh, 34vw), 20rem);
+  --hero-gutter: 1rem;
+  /* The name's cap height, so spacing is measured from the letters themselves. */
+  --hero-name-size: calc((100vw - 2 * var(--hero-gutter)) * .0871);
+  --hero-name-height: calc(var(--hero-name-size) * .727);
+  --hero-edge: 1.5rem;
+  /* The closed window, as fractions of the screen. */
+  --window-x: .3;
+  --window-top: .35;
+  --window-bottom: .2;
   position: relative;
-  width: 100%;
   height: 100svh;
-}
-
-.helix-hero__stage {
-  --helix-wave-color: #de4b25;
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
   background: var(--color-page);
   color: var(--color-ink);
 }
 
-.helix-hero__stage::before {
-  content: '';
+/* Scrolls away with the page, behind the pinned stage. */
+.helix-hero__title {
   position: absolute;
-  inset: 0;
-  /* Match the opening shader frame during startup and without WebGL. */
-  background:
-    /* --hero-wave is set from the page so it follows the media host (R2 or /public). */
-    var(--hero-wave, url("/images/hero-wave.webp")) center / 100% 100% no-repeat,
-    linear-gradient(var(--color-page) 65%, var(--helix-wave-color) 80%);
-  background-blend-mode: screen;
-  pointer-events: none;
-  transition: opacity .65s ease-in-out;
+  inset: var(--hero-edge) var(--hero-gutter) auto;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-family: "Inter Tight Variable", var(--font-sans);
+  font-size: var(--hero-name-size);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: .727;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.helix-hero__stage::after {
-  content: '';
+.helix-hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.helix-hero__window {
+  --closed: calc(1 - var(--hero-open, 0));
   position: absolute;
-  inset: auto 0 0;
-  z-index: 0;
-  height: var(--helix-bottom-fade);
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--color-page) 8%, transparent) 25%,
-    color-mix(in srgb, var(--color-page) 35%, transparent) 55%,
-    color-mix(in srgb, var(--color-page) 80%, transparent) 82%,
-    var(--color-page) 100%
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(
+    calc(var(--window-top) * var(--closed) * 100%)
+    calc(var(--window-x) * var(--closed) * 100%)
+    calc(var(--window-bottom) * var(--closed) * 100%)
   );
+  will-change: clip-path;
   pointer-events: none;
 }
 
-.helix-hero__stage[data-waves-ready]::before {
-  opacity: 0;
-}
-
-.helix-hero__waves {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+/* The reel grows with the window: at half size its full height shows inside. */
+.helix-hero__reel {
+  display: block;
   width: 100%;
   height: 100%;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-[data-theme] .helix-hero__stage {
-  --helix-wave-color: var(--color-signal);
-  /* Matches the shader's first frame until WebGL is ready (and without it). */
-  background: linear-gradient(var(--color-page) 60%, var(--helix-wave-color));
-}
-
-[data-theme] .helix-hero__stage::before {
-  content: none;
-}
-
-/* The waves are drawn in full colour: orange rising into the page colour. */
-
-[data-waves-ready] .helix-hero__waves {
-  visibility: visible;
-}
-
-.helix-hero__intro {
-  position: absolute;
-  inset: 4.75rem var(--helix-gutter) 7rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-}
-
-.helix-hero__title {
-  margin: 0;
-  font-family: Anton, Impact, var(--font-sans);
-  /* The viewport height is the only limit, so ultrawide screens stay filled. */
-  font-size: min(16.5vw, 29svh);
-  font-weight: 400;
-  letter-spacing: -.015em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.helix-hero__line {
-  display: block;
-  white-space: nowrap;
-}
-
-.helix-hero__line--greeting {
-  display: flex;
-  align-items: center;
-  gap: .12em;
-}
-
-.helix-hero__line--name {
-  margin-inline-start: .28em;
-}
-
-.helix-hero__portrait {
-  display: block;
-  width: .66em;
-  height: .79em;
   object-fit: cover;
-  object-position: 50% 45%;
+  transform: translateY(calc((var(--window-top) - var(--window-bottom)) * 50% * var(--closed)))
+    scale(calc(1 - .5 * var(--closed)));
+  will-change: transform;
 }
 
-.helix-hero__footer {
+.helix-hero__reel::-webkit-media-controls { display: none; }
+
+.helix-hero__text {
   position: absolute;
-  inset: auto 0 max(1.25rem, env(safe-area-inset-bottom)) 0;
-  z-index: 1;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: var(--type-body);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-body);
-}
-
-.helix-hero:not([data-helix-active]) .helix-hero__footer {
-  bottom: calc(var(--helix-bottom-fade) + max(1.25rem, env(safe-area-inset-bottom)));
-}
-
-.helix-hero__footer p {
+  inset-inline: var(--hero-gutter);
   margin: 0;
+  font-size: clamp(1rem, calc(16px + 8 * (100vw - 375px) / 1355), 1.75rem);
+  line-height: 1.3;
+  text-align: center;
+  opacity: calc(1 - var(--hero-text, 0));
 }
 
-/* Without the pinned hero the line sits beside the name, so keep it narrow. */
-.helix-hero:not([data-helix-active]) .helix-hero__footer p { max-width: 18ch; }
-
-.helix-hero__hint {
-  font-size: var(--type-label);
-  white-space: nowrap;
+.helix-hero__text--upper {
+  top: calc(var(--hero-edge) + var(--hero-name-height) + 1rem);
+  transform: translateY(calc(var(--hero-text, 0) * -110%));
 }
 
-.helix-hero__hint span {
-  display: inline-block;
-  width: .917em;
-  height: 1em;
-  margin-inline-start: .25em;
-  vertical-align: middle;
+.helix-hero__text--lower {
+  bottom: calc(var(--hero-edge) + 1.313rem + 3.125rem);
+  transform: translateY(calc(var(--hero-text, 0) * 110%));
+}
+
+.helix-hero__arrow {
+  position: absolute;
+  bottom: var(--hero-edge);
+  left: calc(50% - .25rem);
+  width: .5rem;
+  height: 1.313rem;
+  opacity: calc(1 - var(--hero-arrow, 0));
+  transform: translateY(calc(var(--hero-arrow, 0) * 110%));
+}
+
+@media (min-width: 1100px) {
+  .helix-hero {
+    --hero-gutter: 1.5rem;
+    --window-x: .43;
+  }
+
+  .helix-hero__text--upper { top: calc(var(--hero-edge) + var(--hero-name-height) + 2rem); }
+  .helix-hero__text--lower { bottom: calc(var(--hero-edge) + 1.313rem + 3.75rem); }
+}
+
+/* Short screens: keep the closing line below the window. */
+@media (max-height: 44rem) {
+  .helix-hero { --hero-edge: 1rem; }
+  .helix-hero__text--upper { top: calc(var(--hero-edge) + var(--hero-name-height) + 1rem); }
+  .helix-hero__text--lower { bottom: calc(var(--hero-edge) + 1.313rem + 1rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .helix-hero[data-helix-intro] .helix-hero__portrait {
-    animation: helix-portrait-in 0.9s var(--motion-ease-out) .32s backwards;
-  }
-}
+  .helix-hero { height: 250svh; }
 
-@keyframes helix-portrait-in {
-  from { clip-path: inset(0 0 100% 0); filter: blur(10px); }
-  to { clip-path: inset(0); filter: none; }
-}
-
-@media (max-height: 26rem) {
-  .helix-hero:not([data-helix-active]) .helix-hero__title {
-    font-size: min(16.5vw, 22svh);
-  }
-}
-
-@media (max-width: 36rem) {
-  .helix-hero__intro {
-    inset-inline: .75rem;
+  /* The header waits above the screen until the reel is fully open. Keyboard
+     focus always brings it back. */
+  html header[data-header] {
+    transition: transform .35s var(--nav-ease), translate .7s cubic-bezier(0, 0, .2, 1);
   }
 
-  .helix-hero__footer {
-    align-items: end;
-    font-size: var(--type-body);
-  }
+  html[data-hero-covering] header[data-header]:not(:focus-within) { translate: 0 -160%; }
 }
 
-/* "[SCROLL DOWN]" pointer companion over the hero, until the showreel plays. */
-.scroll-companion {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 60;
-  pointer-events: none;
-  will-change: transform;
-  transform: translate3d(-999px, -999px, 0);
-  /* White under a difference blend inverts against anything: light over the
-     dark page, dark over the big title letters and over the light theme. */
-  mix-blend-mode: difference;
-}
-
-.scroll-companion__label {
-  display: block;
-  color: #fff;
-  font: 400 var(--type-label)/1 var(--font-mono, var(--font-sans));
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  scale: .92;
-  filter: blur(3px);
-  transition: opacity .35s ease, scale .5s cubic-bezier(.22, 1, .36, 1), filter .35s ease;
-}
-
-.scroll-companion[data-visible] .scroll-companion__label {
-  opacity: 1;
-  scale: 1;
-  filter: blur(0);
-}
-
-@media not ((any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)) {
-  .scroll-companion { display: none; }
+/* Without the pinned opening the header stays put, so the name sits below it. */
+@media (prefers-reduced-motion: reduce) {
+  .helix-hero { --hero-edge: 6rem; }
+  .helix-hero__text--lower { bottom: 4rem; }
+  .helix-hero__arrow { bottom: 1.5rem; }
 }

@@ -1,208 +1,97 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import about from "../about.module.css";
 import { media } from "./media";
 
-const POSTER = media("/images/projects/showreel.webp");
-// Phones get a portrait (4:5) cut of the reel and a matching poster for the tiles.
-const MOBILE_POSTER = media("/images/projects/showreel-mobile.webp");
+const POSTER = media("/images/projects/showreel-work.webp");
+// Phones get a portrait (4:5) cut of the reel and a matching poster.
+const MOBILE_POSTER = media("/images/projects/showreel-work-mobile.webp");
 const MOBILE_QUERY = "(max-width: 767px)";
-const COLS = 7;
-const ROWS = 4;
-// The same few pieces the reference site pulls in from outside the frame.
-const LEADS = {
-  20: { x: -645, y: -160, blur: 0 },
-  4: { x: -200, y: -135, blur: 12 },
-  5: { x: 180, y: 80, blur: 0 },
-  2: { x: 220, y: 245, blur: 0 },
-  19: { x: 130, y: -240, blur: 12 },
-  15: { x: 96, y: -10, blur: 0 },
-};
-const CORNERS = {
-  0: about.cornerTopLeft,
-  6: about.cornerTopRight,
-  21: about.cornerBottomLeft,
-  27: about.cornerBottomRight,
-};
-// Fixed pseudo-random start points keep server and browser tiles identical.
-// Rounded, because Node and browsers differ in Math.sin's last digits.
-const scatter = (seed) => {
-  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return Math.round((value - Math.floor(value)) * 1e4) / 1e4;
-};
-const fixed = (value) => Number(value.toFixed(3));
-const TILES = Array.from({ length: COLS * ROWS }, (_, index) => {
-  const lead = LEADS[index];
-  const startX = lead ? lead.x : scatter(index) * 1000 - 500;
-  const startY = lead ? lead.y : scatter(index + 37) * 1000 - 500;
-  const blur = lead ? lead.blur : 16 + scatter(index + 71) * 14;
-  const rotate = lead ? 0 : (scatter(index + 113) - 0.5) * 30;
-  return {
-    index,
-    style: {
-      "--tile-col": String(index % COLS),
-      "--tile-row": String(Math.floor(index / COLS)),
-      // Lenis-free percentages of the tile itself, like GSAP xPercent/yPercent.
-      "--tile-x": `${fixed(2 * startX)}%`,
-      "--tile-y": `${fixed(3 * startY)}%`,
-      "--tile-scale": lead ? "1" : "0.2",
-      "--tile-blur": `${fixed(blur)}px`,
-      "--tile-rotate": `${fixed(rotate)}deg`,
-      "--tile-opacity": lead ? "0.8" : "0",
-    },
-  };
-});
+// Both cuts open on a title card of the old hero; the project work starts here.
+const START = 5;
 
+const clamp = value => Math.min(1, Math.max(0, value));
+const easeOut = value => 1 - (1 - clamp(value)) ** 2;
+
+/**
+ * A looping showreel that plays whenever it is on screen. It starts as a small
+ * window in the hero and opens to the full screen as the pinned hero scrolls.
+ */
 export function Showreel() {
-  const frameRef = useRef(null);
   const videoRef = useRef(null);
 
   useEffect(() => {
-    const frame = frameRef.current;
     const video = videoRef.current;
-    if (!frame || !video) return;
-    const reel = frame.parentElement;
-    const media = reel?.parentElement;
+    if (!video) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    // Seconds for the scrubbed animation to catch the scroll, like the
-    // reference site's ScrollTrigger scrub.
-    const SCRUB = 0.25;
     let visible = false;
-    let expanded = false;
-    let request = 0;
-    let progress = 0;
-    let target = 0;
-    let last = 0;
 
-    // Scroll drives the tiles and the expansion; the video plays only when the
-    // reference-like frame has fully opened. Reduced motion keeps the old
-    // play-while-visible behaviour.
-    const driven = () => !reduced.matches;
-    const allowed = () => visible && !document.hidden && !reduced.matches;
-    const clamp = value => Math.min(1, Math.max(0, value));
+    if (matchMedia(MOBILE_QUERY).matches) video.poster = MOBILE_POSTER;
 
-    function updatePlayback() {
-      const shouldPlay = driven() ? expanded && allowed() : allowed();
-      if (shouldPlay) video.play().catch(() => {});
+    // Loop over the project work only, wrapping just before the native loop would.
+    const keepInRange = () => {
+      if (video.currentTime < START - 0.1 || video.duration - video.currentTime < 0.3) video.currentTime = START;
+    };
+
+    const updatePlayback = () => {
+      if (visible && !document.hidden && !reduced.matches) video.play().catch(() => {});
       else video.pause();
-    }
-
-    function setExpanded(next) {
-      if (expanded === next || !driven()) return;
-      expanded = next;
-      frame.toggleAttribute("data-expanded", next);
-      if (next) {
-        try { video.currentTime = 0; } catch { /* The first frame is already at zero. */ }
-        updatePlayback();
-      } else {
-        video.pause();
-        try { video.currentTime = 0; } catch { /* The first frame is already at zero. */ }
-      }
-    }
-
-    // Progress through the pinned range, on every screen size.
-    function read() {
-      if (!media) return 0;
-      const rect = media.getBoundingClientRect();
-      const span = rect.height - window.innerHeight;
-      return clamp(span > 0 ? -rect.top / span : 0);
-    }
-
-    function render(now) {
-      request = 0;
-      if (!driven()) return;
-      if (media) {
-        target = read();
-        const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-        last = now;
-        progress += (target - progress) * (1 - Math.exp(-dt / SCRUB));
-        if (Math.abs(target - progress) < 0.0005) progress = target;
-        // Ranges come from the reference: tiles gather first, then the poster
-        // holds while it is complete, then the frame expands and the video plays.
-        const tileStart = 0;
-        const tileEnd = 0.58;
-        const expandStart = 0.64;
-        const expandEnd = 1;
-        frame.style.setProperty("--tile-progress", clamp((progress - tileStart) / (tileEnd - tileStart)).toFixed(4));
-        frame.style.setProperty("--expand-progress", clamp((progress - expandStart) / (expandEnd - expandStart)).toFixed(4));
-        setExpanded(progress >= expandStart);
-      }
-      if (progress !== target) request = requestAnimationFrame(render);
-      else last = 0;
-    }
-
-    function wake() {
-      if (!request && driven()) {
-        last = 0;
-        request = requestAnimationFrame(render);
-      }
-    }
-
-    function configure() {
-      const active = driven();
-      frame.toggleAttribute("data-scroll-video", active);
-      if (!active) {
-        expanded = false;
-        frame.removeAttribute("data-expanded");
-        frame.style.removeProperty("--tile-progress");
-        frame.style.removeProperty("--expand-progress");
-        progress = target = 0;
-        video.pause();
-        try { video.currentTime = 0; } catch { /* The first frame is already at zero. */ }
-      } else {
-        progress = target = read();
-      }
-      updatePlayback();
-      wake();
-    }
+    };
 
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.intersectionRatio >= 0.01;
       updatePlayback();
-      wake();
-    });
-    observer.observe(frame);
+    }, { threshold: 0.01 });
+    observer.observe(video);
+    if (video.readyState >= 1) keepInRange();
+    video.addEventListener("loadedmetadata", keepInRange);
+    video.addEventListener("timeupdate", keepInRange);
+    // Browsers that refuse autoplay (iOS Low Power Mode) allow it after a tap.
+    document.addEventListener("pointerup", updatePlayback);
+    document.addEventListener("visibilitychange", updatePlayback);
+    reduced.addEventListener("change", updatePlayback);
 
-    const onVisibility = () => {
-      updatePlayback();
-      wake();
+    // Scroll through the pinned hero opens the window, moves the two lines of
+    // text apart, and brings the site header in once the reel fills the screen.
+    const hero = video.closest("[data-helix-hero]");
+    let frame = 0;
+    const open = () => {
+      frame = 0;
+      const { top, height } = hero.getBoundingClientRect();
+      const distance = height - window.innerHeight;
+      const progress = distance > 1 ? clamp(-top / distance) : 0;
+      const set = (name, value) => hero.style.setProperty(name, value.toFixed(4));
+      set("--hero-open", (1 - Math.cos(Math.PI * progress)) / 2); // sine in-out
+      set("--hero-text", easeOut(progress / 0.6));
+      set("--hero-arrow", easeOut((progress - 0.1) / 0.6));
+      document.documentElement.toggleAttribute("data-hero-covering", distance > 1 && -top < distance - 1);
     };
-    const resizer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(wake) : null;
-    if (reel) resizer?.observe(reel);
-    window.addEventListener("scroll", wake, { passive: true });
-    window.addEventListener("resize", wake);
-    document.addEventListener("visibilitychange", onVisibility);
-    reduced.addEventListener("change", configure);
-    configure();
+    const requestOpen = () => { frame ||= requestAnimationFrame(open); };
+    open();
+    window.addEventListener("scroll", requestOpen, { passive: true });
+    window.addEventListener("resize", requestOpen);
 
     return () => {
+      cancelAnimationFrame(frame);
+      document.documentElement.removeAttribute("data-hero-covering");
+      window.removeEventListener("scroll", requestOpen);
+      window.removeEventListener("resize", requestOpen);
       observer.disconnect();
-      resizer?.disconnect();
-      cancelAnimationFrame(request);
-      window.removeEventListener("scroll", wake);
-      window.removeEventListener("resize", wake);
-      document.removeEventListener("visibilitychange", onVisibility);
-      reduced.removeEventListener("change", configure);
+      video.removeEventListener("loadedmetadata", keepInRange);
+      video.removeEventListener("timeupdate", keepInRange);
+      document.removeEventListener("pointerup", updatePlayback);
+      document.removeEventListener("visibilitychange", updatePlayback);
+      reduced.removeEventListener("change", updatePlayback);
       video.pause();
     };
   }, []);
 
   return (
-    <div ref={frameRef} className={about.showreel} data-showreel="">
-      <div className={about.viewport} data-showreel-viewport="">
-        <video ref={videoRef} aria-label="Yadunand Pavithran’s project showreel"
-          muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" poster={POSTER}
-          width="1920" height="1080">
-          <source src={media("/videos/yadunand-showreel-mobile.mp4")} type="video/mp4" media={MOBILE_QUERY} />
-          <source src={media("/videos/yadunand-showreel.mp4")} type="video/mp4" />
-        </video>
-        <span className={about.tiles} style={{ "--showreel-poster": `url(${POSTER})`, "--showreel-poster-mobile": `url(${MOBILE_POSTER})` }} aria-hidden="true">
-          {TILES.map(({ index, style }) => (
-            <span key={index} className={`${about.tile} ${CORNERS[index] || ""}`} style={style} />
-          ))}
-        </span>
-      </div>
-    </div>
+    <video ref={videoRef} className="helix-hero__reel" data-showreel="" aria-label="Yadunand Pavithran’s project showreel"
+      muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" poster={POSTER}
+      width="1920" height="1080">
+      <source src={media("/videos/yadunand-showreel-mobile.mp4")} type="video/mp4" media={MOBILE_QUERY} />
+      <source src={media("/videos/yadunand-showreel.mp4")} type="video/mp4" />
+    </video>
   );
 }

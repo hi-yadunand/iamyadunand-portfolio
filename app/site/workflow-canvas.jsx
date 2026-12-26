@@ -9,7 +9,7 @@ export function WorkflowCanvas() {
     const canvas = ref.current;
     const track = canvas.closest("[data-workflow]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    // Seconds for the scrubbed shape to catch the scroll, like the showreel.
+    // Seconds for the scrubbed shape to catch the scroll.
     const SCRUB = 0.25;
     let visible = false;
     let disposed = false;

@@ -102,15 +102,7 @@ function animateImages(gsap, images) {
   }
 }
 
-function animateHomeSections(gsap, hero) {
-  const intro = hero.querySelector(".helix-hero__intro");
-  gsap.timeline({
-    scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-  })
-    .to(intro, { yPercent: 38, scale: 0.88, ease: "none", duration: 1 }, 0)
-    .to(intro, { opacity: 0, ease: "sine.inOut", duration: 0.7 }, 0.25)
-    .to(hero.querySelector(".helix-hero__footer"), { opacity: 0, ease: "sine.out", duration: 0.34 }, 0);
-
+function animateHomeSections(gsap) {
   const header = document.querySelector(".selected-projects__header");
   if (!header) return;
 
@@ -163,8 +155,8 @@ function animateWorkflow(gsap, track) {
 
   // Only start revealing the heading once the object has settled in the viewport.
   gsap.set(lines, { opacity: 0, yPercent: 65, filter: "blur(5px)" });
-  // Stay pinned for twice the stage height and scrub with the same lag as the
-  // showreel, so a fast scroll still reveals the heading calmly.
+  // Stay pinned for twice the stage height and scrub with a slight lag,
+  // so a fast scroll still reveals the heading calmly.
   gsap.timeline({
     scrollTrigger: {
       trigger: track, start: "top top", end: () => "+=" + stage.offsetHeight * 2,
@@ -625,7 +617,7 @@ export function initSiteScroll({ Lenis, gsap, ScrollTrigger }) {
   if (hero || sections.length) {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      if (hero) animateHomeSections(gsap, hero);
+      if (hero) animateHomeSections(gsap);
       for (const section of sections) {
         // Keep the measuring edge stationary, even when the content sticks later.
         gsap.fromTo(section.firstElementChild, { y: () => Math.min(110, window.innerHeight * 0.12) }, {

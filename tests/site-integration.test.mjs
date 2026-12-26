@@ -310,12 +310,12 @@ test('every exported document loads the navigation stylesheet and schedules one 
   }
 });
 
-test('only the homepage mounts the decorative Waves canvas and renderer', () => {
+test('only the homepage has the hero, and the showreel opens inside it', () => {
   for (const file of htmlFiles) {
     const home = routeFor(file) === 'home';
     const html = source(file);
-    assert.equal(html.includes('class="helix-hero__waves" aria-hidden="true"'), home, file);
-    assert.equal(html.includes('/assets/js/hero-waves.js'), home, file);
+    assert.equal(html.includes('data-helix-hero'), home, file);
+    if (home) assert.match(html, /<section class="helix-hero"(?:(?!<\/section>)[\s\S])*<video/);
   }
 });
 

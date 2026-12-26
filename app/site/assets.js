@@ -2,7 +2,7 @@ export const baseStylesheet = "/_astro/BaseLayout.B-BnKKTW.css";
 export const baseRuntime = "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dpw5V1aT.js";
 
 const routeModules = {
-  home: ["helix-hero", "hero-waves"],
+  home: [],
   projects: [],
   services: ["service-cards"],
   contact: ["contact-gradient-ascii", "contact-form"],
@@ -19,7 +19,7 @@ const beacon = {
 export function scriptsFor(page) {
   const modules = [...routeModules[page], "footer-halftone"].map(name => ({
     src: `/assets/js/${name}.js`,
-    afterPreloader: name === "hero-waves" || name === "contact-gradient-ascii",
+    afterPreloader: name === "contact-gradient-ascii",
   }));
   if (page === "projects") return [{ src: baseRuntime }, ...modules];
   if (page === "home") return [{ src: baseRuntime }, ...modules, beacon];

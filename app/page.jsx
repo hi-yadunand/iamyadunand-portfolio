@@ -6,7 +6,6 @@ import Reveal from "../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { SiteFrame } from "./site/site-frame";
 import { Showreel } from "./site/showreel";
-import { ScrollCompanion } from "@/components/ui/scroll-companion";
 import { projectPreviews } from "./work/showcase";
 import { Workflow } from "./site/workflow";
 import { ProjectNotes } from "./site/project-notes";
@@ -79,33 +78,25 @@ export default function HomePage() {
       <main>
         <div>
           <section className="helix-hero" data-helix-hero="" data-nav-intro="" aria-labelledby="home-title">
-            <div className="helix-hero__stage" style={{ "--hero-wave": `url(${media("/images/hero-wave.webp")})` }}>
-              <canvas className="helix-hero__waves" aria-hidden="true" />
-              <div className="helix-hero__intro">
-                <h1 className="helix-hero__title" id="home-title" aria-label="Hey, I’m Yadunand Pavithran">
-                  <span className="helix-hero__line helix-hero__line--greeting" aria-hidden="true">
-                    <BlurReveal as="span" waitForPreloader>Hey, I’m</BlurReveal>
-                    <img className="helix-hero__portrait" src={media("/images/profile/iamyadunandhero.webp")} alt="" width="1537" height="1023" fetchPriority="high" decoding="async" />
-                  </span>
-                  <span className="helix-hero__line helix-hero__line--name" aria-hidden="true">
-                    <BlurReveal as="span" waitForPreloader delay={0.14}>Yadunand</BlurReveal>
-                  </span>
-                </h1>
+            <h1 className="helix-hero__title" id="home-title" aria-label="Yadunand Pavithran">
+              <BlurReveal as="span" waitForPreloader>Yadunand</BlurReveal>
+              {" "}
+              <BlurReveal as="span" waitForPreloader delay={0.1}>Pavithran</BlurReveal>
+            </h1>
+            <div className="helix-hero__stage">
+              <div className="helix-hero__window">
+                <Showreel />
               </div>
-              <ScrollCompanion />
-              <div className="helix-hero__footer shell">
-                <p>Creating experiences through code.</p>
-              </div>
+              <p className="helix-hero__text helix-hero__text--upper">Your idea deserves more than a template.</p>
+              <p className="helix-hero__text helix-hero__text--lower">from first sketch to finished code.</p>
+              <svg className="helix-hero__arrow" viewBox="0 0 8 21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M4 0v19M1 15.5l3 3.5 3-3.5" />
+              </svg>
             </div>
           </section>
         </div>
         <div>
           <section className={about.section} data-about-section="" aria-labelledby="about-label">
-            <div className={about.media} data-about-media="">
-              <div className={about.reel}>
-                <Showreel />
-              </div>
-            </div>
             <div id="about" className={about.story}>
               <div className={about.stage}>
                 <BlurReveal as="h2" className={about.title} emphasis="experiences" inView>
