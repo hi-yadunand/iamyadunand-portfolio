@@ -48,6 +48,7 @@ export function PortfolioFooter() {
         { title: "Connect", links: [
           { label: "Start a project", href: "/contact#brief" },
           { label: "Support", href: "https://buymeacoffee.com/yadunand" },
+          { label: "Privacy", href: "/privacy" },
         ] },
         { title: "Contact", links: [
           { label: "yadunandpavithran05@gmail.com", href: "mailto:yadunandpavithran05@gmail.com" },
@@ -63,7 +64,6 @@ export function PortfolioFooter() {
       monoFamily='"PP Neue Montreal", ui-sans-serif, system-ui, sans-serif'
       height="clamp(600px, 92svh, 1100px)"
       backToTop
-      legal={[{ label: "Privacy", href: "/privacy" }]}
       actions={<ThemeToggle />}
     />
   );

@@ -1,6 +1,5 @@
 import Reveal from "../../components/Reveal";
 import { BlurReveal } from "@/components/ui/blur-reveal";
-import { CookieSettingsButton } from "@/components/ui/consent-banner";
 import { SiteFrame } from "../site/site-frame";
 import { PageIntro } from "../site/page-intro";
 import { pageMetadata } from "../site/metadata";
@@ -8,15 +7,11 @@ import styles from "./privacy.module.css";
 
 export const metadata = pageMetadata.privacy;
 
-const UPDATED = "24 December 2026";
+const UPDATED = "27 December 2026";
 const EMAIL = "yadunandpavithran05@gmail.com";
 
 const cookies = [
   { name: "yadunand-theme", purpose: "Remembers whether you chose the light or dark theme.", type: "Necessary", duration: "1 year" },
-  { name: "yadunand-consent", purpose: "Remembers whether you accepted or declined analytics cookies.", type: "Necessary", duration: "1 year (6 months if declined)" },
-  { name: "_ga", purpose: "Google Analytics: tells visits apart without identifying you.", type: "Analytics, only if you accept", duration: "2 years" },
-  { name: "_ga_<id>", purpose: "Google Analytics: keeps the state of your current visit.", type: "Analytics, only if you accept", duration: "2 years" },
-  { name: "ph_<id>_posthog", purpose: "PostHog: tells visits apart and links a visit’s page views, recording and errors together, without identifying you.", type: "Analytics, only if you accept", duration: "1 year" },
 ];
 
 function Section({ number, id, title, children }) {
@@ -54,7 +49,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section number="01" id="collect" title="What I collect">
-            <p>If you simply browse this website, I do not collect your name, email address or any other personal details. I only process personal data when you get in touch, when we work together, or when you allow analytics.</p>
+            <p>If you simply browse this website, I do not collect your name, email address or any other personal details. I only process personal data when you get in touch or when we work together.</p>
             <h3>Details you send me</h3>
             <ul className={styles.list}>
               <li>Your name</li>
@@ -65,15 +60,8 @@ export default function PrivacyPage() {
               <li>Billing details needed to send invoices, if you become a client</li>
             </ul>
             <p>The contact form on this site does not store anything. It opens your own email app, and I only receive the email you choose to send.</p>
-            <h3>Usage data, if you allow it</h3>
-            <p>Only if you click “Accept” in the cookie notice, I use two analytics tools, Google Analytics and PostHog. Together they record:</p>
-            <ul className={styles.list}>
-              <li><strong>Page and visit data</strong>: the pages you visit, how long you stay, how you reached the site, your device, browser and screen size, and your approximate location (country and city).</li>
-              <li><strong>Interactions</strong>: clicks on links and buttons, such as “Start a project”, and how far you scroll.</li>
-              <li><strong>Session recordings</strong>: PostHog records how you move through the site, including mouse movements, clicks, scrolling and page changes, so I can replay a visit and see where the site is confusing. Anything you type into form fields is masked and never recorded.</li>
-              <li><strong>Error reports</strong>: when something breaks in your browser, PostHog records the error message, the page and your browser type, so I can fix it.</li>
-            </ul>
-            <p>Google Analytics does not log or store IP addresses. PostHog uses your IP address to work out your approximate location. None of this is used to identify you by name.</p>
+            <h3>Visitor statistics</h3>
+            <p>I use Cloudflare Web Analytics to see how many people visit and how quickly pages load. It records the page you visit, the site that linked you here, your browser, device type and country, and loading times. It sets no cookies, and I do not use it to identify you or follow you across other websites.</p>
             <h3>Hosting</h3>
             <p>This site is hosted on GitHub Pages, and its images and videos are stored on Cloudflare R2. Every visit passes through Cloudflare, which delivers the site and protects it from attacks. GitHub and Cloudflare may log visitors’ IP addresses and browser details to keep their services secure and working. I do not use these logs to track you.</p>
           </Section>
@@ -85,7 +73,7 @@ export default function PrivacyPage() {
               <li><strong>Discussing and quoting for projects</strong>: understanding what you need and preparing a quote.</li>
               <li><strong>Delivering work you hire me for</strong>: designing, building and communicating about your project, as part of our agreement.</li>
               <li><strong>Invoicing and administration</strong>: keeping the records required by Indian tax and accounting law.</li>
-              <li><strong>Improving this website</strong>: understanding which pages are useful, seeing where visitors get stuck, and finding and fixing errors. This happens only with your consent, which you can withdraw at any time.</li>
+              <li><strong>Improving this website</strong>: understanding which pages are useful, and checking that they load quickly. This uses only the visitor statistics described above.</li>
             </ul>
             <p>I don’t sell your data or use it for advertising.</p>
           </Section>
@@ -95,9 +83,6 @@ export default function PrivacyPage() {
             <ul className={styles.list}>
               <li><strong>Enquiries</strong>: up to 12 months after our last contact, unless we work together.</li>
               <li><strong>Project records</strong>: as long as needed for the work, my accounts and my legal duties, such as the period Indian tax law requires for invoices.</li>
-              <li><strong>Google Analytics data</strong>: 14 months, after which Google deletes it automatically.</li>
-              <li><strong>PostHog session recordings</strong>: 30 days, after which they are deleted automatically.</li>
-              <li><strong>Other PostHog data</strong> (page views, interactions and error reports): up to 12 months.</li>
             </ul>
           </Section>
 
@@ -106,19 +91,18 @@ export default function PrivacyPage() {
             <ul className={styles.list}>
               <li><strong>Code and Thrive</strong>: I take on some projects, usually larger ones, together with the digital agency <a href="https://codeandthrive.studio" rel="external noopener" target="_blank">Code and Thrive</a>. I’ll ask you before sharing your enquiry or project details with them. From then on, they also handle your data under <a href="https://codeandthrive.studio/privacy" rel="external noopener" target="_blank">their own privacy policy</a>.</li>
               <li><strong>Service providers</strong> that help run this site and my work:
-                Google for email (Gmail) and analytics (Tag Manager and Analytics),
-                PostHog for analytics, session recordings and error tracking,
+                Google for email (Gmail),
                 GitHub for hosting (GitHub Pages),
-                and Cloudflare for delivering the site and storing its images and videos (Cloudflare R2).
-                See the <a href="https://policies.google.com/privacy" rel="external noopener" target="_blank">Google Privacy Policy</a>, the <a href="https://posthog.com/privacy" rel="external noopener" target="_blank">PostHog Privacy Policy</a> the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="external noopener" target="_blank">GitHub Privacy Statement</a> and the <a href="https://www.cloudflare.com/privacypolicy/" rel="external noopener" target="_blank">Cloudflare Privacy Policy</a>.</li>
+                and Cloudflare for delivering the site, storing its images and videos (Cloudflare R2) and visitor statistics (Cloudflare Web Analytics).
+                See the <a href="https://policies.google.com/privacy" rel="external noopener" target="_blank">Google Privacy Policy</a>, the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="external noopener" target="_blank">GitHub Privacy Statement</a> and the <a href="https://www.cloudflare.com/privacypolicy/" rel="external noopener" target="_blank">Cloudflare Privacy Policy</a>.</li>
               <li><strong>Authorities</strong>: only where the law requires it.</li>
             </ul>
             <p>Links to other websites, such as project and social profiles, are covered by those websites’ own privacy policies.</p>
           </Section>
 
           <Section number="05" id="cookies" title="Cookies and analytics">
-            <p>This site uses two analytics tools: Google Analytics, loaded through Google Tag Manager with Google Consent Mode, and PostHog, for analytics, session recordings and error tracking. Neither sets cookies or records anything until you click “Accept”. If you decline, no analytics cookies are set and no sessions are recorded. Advertising features are turned off and never used.</p>
-            <p>Two small cookies are always used, because they are needed to remember your choices. They do not track you.</p>
+            <p>This site sets no analytics or advertising cookies. Its visitor statistics come from Cloudflare Web Analytics, which works without cookies.</p>
+            <p>One small cookie is used only if you change the theme, to remember your choice. It does not track you.</p>
             <div className={styles.tableWrap} data-lenis-prevent="">
               <table className={styles.table}>
                 <thead>
@@ -136,14 +120,7 @@ export default function PrivacyPage() {
                 </tbody>
               </table>
             </div>
-            <h3>How to opt out</h3>
-            <ul className={styles.list}>
-              <li>Click “Decline” in the cookie notice, or change your choice at any time with the button below. Declining stops Google Analytics and PostHog, including session recordings, and removes analytics cookies that were already set.</li>
-              <li>Clear or block cookies in your browser settings.</li>
-              <li>Install Google’s <a href="https://tools.google.com/dlpage/gaoptout" rel="external noopener" target="_blank">Google Analytics opt-out browser add-on</a>.</li>
-            </ul>
-            <p>Read more about <a href="https://policies.google.com/technologies/partner-sites" rel="external noopener" target="_blank">how Google uses data from sites that use its services</a> and <a href="https://posthog.com/privacy" rel="external noopener" target="_blank">how PostHog handles data</a>.</p>
-            <div className={styles.actions}><CookieSettingsButton /></div>
+            <p>You can clear or block cookies in your browser settings, and a content blocker can stop the statistics script. The site works the same without either.</p>
           </Section>
 
           <Section number="06" id="rights" title="Your rights">
@@ -162,7 +139,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section number="09" id="countries" title="Other countries">
-            <p>I’m based in India, but my service providers process data in other countries. PostHog stores this site’s analytics on its EU servers, in Germany. Google, GitHub and Cloudflare may process data in other countries, including the United States. They protect it with their own safeguards, such as Standard Contractual Clauses.</p>
+            <p>I’m based in India, but my service providers process data in other countries. Google, GitHub and Cloudflare may process data in other countries, including the United States. They protect it with their own safeguards, such as Standard Contractual Clauses.</p>
           </Section>
 
           <Section number="10" id="changes" title="Changes">

@@ -9,5 +9,5 @@
 /tsconfig.tsbuildinfo
 /.wrangler/
 
-# Local environment (PostHog keys)
+# Local environment
 .env*.local
